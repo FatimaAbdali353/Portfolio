@@ -1,0 +1,163 @@
+/* --- Work Experience Layout --- */
+.work-section {
+  padding: 100px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.work-header {
+  margin-bottom: 56px;
+
+  p {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(28px, 3.5vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+}
+
+.work-loading {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 300;
+}
+
+.timeline-container {
+  position: relative;
+  padding-left: 0;
+}
+
+/* Vertical track line layout */
+.timeline-track {
+  position: absolute;
+  left: 19px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(124, 92, 252, 0.7), rgba(124, 92, 252, 0.1));
+  opacity: 0.25;
+}
+
+.job-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* --- Job Card Row Setup --- */
+.job-card-row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: translateX(8px);
+  }
+}
+
+.job-logo-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.job-logo-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+/* --- Card Typography Details --- */
+.job-meta-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.job-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+  transition: color 0.3s ease;
+}
+
+.job-company {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.job-badge-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.job-badge-type {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+.job-period-text {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* --- Bullets List Container --- */
+.job-bullets-list {
+  margin: 12px 0 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  li {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 300;
+    display: flex;
+    gap: 10px;
+    line-height: 1.6;
+  }
+
+  .bullet-marker {
+    color: var(--accent);
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+}
