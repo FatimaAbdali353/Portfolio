@@ -17,13 +17,13 @@ const contactLinks = [
   },
   {
     label: "LinkedIn",
-    value: "linkedin.com/in/fatimahasan1",
+    value: "fatimahasan1",
     href: "https://www.linkedin.com/in/fatimahasan1",
     icon: <FaLinkedin />,
   },
   {
     label: "GitHub",
-    value: "github.com/FatimaAbdali35",
+    value: "FatimaAbdali35",
     href: "https://github.com/FatimaAbdali35",
     icon: <FaGithub />,
   },
