@@ -1,0 +1,54 @@
+.lightbox-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.88);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.lightbox-image{
+    max-width:90vw;
+    max-height:90vh;
+    border-radius:12px;
+}
+
+.lightbox-close{
+    position:absolute;
+    top:30px;
+    right:30px;
+    background:none;
+    border:none;
+    color:white;
+    font-size:34px;
+    cursor:pointer;
+}
+
+.lightbox-arrow{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    width:60px;
+    height:60px;
+    border:none;
+    border-radius:50%;
+    background:rgba(255,255,255,.15);
+    color:white;
+    font-size:30px;
+    cursor:pointer;
+}
+
+.left{
+    left:40px;
+}
+
+.right{
+    right:40px;
+}
+
+.lightbox-counter{
+    position:absolute;
+    bottom:25px;
+    color:white;
+}
