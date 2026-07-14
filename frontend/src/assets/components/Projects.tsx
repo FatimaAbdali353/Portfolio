@@ -1,14 +1,19 @@
 import { useState, useEffect } from 'react'
 import Reveal from "./animations/Reveal";
 import "./Projects.css";
+import Lightbox from "./Lightbox";
 
 interface DBProject {
   id: number;
   name?: string;
   title?: string;
   description: string;
+
   image_url?: string;
   image?: string;
+
+  images?: string[];
+
   technologies?: string[];
   tags?: string[];
 }
@@ -76,18 +81,71 @@ function ProjectCard({ project: p, isActive, onToggle }: {
   onToggle: () => void
 }) {
   const displayTitle = p.name || p.title || "Untitled System";
-  const displayImage = p.image_url || p.image || "";
+  const displayImages =
+    p.images && p.images.length > 0
+      ? p.images
+      : [p.image_url || p.image || ""];
+
   const displayTags = p.technologies || p.tags || [];
+  const [currentImage, setCurrentImage] = useState(0);
+  const [showGallery, setShowGallery] = useState(false);
+
+
+
+  useEffect(() => {
+    setCurrentImage(0);
+}, [isActive]);
 
   return (
+    <>
     <article
       onClick={onToggle}
       data-active={isActive}
       className="project-card-article"
     >
       <div className="project-image-panel">
-        <img src={displayImage} alt={displayTitle} />
+
+          <img
+              src={displayImages[currentImage]}
+              alt={displayTitle}
+              onClick={(e)=>{
+                  e.stopPropagation();
+                  setShowGallery(true);
+              }}
+          />
+
+          <div className="project-image-overlay">
+
+              🔍 Click to enlarge
+
+          </div>
+
       </div>
+      {displayImages.length > 1 && (
+
+            <div className="project-thumbnails">
+
+            {displayImages.map((img,index)=>(
+
+            <img
+                key={index}
+                src={img}
+                onClick={(e)=>{
+                    e.stopPropagation();
+                    setCurrentImage(index);
+                }}
+                className={
+                    currentImage===index
+                        ? "active"
+                        : ""
+                }
+            />
+
+            ))}
+
+            </div>
+
+      )}
 
       <div className="project-body">
         <div className="project-meta-row">
@@ -118,5 +176,28 @@ function ProjectCard({ project: p, isActive, onToggle }: {
         </div>
       </div>
     </article>
+
+
+        {showGallery && (
+          <Lightbox
+            images={displayImages}
+            current={currentImage}
+            onClose={() => setShowGallery(false)}
+            onNext={() =>
+              setCurrentImage(
+                (currentImage + 1) % displayImages.length
+              )
+            }
+            onPrev={() =>
+              setCurrentImage(
+                currentImage === 0
+                  ? displayImages.length - 1
+                  : currentImage - 1
+              )
+            }
+          />
+        )}
+    </>
+    
   )
 }
