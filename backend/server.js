@@ -36,18 +36,20 @@ app.get('/', (req, res) => {
 });
 
 
-// Get all projects mapped exactly to the frontend layout format
+// Get all projects with tags and multiple images mapped exactly to the frontend format
 app.get('/api/projects', (req, res) => {
     const query = `
         SELECT 
             p.id, 
             p.name AS title, 
             p.description, 
-            p.image_url AS image,
-            GROUP_CONCAT(t.name) AS tags
+            p.image_url AS image, -- Keep this as the primary feature thumbnail image
+            GROUP_CONCAT(DISTINCT t.name) AS tags,
+            GROUP_CONCAT(DISTINCT pi.image_url) AS images
         FROM projects p
         LEFT JOIN project_technologies pt ON p.id = pt.project_id
         LEFT JOIN technologies t ON pt.technology_id = t.id
+        LEFT JOIN project_images pi ON p.id = pi.project_id -- New Join for multiple images
         GROUP BY p.id;
     `;
     
@@ -57,10 +59,11 @@ app.get('/api/projects', (req, res) => {
             return res.status(500).json({ error: err.message });
         }
         
-        // Transform the comma-separated tags string from GROUP_CONCAT into a real array
+        // Transform the comma-separated strings into real arrays
         const formattedResults = results.map(project => ({
             ...project,
             tags: project.tags ? project.tags.split(',') : [],
+            images: project.images ? project.images.split(',') : [], // New array of all project images
             // Provide clean layout constants for missing optional fields
             company: 'Full-Stack Application',
             year: 'Production',
@@ -71,7 +74,6 @@ app.get('/api/projects', (req, res) => {
         res.json(formattedResults);
     });
 });
-
 // 2. Get all technologies (useful for filters later)
 app.get('/api/technologies', (req, res) => {
     db.query('SELECT * FROM technologies', (err, results) => {
