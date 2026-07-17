@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Reveal from "./animations/Reveal";
-import "./WorkExperience.css"; // Clean independent sheet reference link
+import "./WorkExperience.css"; 
+import { API_ROUTES } from "./api"; // Imported route config
 
 interface DBJob {
   id: number;
@@ -20,7 +21,8 @@ export default function WorkExperience() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('http://localhost:5001/api/experience')
+    // Replaced localhost link with the route config variable
+    fetch(API_ROUTES.experience)
       .then((res) => {
         if (!res.ok) throw new Error('Network response failure')
         return res.json()

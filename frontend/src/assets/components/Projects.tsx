@@ -2,18 +2,16 @@ import { useState, useEffect } from 'react'
 import Reveal from "./animations/Reveal";
 import "./Projects.css";
 import Lightbox from "./Lightbox";
+import { API_ROUTES } from "./api"; // Imported route config
 
 interface DBProject {
   id: number;
   name?: string;
   title?: string;
   description: string;
-
   image_url?: string;
   image?: string;
-
   images?: string[];
-
   technologies?: string[];
   tags?: string[];
 }
@@ -24,7 +22,8 @@ export default function Projects() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('http://localhost:5001/api/projects')
+    // Replaced localhost link with the route config variable
+    fetch(API_ROUTES.projects)
       .then((res) => {
         if (!res.ok) throw new Error('Network response was not ok')
         return res.json()
@@ -90,114 +89,106 @@ function ProjectCard({ project: p, isActive, onToggle }: {
   const [currentImage, setCurrentImage] = useState(0);
   const [showGallery, setShowGallery] = useState(false);
 
-
-
   useEffect(() => {
     setCurrentImage(0);
-}, [isActive]);
+  }, [isActive]);
 
   return (
     <>
-    <article
-      onClick={onToggle}
-      data-active={isActive}
-      className="project-card-article"
-    >
-      <div className="project-image-panel">
-
+      <article
+        onClick={onToggle}
+        data-active={isActive}
+        className="project-card-article"
+      >
+      {isActive && (
+        <div className="project-image-panel">
           <img
-              src={displayImages[currentImage]}
-              alt={displayTitle}
-              onClick={(e)=>{
-                  e.stopPropagation();
-                  setShowGallery(true);
-              }}
+            src={displayImages[currentImage]}
+            alt={displayTitle}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowGallery(true);
+            }}
           />
 
-          <div className="project-image-overlay">
-
-              🔍 Click to enlarge
-
+          <div 
+            className="project-image-overlay"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowGallery(true);
+            }}
+          >
+            🔍 Click to enlarge
           </div>
-
-      </div>
-      {displayImages.length > 1 && (
-
-            <div className="project-thumbnails">
-
-            {displayImages.map((img,index)=>(
-
-            <img
-                key={index}
-                src={img}
-                onClick={(e)=>{
-                    e.stopPropagation();
-                    setCurrentImage(index);
-                }}
-                className={
-                    currentImage===index
-                        ? "active"
-                        : ""
-                }
-            />
-
-            ))}
-
-            </div>
-
+        </div>
       )}
 
-      <div className="project-body">
-        <div className="project-meta-row">
-          <div>
-            <h3>{displayTitle}</h3>
-            <p>Software Development Project</p>
-          </div>
-          <span className="project-badge-featured">Featured Project</span>
-        </div>
-
-        <div className="project-description-panel">
-          <p>{p.description}</p>
-        </div>
-
-        <div className="project-footer">
-          <div className="project-tags-list">
-            {displayTags.map(tag => (
-              <span key={tag}>{tag}</span>
+        {isActive && displayImages.length > 1 && (
+          <div className="project-thumbnails">
+            {displayImages.map((img, index) => (
+              <img
+                key={index}
+                src={img}
+                alt={`${displayTitle} thumbnail ${index}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setCurrentImage(index);
+                }}
+                className={currentImage === index ? "active" : ""}
+              />
             ))}
           </div>
-
-          {!isActive && (
-            <div className="project-action-hint">
-              <span className="hint-text">View Project Details</span>
-              <span className="hint-arrow">→</span>
-            </div>
-          )}
-        </div>
-      </div>
-    </article>
-
-
-        {showGallery && (
-          <Lightbox
-            images={displayImages}
-            current={currentImage}
-            onClose={() => setShowGallery(false)}
-            onNext={() =>
-              setCurrentImage(
-                (currentImage + 1) % displayImages.length
-              )
-            }
-            onPrev={() =>
-              setCurrentImage(
-                currentImage === 0
-                  ? displayImages.length - 1
-                  : currentImage - 1
-              )
-            }
-          />
         )}
+
+        <div className="project-body">
+          <div className="project-meta-row">
+            <div>
+              <h3>{displayTitle}</h3>
+              <p>Software Development Project</p>
+            </div>
+            <span className="project-badge-featured">Featured Project</span>
+          </div>
+
+          <div className="project-description-panel">
+            <p>{p.description}</p>
+          </div>
+
+          <div className="project-footer">
+            <div className="project-tags-list">
+              {displayTags.map(tag => (
+                <span key={tag}>{tag}</span>
+              ))}
+            </div>
+
+            {!isActive && (
+              <div className="project-action-hint">
+                <span className="hint-text">View Project Details</span>
+                <span className="hint-arrow">→</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+
+      {showGallery && (
+        <Lightbox
+          images={displayImages}
+          current={currentImage}
+          onClose={() => setShowGallery(false)}
+          onNext={() =>
+            setCurrentImage(
+              (currentImage + 1) % displayImages.length
+            )
+          }
+          onPrev={() =>
+            setCurrentImage(
+              currentImage === 0
+                ? displayImages.length - 1
+                : currentImage - 1
+            )
+          }
+        />
+      )}
     </>
-    
   )
 }
