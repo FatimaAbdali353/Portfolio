@@ -23,7 +23,7 @@ const contactLinks = [
   },
   {
     label: "GitHub",
-    value: "FatimaAbdali35",
+    value: "FatimaAbdali353",
     href: "https://github.com/FatimaAbdali35",
     icon: <FaGithub />,
   },
