@@ -33,8 +33,6 @@
   }
 }
 
-
-
 body {
   margin: 0;
 }
@@ -51,6 +49,12 @@ body {
   box-sizing: border-box;
   position: relative;
   z-index: 1;
+
+  /* Mobile responsiveness adjustment */
+  @media (max-width: 768px) {
+    width: 100%;
+    border-inline: none;
+  }
 }
 
 h1,
@@ -69,6 +73,7 @@ h1 {
     margin: 20px 0;
   }
 }
+
 h2 {
   font-size: 24px;
   line-height: 118%;
@@ -78,6 +83,7 @@ h2 {
     font-size: 20px;
   }
 }
+
 p {
   margin: 0;
 }
@@ -97,10 +103,7 @@ code {
   background: var(--code-bg);
 }
 
-
 /* my style */
-
-
 
 * {
   box-sizing: border-box;
@@ -108,38 +111,26 @@ code {
   padding: 0;
 }
 
-
-
 /* ---------------- DARK THEME ---------------- */
 
 [data-theme="dark"] {
-
   --bg: #0d0d1a;
   --bg-2: #10102a;
-
   --surface: #16163a;
   --surface-2: #1c1c42;
-
   --accent: #7c5cfc;
   --accent-light: #a78bfa;
-  --accent-glow: rgba(124,92,252,.35);
-
+  --accent-glow: rgba(124, 92, 252, .35);
   --text: #e8e6ff;
   --text-muted: #8884b0;
   --text-dim: #5a5880;
-
-  --border: rgba(124,92,252,.18);
-   --text-h: #f4f2ff;
-
+  --border: rgba(124, 92, 252, .18);
+  --text-h: #f4f2ff;
 }
-
-
-/* ---------------- LIGHT THEME ---------------- */
 
 /* ---------------- LIGHT THEME ---------------- */
 
 [data-theme="light"] {
-
   /* Comfortable background */
   --bg: #eeeeF6;
   --bg-2: #e7e7f2;
@@ -166,18 +157,16 @@ code {
   --shadow:
     rgba(50, 45, 90, 0.10) 0 10px 25px,
     rgba(50, 45, 90, 0.05) 0 3px 8px;
-
 }
-
 
 html { scroll-behavior: smooth; }
 
 body {
   font-family: 'Inter', sans-serif;
-    background:
+  background:
     radial-gradient(
       circle at top left,
-      rgba(108,76,255,0.08),
+      rgba(108, 76, 255, 0.08),
       transparent 35%
     ),
     var(--bg);
@@ -223,7 +212,6 @@ body {
   animation: blink 1s step-end infinite;
 }
 
-
 section,
 article,
 nav,
@@ -233,14 +221,12 @@ div,
 button,
 a,
 input,
-textarea{
-
-    transition:
-        background-color .35s ease,
-        border-color .35s ease,
-        color .35s ease,
-        box-shadow .35s ease;
-
+textarea {
+  transition:
+      background-color .35s ease,
+      border-color .35s ease,
+      color .35s ease,
+      box-shadow .35s ease;
 }
 
 body,
