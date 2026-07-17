@@ -1,0 +1,128 @@
+.aurora {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora__gradient {
+  position: absolute;
+  width: 900px;
+  height: 900px;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.25;
+  animation: auroraMove 35s ease-in-out infinite alternate;
+}
+
+/* First Glow */
+.aurora-1 {
+  top: -250px;
+  left: -250px;
+  background: #7c5cff;
+}
+
+/* Second Glow */
+.aurora-2 {
+  top: 30%;
+  right: -300px;
+  background: #4f8cff;
+  animation-delay: -10s;
+}
+
+/* Third Glow */
+.aurora-3 {
+  bottom: -300px;
+  left: 25%;
+  background: #c56dff;
+  animation-delay: -20s;
+}
+
+@keyframes auroraMove {
+
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  25% {
+    transform: translate(120px, -80px) scale(1.15);
+  }
+
+  50% {
+    transform: translate(-100px, 80px) scale(0.95);
+  }
+
+  75% {
+    transform: translate(80px, 120px) scale(1.1);
+  }
+
+  100% {
+    transform: translate(-60px, -60px) scale(1);
+  }
+
+}
+
+/* ---------------- Floating Blobs ---------------- */
+
+.floating-blob {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.2;
+  animation: blobMove 25s ease-in-out infinite;
+}
+
+
+/* Blob 1 */
+.blob-1 {
+  top: 20%;
+  left: 15%;
+  background: #7c5cff;
+}
+
+
+/* Blob 2 */
+.blob-2 {
+  top: 60%;
+  right: 15%;
+  background: #4f8cff;
+  animation-delay: -8s;
+}
+
+
+/* Blob 3 */
+.blob-3 {
+  bottom: 10%;
+  left: 45%;
+  background: #d06cff;
+  animation-delay: -15s;
+}
+
+
+
+@keyframes blobMove {
+
+  0% {
+    transform: translate(0,0);
+  }
+
+  25% {
+    transform: translate(80px,-50px);
+  }
+
+  50% {
+    transform: translate(-60px,80px);
+  }
+
+  75% {
+    transform: translate(50px,40px);
+  }
+
+  100% {
+    transform: translate(0,0);
+  }
+
+}
