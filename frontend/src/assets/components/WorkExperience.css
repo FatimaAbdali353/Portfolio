@@ -3,10 +3,19 @@
   padding: 100px 40px;
   max-width: 1100px;
   margin: 0 auto;
+
+  @media (max-width: 768px) {
+    padding: 60px 20px;
+  }
 }
 
 .work-header {
   margin-bottom: 56px;
+
+  @media (max-width: 768px) {
+    margin-bottom: 36px;
+    text-align: center;
+  }
 
   p {
     font-size: 12px;
@@ -35,7 +44,7 @@
 .timeline-container {
   position: relative;
   padding-left: 0;
-}
+}Prefixing
 
 /* Vertical track line layout */
 .timeline-track {
@@ -46,6 +55,11 @@
   width: 1px;
   background: linear-gradient(to bottom, rgba(124, 92, 252, 0.7), rgba(124, 92, 252, 0.1));
   opacity: 0.25;
+
+  /* Hides the track on mobile to free up layout space */
+  @media (max-width: 550px) {
+    display: none;
+  }
 }
 
 .job-list {
@@ -62,9 +76,22 @@
   padding: 28px 0;
   border-bottom: 1px solid var(--border);
   transition: transform 0.3s ease;
+  box-sizing: border-box;
+
+  /* Converts grid into an open stack to fit smaller screen sizes */
+  @media (max-width: 550px) {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 0;
+  }
 
   &:hover {
     transform: translateX(8px);
+
+    @media (max-width: 768px) {
+      transform: none; /* Disables horizontal shifts on touch-screens */
+    }
   }
 }
 
@@ -73,6 +100,11 @@
   flex-direction: column;
   align-items: center;
   padding-top: 4px;
+
+  @media (max-width: 550px) {
+    flex-direction: row;
+    padding-top: 0;
+  }
 }
 
 .job-logo-box {
@@ -99,6 +131,19 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 6px;
+
+  /* Forces dates and badges below the titles on very small mobile screens */
+  @media (max-width: 480px) {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+.job-title-container {
+  /* Keeps layout grouping structured during wrap conditions */
+  flex: 1 1 auto;
 }
 
 .job-title {
@@ -121,6 +166,11 @@
   gap: 8px;
   align-items: center;
   flex-shrink: 0;
+
+  @media (max-width: 480px) {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 .job-badge-type {
@@ -130,11 +180,13 @@
   padding: 3px 10px;
   border-radius: 99px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .job-period-text {
   font-size: 12px;
   color: var(--text-dim);
+  white-space: nowrap;
 }
 
 /* --- Bullets List Container --- */

@@ -10,7 +10,7 @@
 
   background: transparent;
   backdrop-filter: none;
-  border-bottom: 1px solid transparent;
+  border-bottom: 0.0625rem solid transparent;
 }
 
 /* Scrolled active layout state */
@@ -20,22 +20,23 @@
     var(--bg) 85%,
     transparent
   );
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(1rem);
+  border-bottom: 0.0625rem solid var(--border);
 }
 
 .nav-container {
-  max-width: 1100px;
+  max-width: 68.75rem;
   margin: 0 auto;
-  padding: 2rem 40px; /* Added side padding for desktop safety */
-  height: 64px;
+  padding: 1rem 2.5rem;
+  /* Dynamically shrinks height on smaller devices */
+  height: clamp(3.5rem, 8vw, 4rem); 
   display: flex;
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
 
-  @media (max-width: 768px) {
-    padding: 2rem 20px; /* Tighter padding for mobile screens */
+  @media (max-width: 48rem) {
+    padding: 1rem 1.25rem;
   }
 }
 
@@ -45,18 +46,18 @@
   gap: 3.8rem;
   align-items: center;
 
-  @media (max-width: 900px) {
+  @media (max-width: 56.25rem) {
     gap: 2rem;
   }
 
   /* Hides the text links on mobile to prevent squishing */
-  @media (max-width: 768px) {
+  @media (max-width: 48rem) {
     display: none;
   }
 }
 
 .nav-link-item {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 400;
   color: var(--text-muted);
   text-decoration: none;
@@ -72,22 +73,22 @@
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 1rem;
 
-  @media (max-width: 480px) {
-    gap: 10px;
+  @media (max-width: 30rem) {
+    gap: 0.625rem;
   }
 }
 
 /* --- Theme Toggle Button --- */
 .theme-toggle {
-  width: 38px;
-  height: 38px;
+  width: 2.375rem;
+  height: 2.375rem;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  border: 0.0625rem solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: 18px;
+  font-size: 1.125rem;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -100,7 +101,7 @@
   &:hover {
     transform: rotate(20deg) scale(1.1);
 
-    @media (max-width: 768px) {
+    @media (max-width: 48rem) {
       transform: none; /* Disables tilt animation on mobile */
     }
   }
@@ -110,29 +111,29 @@
 .btn-nav-download {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid var(--accent);
+  gap: 0.5rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 62.4375rem;
+  border: 0.0625rem solid var(--accent);
   background: transparent;
   color: var(--accent-light);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   transition: all 0.25s ease;
 
-  @media (max-width: 480px) {
-    padding: 8px 14px;
-    font-size: 12px;
+  @media (max-width: 30rem) {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.75rem;
   }
 
   &:hover {
     background: var(--accent);
     color: #fff;
-    transform: translateY(-2px);
+    transform: translateY(-0.125rem);
 
-    @media (max-width: 768px) {
+    @media (max-width: 48rem) {
       transform: none;
     }
   }
@@ -142,7 +143,7 @@
 .nav-logo-link {
   display: flex;
   align-items: center;
-  height: 64px;
+  height: 100%;
 }
 
 .nav-logo-img {
@@ -151,7 +152,7 @@
   object-fit: contain;
   display: block;
 
-  @media (max-width: 480px) {
+  @media (max-width: 30rem) {
     width: 3.2rem;
     height: 3.2rem;
   }
