@@ -157,3 +157,50 @@
     height: 3.2rem;
   }
 }
+
+/* --- Header Layout --- */
+.nav-header {
+  position: fixed;
+  top: 0;
+  /* Calculates dynamic side positioning to match an 80% centered container */
+  left: 10%; 
+  right: 10%;
+  z-index: 100;
+
+  transition: background 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom: 0.0625rem solid transparent;
+
+  /* Resets to full screen width matching your #root mobile rule */
+  @media (max-width: 48rem) {
+    left: 0;
+    right: 0;
+  }
+}
+
+/* Scrolled active layout state */
+.nav-header[data-scrolled="true"] {
+  background: color-mix(
+    in srgb,
+    var(--bg) 85%,
+    transparent
+  );
+  backdrop-filter: blur(1rem);
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.nav-container {
+  max-width: 100%; /* Spans the exact width of the parent bounding zone */
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  height: clamp(3.5rem, 8vw, 4rem); 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+
+  @media (max-width: 48rem) {
+    padding: 1rem 1.25rem;
+  }
+}
