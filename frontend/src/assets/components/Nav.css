@@ -13,166 +13,146 @@
   border-bottom: 1px solid transparent;
 }
 
-
 /* Scrolled active layout state */
 .nav-header[data-scrolled="true"] {
-
   background: color-mix(
     in srgb,
     var(--bg) 85%,
     transparent
   );
-
   backdrop-filter: blur(16px);
-
   border-bottom: 1px solid var(--border);
-
 }
 
-
 .nav-container {
-
   max-width: 1100px;
   margin: 0 auto;
-
-  padding: 2rem 0;
-
+  padding: 2rem 40px; /* Added side padding for desktop safety */
   height: 64px;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-sizing: border-box;
 
+  @media (max-width: 768px) {
+    padding: 2rem 20px; /* Tighter padding for mobile screens */
+  }
 }
 
-
 /* --- Navigation Links --- */
-
 .nav-links-wrapper {
-
   display: flex;
   gap: 3.8rem;
   align-items: center;
 
-}
+  @media (max-width: 900px) {
+    gap: 2rem;
+  }
 
+  /* Hides the text links on mobile to prevent squishing */
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
 
 .nav-link-item {
-
   font-size: 14px;
   font-weight: 400;
-
   color: var(--text-muted);
-
   text-decoration: none;
-
   transition: color 0.2s;
-
   letter-spacing: 0.02em;
-
 }
-
 
 .nav-link-item:hover {
-
   color: var(--text);
-
 }
 
+/* Right-side utilities wrapper to keep them grouped on mobile */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  @media (max-width: 480px) {
+    gap: 10px;
+  }
+}
 
 /* --- Theme Toggle Button --- */
-
 .theme-toggle {
-
   width: 38px;
   height: 38px;
-
   border-radius: 50%;
-
   border: 1px solid var(--border);
-
   background: var(--surface);
-
   color: var(--text);
-
   font-size: 18px;
-
   cursor: pointer;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   transition:
     transform .25s ease,
     background .35s ease,
     border-color .35s ease;
 
+  &:hover {
+    transform: rotate(20deg) scale(1.1);
+
+    @media (max-width: 768px) {
+      transform: none; /* Disables tilt animation on mobile */
+    }
+  }
 }
-
-
-.theme-toggle:hover {
-
-  transform: rotate(20deg) scale(1.1);
-
-}
-
 
 /* --- Action Button --- */
-
 .btn-nav-download {
-
   display: flex;
-
   align-items: center;
-
   gap: 8px;
-
   padding: 10px 18px;
-
   border-radius: 999px;
-
   border: 1px solid var(--accent);
-
   background: transparent;
-
   color: var(--accent-light);
-
   text-decoration: none;
-
   font-size: 13px;
-
   font-weight: 600;
-
   letter-spacing: 0.02em;
-
   transition: all 0.25s ease;
 
-}
+  @media (max-width: 480px) {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
 
+  &:hover {
+    background: var(--accent);
+    color: #fff;
+    transform: translateY(-2px);
 
-.btn-nav-download:hover {
-
-  background: var(--accent);
-
-  color: #fff;
-
-  transform: translateY(-2px);
-
+    @media (max-width: 768px) {
+      transform: none;
+    }
+  }
 }
 
 /* --- Logo --- */
-
 .nav-logo-link {
   display: flex;
   align-items: center;
   height: 64px;
 }
 
-
 .nav-logo-img {
   width: 4rem;
   height: 4rem;
   object-fit: contain;
   display: block;
+
+  @media (max-width: 480px) {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
 }
