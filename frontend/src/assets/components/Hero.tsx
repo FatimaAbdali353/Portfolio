@@ -106,7 +106,7 @@ export default function Hero() {
         {/* Social links */}
         <Reveal delay={1.05}>
           <div className="hero-socials">
-            <a href="https://github.com/FatimaAbdali35" target="_blank" rel="noreferrer">
+            <a href="https://github.com/FatimaAbdali353" target="_blank" rel="noreferrer">
               GitHub
             </a>
             <a href="https://linkedin.com/in/fatimahasan1" target="_blank" rel="noreferrer">
