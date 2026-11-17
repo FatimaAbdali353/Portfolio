@@ -10,15 +10,20 @@ import { NotFound } from '../pages/NotFound';
 import { ContentCheck } from '../pages/ContentCheck';
 import { CrashTest } from '../pages/CrashTest';
 import { AboutPage } from '../pages/AboutPage';
+import { CertificatesPage } from '../pages/CertificatesPage';
+import { ContactPage } from '../pages/ContactPage';
+import { EducationPage } from '../pages/EducationPage';
 import { ExperiencePage } from '../pages/ExperiencePage';
 import { HomePage } from '../pages/HomePage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
+import { SkillsPage } from '../pages/SkillsPage';
 import { StyleGuide } from '../pages/StyleGuide';
 import type { RouteKey } from '../routes';
 import { APP_ROUTES } from '../routes';
 import { BackToTop } from './BackToTop';
 import { BottomNav } from './BottomNav';
+import { Footer } from './Footer';
 import { PageTransition } from './PageTransition';
 import { SideNav } from './SideNav';
 
@@ -28,6 +33,10 @@ const REAL_PAGES: Partial<Record<RouteKey, ComponentType>> = {
   about: AboutPage,
   projects: ProjectsPage,
   experience: ExperiencePage,
+  education: EducationPage,
+  certificates: CertificatesPage,
+  skills: SkillsPage,
+  contact: ContactPage,
 };
 
 const SHOW_STYLEGUIDE = import.meta.env.DEV || import.meta.env.VITE_ENABLE_STYLEGUIDE === 'true';
@@ -86,6 +95,7 @@ export function AppShell() {
             )}
           />
         </ErrorBoundary>
+        <Footer />
       </main>
       <BackToTop />
     </>

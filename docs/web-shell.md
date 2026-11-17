@@ -47,8 +47,7 @@ Every page has its own browser title: `Fatima Hasan | Portfolio` on Home and `Pa
 
 ## Not built yet
 
-The maintenance page (needs the maintenance switch from the dashboard), the real page content, SEO metadata beyond titles, and the
-loading placeholder for direct page loads.
+The maintenance page (needs the maintenance switch from the dashboard), SEO metadata beyond titles, and the loading placeholder for direct page loads.
 
 ## Home page and Projects page
 
@@ -78,3 +77,15 @@ loading placeholder for direct page loads.
 - **Built-in words** (buttons, labels, the "Portfolio" word in the browser tab, category names such as Web / Mobile / Desktop / Software) come from
   the dictionary in `apps/web/src/i18n`. Categories not in the dictionary are shown exactly as the owner wrote them.
 - Text in the code font gets odd word gaps in Arabic, so Arabic uses the body font there (`:lang(ar) .font-mono`), except Latin-only items such as technology names.
+
+## Education, Certificates, Skills, Contact and the footer
+
+- **Education:** a timeline like Experience (shared `Timeline` and `Bullets` components): qualification, institution, dates, duration, description,
+  achievements and activities. Empty until education is added.
+- **Certificates:** a gallery, newest first. A card opens a preview pop-up with the large picture, issuer, date, credential ID, and a **Verify** button
+  only when the owner gave a verification link. There is no download of the original file. Empty until certificates are added.
+- **Skills:** a category list at the start edge (All or one category) and a grid of logos grouped by category. No percentages or levels. Categories
+  with no skills are hidden. Skill names stay left-to-right.
+- **Contact:** one icon card per channel in a fixed order (email, LinkedIn, GitHub, phone). GitHub and LinkedIn open in a new tab with
+  `rel="noopener noreferrer"`. The phone number is not in the page until "Show phone number" is used, then it becomes a `tel:` link.
+- **Footer:** "(c) year name. All rights reserved." from the `copyright_name` and `copyright_year` settings, with built-in fallbacks.
