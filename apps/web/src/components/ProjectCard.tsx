@@ -2,7 +2,7 @@ import { Button, cn, usePreferences } from '@portfolio/ui';
 import type { PublicItem } from '../api/client';
 import { useDictionary } from '../i18n';
 import { LocalizedText, resolveLocalized, useLocalizedString } from '../i18n/localized';
-import { techIcon } from './techIcons';
+import { TechChips } from './TechChips';
 import { projectIcon, projectYear } from './projectMeta';
 
 /**
@@ -47,23 +47,7 @@ export function ProjectCard({ item, onOpen }: { item: PublicItem<'project'>; onO
       </p>
 
       <div className="mt-auto space-y-5">
-        {data.technologies.length > 0 ? (
-          <ul aria-label={t.projects.technologies} className="flex flex-wrap gap-2.5">
-            {data.technologies.map((tech) => {
-              const TechIcon = techIcon(tech.icon);
-              return (
-                <li
-                  key={tech.name}
-                  dir="ltr"
-                  className="inline-flex items-center gap-2 rounded-full border border-border-strong px-3.5 py-1.5 font-mono text-sm"
-                >
-                  <TechIcon aria-hidden="true" className="size-4 shrink-0" />
-                  {tech.name}
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
+        <TechChips technologies={data.technologies} />
         <Button
           onClick={onOpen}
           aria-label={title ? `${t.projects.viewDetails}: ${title}` : t.projects.viewDetails}

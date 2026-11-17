@@ -29,6 +29,24 @@ their logos (react-icons; neutral icon when there is none), and a full-width neo
 bottom of each row. The card has no screenshot on purpose: the pictures live in the details pop-up. Technology names stay left-to-right in Arabic
 so `C#` and `.NET` stay readable. The faint scanline texture is the `fx-scan` class.
 
+## Project details and the screenshot gallery
+
+A project can have **any number of screenshots** (the dashboard/API stores as many as you upload; the imported projects have 3 to 15).
+`ProjectDetails` (a pop-up, no separate page) shows: status and kind, the **gallery**, the description, features, role, challenges, technology chips and the
+GitHub and Live Demo buttons (always shown: a project cannot be published without valid links; they open in a new tab with `noopener`).
+Empty optional sections are hidden, so there are no empty headings.
+`ProjectGallery`: a large picture with previous/next buttons, a "3 of 13" counter, a thumbnail strip, wrap-around at both ends, the next picture preloaded.
+Keyboard: arrow keys, Home and End (arrows follow the reading direction, so Left is "forward" in Arabic); touch: swipe. The buttons use logical sides
+(`start`/`end`) and their chevrons mirror in Arabic. Every picture has alt text ("Screenshot 3 of 13: Project name"). With one screenshot the controls
+disappear; with none the gallery is not shown.
+
+## Experience timeline
+
+`/experience` is a vertical timeline, **newest first** (by start date; a role with no end date counts as the latest). Each milestone is a card in the same
+style as the project cards: icon badge (by type), role, organization in the code-style line, outlined chips for the **type, dates and duration**
+(computed, e.g. "Feb 2026 – May 2026" and "4 months" / "1 year and 9 months", with Arabic month names and Latin digits), then the description,
+responsibilities and achievements (one bullet per line of text). The line and nodes sit at the start edge, so they flip in Arabic.
+
 ## Importing the old portfolio content
 
 `legacy/backup.sql` holds the owner's old database. `apps/api/src/legacy-import.ts` (pure, unit-tested) turns it into new-format items and

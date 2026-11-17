@@ -1,4 +1,5 @@
 import { SkipLink } from '@portfolio/ui';
+import type { ComponentType } from 'react';
 import { useEffect, useRef } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { CustomCursor } from '../effects/CustomCursor';
@@ -8,13 +9,22 @@ import { useDictionary } from '../i18n';
 import { NotFound } from '../pages/NotFound';
 import { ContentCheck } from '../pages/ContentCheck';
 import { CrashTest } from '../pages/CrashTest';
+import { ExperiencePage } from '../pages/ExperiencePage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
+import { ProjectsPage } from '../pages/ProjectsPage';
 import { StyleGuide } from '../pages/StyleGuide';
+import type { RouteKey } from '../routes';
 import { APP_ROUTES } from '../routes';
 import { BackToTop } from './BackToTop';
 import { BottomNav } from './BottomNav';
 import { PageTransition } from './PageTransition';
 import { SideNav } from './SideNav';
+
+/** Pages that are built; the others show a placeholder until their turn. */
+const REAL_PAGES: Partial<Record<RouteKey, ComponentType>> = {
+  projects: ProjectsPage,
+  experience: ExperiencePage,
+};
 
 const SHOW_STYLEGUIDE = import.meta.env.DEV || import.meta.env.VITE_ENABLE_STYLEGUIDE === 'true';
 
@@ -52,9 +62,16 @@ export function AppShell() {
           <PageTransition
             render={(location) => (
               <Routes location={location}>
-                {APP_ROUTES.map(({ key, path }) => (
-                  <Route key={key} path={path} element={<PlaceholderPage routeKey={key} />} />
-                ))}
+                {APP_ROUTES.map(({ key, path }) => {
+                  const Page = REAL_PAGES[key];
+                  return (
+                    <Route
+                      key={key}
+                      path={path}
+                      element={Page ? <Page /> : <PlaceholderPage routeKey={key} />}
+                    />
+                  );
+                })}
                 {SHOW_STYLEGUIDE ? <Route path="/styleguide" element={<StyleGuide />} /> : null}
                 {SHOW_STYLEGUIDE ? <Route path="/crash-test" element={<CrashTest />} /> : null}
                 {SHOW_STYLEGUIDE ? (

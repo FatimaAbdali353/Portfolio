@@ -12,6 +12,7 @@ export function LazyImage({
   height,
   className,
   priority = false,
+  fit = 'cover',
 }: {
   src: string;
   alt: string;
@@ -20,6 +21,8 @@ export function LazyImage({
   className?: string;
   /** True for the first picture on screen: load it right away. */
   priority?: boolean;
+  /** `contain` shows the whole picture (screenshots); `cover` fills the box and may crop. */
+  fit?: 'cover' | 'contain';
 }) {
   const [loaded, setLoaded] = useState(false);
   return (
@@ -38,7 +41,8 @@ export function LazyImage({
           setLoaded(true);
         }}
         className={cn(
-          'size-full object-cover transition-opacity duration-500',
+          'size-full transition-opacity duration-500',
+          fit === 'contain' ? 'object-contain' : 'object-cover',
           loaded ? 'opacity-100' : 'opacity-0',
         )}
       />
