@@ -6,6 +6,7 @@ import { ProjectCard } from './components/ProjectCard';
 import { filterByCategory, projectCategories, sortProjects } from './components/projectList';
 import { categoriesLabel, categoryLabel, projectIcon, projectYear } from './components/projectMeta';
 import { ProjectsPage } from './pages/ProjectsPage';
+import { TECH_ICON_KEYS } from '@portfolio/types';
 import { techIcon } from './components/techIcons';
 import { stubBrowser, withProviders } from './test-utils';
 
@@ -345,5 +346,11 @@ describe('category names in Arabic', () => {
     expect(await screen.findByRole('button', { name: 'ويب' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'جوّال' })).toBeTruthy();
     expect(screen.getByText('ويب، جوّال')).toBeTruthy();
+  });
+});
+
+describe('logo keys offered by the admin', () => {
+  it('every key the dashboard can pick has a real logo on the website', () => {
+    for (const key of TECH_ICON_KEYS) expect(techIcon(key), key).not.toBe(techIcon(undefined));
   });
 });

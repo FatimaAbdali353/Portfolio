@@ -11,6 +11,32 @@ export const CONTENT_TYPES = [
   'contact_link',
   'site_setting',
 ] as const;
+/** The technology logos the website can draw. A project or skill picks one by this key; anything else gets a neutral code icon. */
+export const TECH_ICON_KEYS = [
+  'csharp',
+  'dotnet',
+  'aspnet',
+  'efcore',
+  'java',
+  'javascript',
+  'typescript',
+  'react',
+  'php',
+  'python',
+  'swift',
+  'angular',
+  'bootstrap',
+  'docker',
+  'firebase',
+  'mysql',
+  'postgresql',
+  'sqlserver',
+  'odoo',
+  'openai',
+  'scss',
+  'xml',
+] as const;
+
 export const contentTypeSchema = z.enum(CONTENT_TYPES);
 export type ContentType = z.infer<typeof contentTypeSchema>;
 

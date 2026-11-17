@@ -236,7 +236,7 @@ describe('ContactPage', () => {
     serve({ contact_link: links });
     show(<ContactPage />);
     await screen.findByText('me@example.com');
-    const cards = screen.getAllByRole('listitem').map((li) => li.textContent ?? '');
+    const cards = screen.getAllByRole('listitem').map((li) => li.textContent);
     expect(cards[0]).toContain('Email');
     expect(cards[1]).toContain('LinkedIn');
     expect(cards[2]).toContain('GitHub');

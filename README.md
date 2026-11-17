@@ -48,3 +48,6 @@ legacy/           previous portfolio, kept for reference only; not part of the w
 - [Architecture and environments](docs/architecture.md)
 - [Branching and deployment workflow](docs/workflow.md)
 - [Content pipeline and importing old content](docs/content-pipeline.md)
+- [Database](docs/database.md) and [API](docs/api.md)
+- [Design system](docs/design-system.md) and [public website](docs/web-shell.md)
+- [Admin dashboard](docs/admin.md)
