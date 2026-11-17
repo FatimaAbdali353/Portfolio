@@ -39,6 +39,56 @@ Always `{ "error": { "code": "...", "message": "...", "details"?: ... } }`. Code
 
 Fill `.env` (see `.env.example`), then `pnpm dev:api`. The server refuses to start if required settings are missing.
 
+## Uploads (screenshots and certificates)
+
+Vercel limits a request to about 4.5 MB, so files do **not** go through the API. Flow:
+
+1. `POST /api/uploads` with `{ kind, entryId, filename, mimeType, sizeBytes }` (add `replaceId` to replace one). Returns a one-time `signedUrl` and `token`.
+2. The browser uploads the file to that link (supabase-js `uploadToSignedUrl`) into the **private** `originals` bucket.
+3. `POST /api/uploads/:id/complete`. The API downloads the file and checks it: the real type from the file's first bytes
+   (PNG, JPEG, WebP, PDF only; never the filename), size, not corrupt, not too many pixels. Failed checks delete the file
+   and return `422`. Images get two public WebP copies in the `previews` bucket (large: 1600 px wide for screenshots,
+   1200 for certificates; thumbnail: 480 px). Re-encoding removes EXIF/GPS data.
+
+Rules: images up to 10 MB, PDFs up to 15 MB. PDFs are allowed only as `certificate_file` and have **no public preview**
+(to show a certificate publicly, also upload an image as `certificate_image`). SVG is rejected.
+A `project_screenshot` must belong to a project, certificates to a certificate.
+
+Other endpoints: `GET /api/uploads?entryId=&kind=`, `POST /api/uploads/reorder`, `DELETE /api/uploads/:id` (removes all
+files), `GET /api/uploads/:id/original` (admin only; a link that expires in 60 seconds). Originals have no public address.
+Public content from `GET /api/content/:type` includes `media` (preview and thumbnail URLs, in the order you arranged them).
+
+Known limits:
+
+- Supabase's CDN may keep serving a deleted public preview for up to about an hour. Preview addresses are long random links.
+- Uploads started but never finished are removed by the scheduled cleanup (below) after 24 hours.
+
+## Notifications
+
+Dashboard only (no email). One list, newest first, no categories.
+
+- `GET /api/notifications?limit=&before=` returns `items`, `unread` and `nextBefore` (pass it as `before` to load older ones).
+- `GET /api/notifications/unread-count` is cheap; the sidebar can poll it to show the count and colored dot.
+- `POST /api/notifications/:id/open` marks it read the first time it is opened. There is no manual read/unread control,
+  and no way to delete one or clear all.
+- Notifications are created automatically for: publishing, permanent deletion and rejected uploads.
+  Deployment and MCP notifications will be created the same way when those features are built.
+  A failed notification never breaks the action that triggered it.
+
+## Scheduled cleanup
+
+`GET /api/cron/purge` deletes notifications and deployments older than 30 days, MCP prompt history older than 90 days, and
+uploads that were started but never finished (older than 24 hours, including their files). It needs the header
+`Authorization: Bearer <CRON_SECRET>`; without `CRON_SECRET` set (32+ characters) it answers `503`.
+Vercel Cron sends that header automatically once `CRON_SECRET` is set as an environment variable. When the API gets its own
+Vercel project, add to its `vercel.json`:
+
+```json
+{ "crons": [{ "path": "/api/cron/purge", "schedule": "17 3 * * *" }] }
+```
+
+Create a secret with `openssl rand -hex 32`. It is set in Vercel, never committed.
+
 ## Not built yet
 
-Uploads, notifications, deployments, MCP and analytics endpoints.
+Deployments (Vercel history and rollback), MCP and analytics endpoints.
