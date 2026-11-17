@@ -50,3 +50,19 @@ set role service_role;
 select count(*) as service_role_can_read from public.content_entries;
 reset role;
 select 'ALL DB CHECKS PASSED' as result;
+
+-- upload pipeline columns
+do $$
+declare u public.uploads;
+begin
+  insert into public.uploads (kind, bucket, path, mime_type, size_bytes, status)
+    values ('project_screenshot', 'originals', 'project/x/a.png', 'image/png', 10, 'pending')
+    returning * into u;
+  assert u.status = 'pending' and u.preview_path is null, 'pending upload has no previews yet';
+  begin
+    insert into public.uploads (kind, bucket, path, mime_type, size_bytes, status)
+      values ('project_screenshot', 'originals', 'project/x/b.png', 'image/png', 10, 'bogus');
+    assert false, 'bad status must be rejected';
+  exception when check_violation then null; end;
+end $$;
+select 'UPLOAD DB CHECKS PASSED' as result;

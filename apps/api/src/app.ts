@@ -13,12 +13,18 @@ import type { Env } from './env';
 import { ConflictError, NotFoundError, errorBody, fail } from './errors';
 import { buildOpenApiSpec } from './openapi';
 import { rateLimit } from './rate-limit';
+import { loadPublicMedia } from './media';
+import type { StorageAdapter } from './storage';
 import type { ContentStore } from './store';
+import type { UploadStore } from './upload-store';
+import { uploadRoutes } from './uploads-routes';
 
 export interface Deps {
   env: Env;
   store: ContentStore;
   auth: Auth;
+  uploads: UploadStore;
+  storage: StorageAdapter;
 }
 
 const idSchema = z.uuid();
@@ -48,7 +54,7 @@ function presentAdmin(entry: ContentEntry) {
   };
 }
 
-export function createApp({ env, store, auth }: Deps) {
+export function createApp({ env, store, auth, uploads, storage }: Deps) {
   const app = new Hono();
 
   app.use('*', secureHeaders());
@@ -89,9 +95,15 @@ export function createApp({ env, store, auth }: Deps) {
     const type = contentTypeSchema.safeParse(c.req.param('type'));
     if (!type.success) return fail(c, 400, 'invalid_request', 'Unknown content type');
     const entries = await store.listPublished(type.data);
+    const media = await loadPublicMedia(uploads, storage, entries);
     c.header('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return c.json({
-      items: entries.map((e) => ({ id: e.id, sortOrder: e.sortOrder, data: e.published })),
+      items: entries.map((e) => ({
+        id: e.id,
+        sortOrder: e.sortOrder,
+        data: e.published,
+        media: media.get(e.id) ?? [],
+      })),
     });
   });
 
@@ -144,9 +156,12 @@ export function createApp({ env, store, auth }: Deps) {
     '/history/*',
     '/trash',
     '/trash/*',
+    '/uploads',
+    '/uploads/*',
   ]) {
     admin.use(path, limiter, requireAdmin);
   }
+  admin.route('/uploads', uploadRoutes({ uploads, storage, store }));
 
   admin.get('/auth/me', (c) => c.json({ email: env.adminEmail }));
 

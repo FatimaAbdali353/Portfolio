@@ -219,6 +219,111 @@ export function buildOpenApiSpec() {
           responses: { '200': { description: 'Draft created' }, ...errors(400, 401, 403, 404) },
         },
       },
+      '/api/uploads': {
+        get: {
+          summary: 'List finished uploads (optional ?entryId= and ?kind=)',
+          security: bearer,
+          parameters: [
+            {
+              name: 'entryId',
+              in: 'query',
+              required: false,
+              schema: { type: 'string', format: 'uuid' },
+            },
+            {
+              name: 'kind',
+              in: 'query',
+              required: false,
+              schema: {
+                type: 'string',
+                enum: ['project_screenshot', 'certificate_image', 'certificate_file'],
+              },
+            },
+          ],
+          responses: {
+            '200': { description: 'Uploads with public preview URLs' },
+            ...errors(400, 401, 403),
+          },
+        },
+        post: {
+          summary:
+            'Step 1: declare a file. Returns a one-time signedUrl; upload the file to it, then call /complete. Set replaceId to replace an existing upload.',
+          security: bearer,
+          ...body(
+            {
+              type: 'object',
+              required: ['kind', 'entryId', 'filename', 'mimeType', 'sizeBytes'],
+              properties: {
+                kind: {
+                  type: 'string',
+                  enum: ['project_screenshot', 'certificate_image', 'certificate_file'],
+                },
+                entryId: { type: 'string', format: 'uuid' },
+                replaceId: { type: 'string', format: 'uuid' },
+                filename: { type: 'string' },
+                mimeType: {
+                  type: 'string',
+                  enum: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'],
+                },
+                sizeBytes: { type: 'integer', description: 'Images up to 10 MB, PDFs up to 15 MB' },
+              },
+            },
+            {
+              kind: 'project_screenshot',
+              entryId: '00000000-0000-4000-8000-000000000001',
+              filename: 'home.png',
+              mimeType: 'image/png',
+              sizeBytes: 123456,
+            },
+          ),
+          responses: {
+            '201': { description: 'Pending upload and signed upload link' },
+            ...errors(400, 401, 403, 404, 422),
+          },
+        },
+      },
+      '/api/uploads/reorder': {
+        post: {
+          summary: 'Set display order: ids in the order they should appear',
+          security: bearer,
+          ...body(
+            {
+              type: 'object',
+              required: ['ids'],
+              properties: { ids: { type: 'array', items: { type: 'string', format: 'uuid' } } },
+            },
+            { ids: ['00000000-0000-4000-8000-000000000001'] },
+          ),
+          responses: { '200': { description: 'Reordered' }, ...errors(400, 401, 403) },
+        },
+      },
+      '/api/uploads/{id}/complete': {
+        post: {
+          summary: 'Step 2: verify the uploaded file and create public previews',
+          security: bearer,
+          parameters: [idParam],
+          responses: {
+            '200': { description: 'Upload is ready' },
+            ...errors(400, 401, 403, 404, 409, 422),
+          },
+        },
+      },
+      '/api/uploads/{id}/original': {
+        get: {
+          summary: 'Private original: a link that expires in 60 seconds (administrator only)',
+          security: bearer,
+          parameters: [idParam],
+          responses: { '200': { description: 'Temporary link' }, ...errors(400, 401, 403, 404) },
+        },
+      },
+      '/api/uploads/{id}': {
+        delete: {
+          summary: 'Delete an upload and all its files',
+          security: bearer,
+          parameters: [idParam],
+          responses: { '204': { description: 'Deleted' }, ...errors(400, 401, 403, 404) },
+        },
+      },
       '/api/trash': {
         get: {
           summary: 'Items in Trash',
