@@ -6,6 +6,7 @@ import { ParticleBackground } from '../effects/ParticleBackground';
 import { ErrorBoundary } from '../errors/ErrorBoundary';
 import { useDictionary } from '../i18n';
 import { NotFound } from '../pages/NotFound';
+import { ContentCheck } from '../pages/ContentCheck';
 import { CrashTest } from '../pages/CrashTest';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { StyleGuide } from '../pages/StyleGuide';
@@ -56,6 +57,9 @@ export function AppShell() {
                 ))}
                 {SHOW_STYLEGUIDE ? <Route path="/styleguide" element={<StyleGuide />} /> : null}
                 {SHOW_STYLEGUIDE ? <Route path="/crash-test" element={<CrashTest />} /> : null}
+                {SHOW_STYLEGUIDE ? (
+                  <Route path="/content-check" element={<ContentCheck />} />
+                ) : null}
                 <Route path="*" element={<NotFound />} />
               </Routes>
             )}

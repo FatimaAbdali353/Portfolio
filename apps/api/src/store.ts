@@ -1,6 +1,6 @@
 import type { ContentEntry, ContentType, ContentVersion } from '@portfolio/types';
 
-export type ChangeSource = 'dashboard' | 'mcp';
+export type ChangeSource = 'dashboard' | 'mcp' | 'system';
 
 /** All content persistence. Implemented by Supabase in production and in memory for tests. */
 export interface ContentStore {

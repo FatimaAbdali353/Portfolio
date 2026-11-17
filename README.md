@@ -47,3 +47,4 @@ legacy/           previous portfolio, kept for reference only; not part of the w
 
 - [Architecture and environments](docs/architecture.md)
 - [Branching and deployment workflow](docs/workflow.md)
+- [Content pipeline and importing old content](docs/content-pipeline.md)

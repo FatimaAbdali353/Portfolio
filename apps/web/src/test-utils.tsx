@@ -1,4 +1,5 @@
 import { PreferencesProvider } from '@portfolio/ui';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
@@ -48,9 +49,15 @@ export function renderAt(path: string, ui: ReactElement, locale?: 'en' | 'ar') {
       'portfolio:prefs',
       JSON.stringify({ theme: 'dark', palette: 'purple-pink', locale }),
     );
-  return render(
-    <PreferencesProvider>
-      <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
-    </PreferencesProvider>,
+  return render(withProviders(<MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>));
+}
+
+/** A fresh query cache per test (no retries), so one test's data can never leak into the next. */
+export function withProviders(ui: ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 0 } } });
+  return (
+    <QueryClientProvider client={client}>
+      <PreferencesProvider>{ui}</PreferencesProvider>
+    </QueryClientProvider>
   );
 }

@@ -372,3 +372,24 @@ html.custom-cursor
   letter-spacing: 0;
   font-family: var(--font-body);
 }
+
+/* Pop-ups (modals): a quick fade for the backdrop and a small rise for the card. Only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-overlay[data-state='open'] {
+    animation: fx-fade 0.2s ease-out;
+  }
+  .fx-dialog[data-state='open'] {
+    animation: fx-rise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes fx-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fx-rise {
+    from {
+      opacity: 0;
+      margin-top: 18px;
+    }
+  }
+}

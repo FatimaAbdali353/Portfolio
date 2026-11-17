@@ -20,6 +20,7 @@ export type Localized = z.infer<typeof localizedSchema>;
 
 const httpUrl = z.url().refine((value) => /^https?:\/\//i.test(value), 'Must be an http(s) URL');
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
+const isoMonth = z.string().regex(/^\d{4}-\d{2}$/, 'Use YYYY-MM');
 
 const projectSchema = z
   .object({
@@ -27,6 +28,8 @@ const projectSchema = z
     shortDescription: localizedSchema,
     description: localizedSchema,
     status: z.enum(['completed', 'in_progress', 'planned']),
+    /** Month the project was done (YYYY-MM). Used to sort newest/oldest; projects without one sort last. */
+    date: isoMonth.optional(),
     categories: z.array(z.string().min(1)),
     technologies: z.array(
       z.object({ name: z.string().min(1), icon: z.string().optional() }).strict(),
@@ -70,8 +73,18 @@ const educationSchema = z
   })
   .strict();
 
+export const EXPERIENCE_TYPES = [
+  'employment',
+  'internship',
+  'volunteering',
+  'freelance',
+  'academic',
+  'practical',
+] as const;
+
 const experienceSchema = z
   .object({
+    type: z.enum(EXPERIENCE_TYPES).optional(),
     organization: localizedSchema,
     role: localizedSchema,
     startDate: isoDate,
@@ -108,12 +121,34 @@ const contactLinkSchema = z
       ctx.addIssue({ code: 'custom', path: ['value'], message: `Invalid ${link.kind} value` });
   });
 
+export const SITE_SETTING_KEYS = [
+  'display_name',
+  'tagline',
+  'copyright_name',
+  'copyright_year',
+  'browser_title',
+  'hero_intro',
+  'about_story',
+  'hero_titles',
+] as const;
+
 const siteSettingSchema = z
   .object({
-    key: z.enum(['display_name', 'tagline', 'copyright_name', 'copyright_year', 'browser_title']),
-    value: localizedSchema,
+    key: z.enum(SITE_SETTING_KEYS),
+    /** The text, for every setting except `hero_titles`. */
+    value: localizedSchema.optional(),
+    /** The rotating job titles, for `hero_titles` only. */
+    values: z.array(localizedSchema).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((setting, ctx) => {
+    if (setting.key === 'hero_titles') {
+      if (!setting.values?.length)
+        ctx.addIssue({ code: 'custom', path: ['values'], message: 'Add at least one title' });
+    } else if (!setting.value) {
+      ctx.addIssue({ code: 'custom', path: ['value'], message: 'A value is required' });
+    }
+  });
 
 /** Rules a draft must satisfy to be PUBLISHED. */
 export const publishSchemas = {
@@ -174,3 +209,6 @@ export interface ContentVersion {
   note: string | null;
   createdAt: string;
 }
+
+/** The validated shape of one content item's data, per type. */
+export type ContentData = { [K in ContentType]: z.infer<(typeof publishSchemas)[K]> };

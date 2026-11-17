@@ -1,0 +1,42 @@
+# Content pipeline (Phase 4A)
+
+## How the website gets its content
+
+`apps/web/src/api/client.ts` loads **published** items from `GET /api/content/:type` (drafts are never public). Each item is validated again
+against the publishing rules, so one damaged record is skipped (and warned about in the console) instead of breaking a page.
+TanStack Query (`api/queries.ts`) caches results for a minute and does not refetch just because the window was focused.
+In development the website asks its own address for `/api` and Vite forwards it to `http://localhost:8787` (no CORS needed). In production set
+`VITE_API_URL` to the API address and put the website's address in the API's `CORS_ORIGINS`.
+
+## Languages
+
+Every text is an `{ en, ar }` pair. `LocalizedText` shows the visitor's language; an **empty text counts as missing** and shows a small note
+("This content isn't available in English yet." / "هذا المحتوى غير متوفر بالعربية بعد.") instead of silently showing the other language.
+The one exception is a proper noun such as the owner's name (`fallbackToOther`). Nothing is auto-translated.
+
+## Shared page parts
+
+`DataState` (loading, failed with Try again, empty, or content, announced to screen readers), `Skeleton`, `LazyImage` (lazy, reserves its space,
+fades in, `alt` required), `Reveal` (scroll-in animation, instant with reduced motion), `Modal` (Radix Dialog: focus trap, Esc and click-outside
+close, scroll lock, labelled, close button at the end edge so it flips in Arabic). Review them on `/content-check` (development only).
+
+## Importing the old portfolio content
+
+`legacy/backup.sql` holds the owner's old database. `apps/api/src/legacy-import.ts` (pure, unit-tested) turns it into new-format items and
+`apps/api/scripts/import-legacy.ts` writes them:
+
+```bash
+pnpm --filter @portfolio/api import:legacy                    # dry run: shows the plan, changes nothing
+pnpm --filter @portfolio/api import:legacy --apply            # creates DRAFTS and copies the screenshots into your own storage
+pnpm --filter @portfolio/api import:legacy --apply --publish  # also publishes (use on the development database only)
+```
+
+Safe to run twice (existing items are skipped). Items are recorded in the history with source `system`.
+
+**What it assumes (review these):**
+
+- Project status is "completed"; project GitHub and Live Demo links are placeholders (`github.com/FatimaAbdali353` and `example.com`).
+- Project categories are suggestions taken from the descriptions; projects have no dates (the old data has none).
+- Arabic text is left empty. No education, certificates, interests, goals or fun facts existed, so none were created.
+- Name, titles, intro, About text, email, LinkedIn and GitHub come from the old site's code.
+- Four of the old screenshots were broken placeholder links (404) and were skipped; 61 real ones were copied.

@@ -32,6 +32,14 @@ export const en = {
     retry: 'Try again',
     home: 'Back to Home',
   },
+  content: {
+    notTranslated: "This content isn't available in English yet.",
+    loading: 'Loading…',
+    empty: 'Nothing here yet.',
+    error: 'We could not load this right now.',
+    retry: 'Try again',
+    close: 'Close',
+  },
   styleguide: {
     title: 'Style guide',
     intro: 'Every color, font and control in all four theme combinations.',
