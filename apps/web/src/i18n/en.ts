@@ -17,6 +17,7 @@ export const en = {
     projects: 'Projects',
     contact: 'Contact',
   },
+  about: { downloadCv: 'Download CV' },
   home: {
     greeting: "Hi, I'm",
     viewProjects: 'View projects',

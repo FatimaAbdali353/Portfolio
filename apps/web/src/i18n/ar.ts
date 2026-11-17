@@ -20,6 +20,7 @@ export const ar: Dictionary = {
     projects: 'المشاريع',
     contact: 'تواصل',
   },
+  about: { downloadCv: 'تحميل السيرة الذاتية' },
   home: {
     greeting: 'مرحبًا، أنا',
     viewProjects: 'عرض المشاريع',

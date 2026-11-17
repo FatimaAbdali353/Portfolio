@@ -62,3 +62,10 @@ loading placeholder for direct page loads.
 - **Projects:** category chips (one at a time, or All), a sort menu (Featured first, Newest first, Oldest first; projects without a date go last),
   and "Load more" in steps of six. The chosen chip is marked with `aria-pressed`; "Showing X of Y projects" is announced; after "Load more" focus
   moves to the first new card. Changing the filter or the sort starts again from the first six.
+
+## About page
+
+- The story (`about_story`, paragraphs split at blank lines), a **Download CV** button (the file is `apps/web/public/Fatima_Hasan_CV.pdf`,
+  copied from the old site; the dashboard will manage it later), and up to four info cards (`about_card`: technologies, interests, goals, fun
+  facts) shown in that fixed order. A card that is not published simply does not appear, and there is no empty area or "Nothing here yet."
+  The cards' own text comes from the owner, so there is no built-in wording for them.
