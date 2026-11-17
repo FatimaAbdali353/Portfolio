@@ -198,3 +198,35 @@ describe('both palette colors are visible in the styles', () => {
     expect(css).toMatch(/forced-colors: active\) \{\s*\.fx-title \{[^}]*color: CanvasText/);
   });
 });
+
+describe.each(COMBOS)('%s / %s status colors', (theme, palette) => {
+  const tokens = tokensFor(theme, palette);
+  it.each(['status-done', 'status-progress', 'status-planned'])(
+    '%s stays readable (4.5:1) on its own tint over the card',
+    (name) => {
+      const color = tokens[name] as string;
+      expect(color, name).toBeDefined();
+      for (const base of ['background', 'surface'] as const) {
+        const tinted = mix(color, tokens[base] as string, 0.14);
+        expect(contrast(color, tinted), `${name} on ${base}`).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+  it('the two accents of the palette are clearly different colors (hue apart)', () => {
+    const hue = (hex: string): number => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [
+        number,
+        number,
+        number,
+      ];
+      const max = Math.max(r, g, b);
+      const d = max - Math.min(r, g, b);
+      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (h * 60 + 360) % 360;
+    };
+    const apart = Math.abs(hue(tokens['primary'] as string) - hue(tokens['secondary'] as string));
+    expect(Math.min(apart, 360 - apart)).toBeGreaterThanOrEqual(
+      palette === 'amber-orange' ? 20 : 40,
+    );
+  });
+});

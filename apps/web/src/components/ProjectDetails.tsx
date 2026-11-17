@@ -6,6 +6,7 @@ import { useDictionary } from '../i18n';
 import { LocalizedText, resolveLocalized, useLocalizedString } from '../i18n/localized';
 import { Modal } from './Modal';
 import { ProjectGallery } from './ProjectGallery';
+import { StatusBadge } from './StatusBadge';
 import { TechChips } from './TechChips';
 import { projectYear } from './projectMeta';
 import { usePreferences } from '@portfolio/ui';
@@ -38,9 +39,7 @@ export function ProjectDetails({
     <Modal open={open} onOpenChange={onOpenChange} title={title}>
       <div className="space-y-7">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-border-strong px-3 py-1 text-xs font-medium">
-            {t.projects.status[data.status]}
-          </span>
+          <StatusBadge status={data.status} />
           {meta ? <span className="font-mono text-sm text-muted">{meta}</span> : null}
         </div>
 

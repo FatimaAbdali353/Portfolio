@@ -62,7 +62,9 @@ describe('ProjectCard', () => {
     show(item());
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Portfolio');
     expect(screen.getByText('A full-stack portfolio.')).toBeTruthy();
-    expect(screen.getByText('Completed')).toBeTruthy(); // the status is written out, never only a color
+    const status = screen.getByText('Completed'); // the status is written out, never only a color
+    expect(status.className).toBe('status-pill');
+    expect(status.getAttribute('data-status')).toBe('completed');
     expect(screen.getByRole('button', { name: 'View details: Portfolio' })).toBeTruthy();
   });
 
@@ -149,5 +151,30 @@ describe('project helpers', () => {
     expect(techIcon('react')).not.toBe(techIcon('python'));
     expect(techIcon('nope')).toBe(techIcon(undefined));
     expect(techIcon('aspnet')).toBe(techIcon('dotnet'));
+  });
+});
+
+describe('status colors and the details pop-up frame', () => {
+  it('colors each status differently through its own data attribute', () => {
+    for (const status of ['completed', 'in_progress', 'planned'] as const) {
+      show(item({ status }));
+      expect(document.querySelector(`.status-pill[data-status="${status}"]`)).not.toBeNull();
+      cleanup();
+    }
+  });
+
+  it('scrolls an inner box, so the gradient edge of the pop-up frame cannot scroll into the content', async () => {
+    const { Modal } = await import('./components/Modal');
+    render(
+      withProviders(
+        <Modal open onOpenChange={vi.fn()} title="Frame">
+          <p>Long content</p>
+        </Modal>,
+      ),
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.className).toContain('fx-card');
+    expect(dialog.className).not.toContain('overflow-y-auto'); // the frame itself never scrolls
+    expect(dialog.querySelector('[data-modal-scroll]')?.className).toContain('overflow-y-auto');
   });
 });

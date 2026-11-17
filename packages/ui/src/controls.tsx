@@ -56,7 +56,7 @@ const SWATCH_GLOW: Record<Palette, string> = {
 
 const SWATCH: Record<Palette, string> = {
   'purple-pink': 'linear-gradient(135deg,#a78bfa,#ec78b9)',
-  'amber-orange': 'linear-gradient(135deg,#e6a756,#d97757)',
+  'amber-orange': 'linear-gradient(135deg,#e6a756,#ff8066)',
 };
 
 /** Two swatches. Selection is shown by a ring AND aria-pressed, never by color alone. */

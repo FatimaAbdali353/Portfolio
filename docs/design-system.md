@@ -83,3 +83,9 @@ while dark), selection shown by `aria-pressed` and a ring (never color alone), a
 
 `apps/web` currently renders the **style guide** (every color, font and control in all four combinations, in both languages).
 `pnpm dev:web`, then open http://localhost:5173. It is replaced by the router and real pages in Phase 3B.
+
+## Status colors, pop-up frame, orange palette
+
+- **Status pill** (`.status-pill`, `StatusBadge`): Completed is green, In progress is blue, Planned is amber/brown (tokens `--status-done`, `--status-progress`, `--status-planned`, defined per theme). A dot, border and soft tint carry the color, the word is always written, and `theme.test.ts` checks 4.5:1 contrast on the tint in all four combinations. In Windows high-contrast mode it falls back to plain text and border.
+- **Pop-up frame:** the pop-up's gradient edge belongs to the outer frame, and only the inner box (`data-modal-scroll`) scrolls. Before, the edge scrolled with the content and showed up as a line in the middle of the pop-up.
+- **Orange palette:** the second accent is now a clearly redder coral (dark `#ff8066`, light `#b8341a`) so gradients run gold to coral. A test requires the two accents to be a minimum hue apart.

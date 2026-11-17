@@ -2,6 +2,7 @@ import { Button, cn, usePreferences } from '@portfolio/ui';
 import type { PublicItem } from '../api/client';
 import { useDictionary } from '../i18n';
 import { LocalizedText, resolveLocalized, useLocalizedString } from '../i18n/localized';
+import { StatusBadge } from './StatusBadge';
 import { TechChips } from './TechChips';
 import { projectIcon, projectYear } from './projectMeta';
 
@@ -36,9 +37,7 @@ export function ProjectCard({ item, onOpen }: { item: PublicItem<'project'>; onO
           </h3>
           {meta ? <p className="mt-1 font-mono text-[0.8125rem] text-muted">{meta}</p> : null}
         </div>
-        <span className="shrink-0 rounded-full border border-border-strong px-3 py-1 text-xs font-medium">
-          {t.projects.status[data.status]}
-        </span>
+        <StatusBadge status={data.status} />
       </header>
 
       <p className="line-clamp-4 text-[0.95rem] leading-relaxed text-foreground/90">

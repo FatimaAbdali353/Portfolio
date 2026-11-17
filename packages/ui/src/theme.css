@@ -24,6 +24,9 @@
   /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
   --glow: 167 139 250;
   --glow-2: 236 120 185;
+  --status-done: #4ade80;
+  --status-progress: #60a5fa;
+  --status-planned: #fbbf24;
 }
 [data-theme='light'][data-palette='purple-pink'] {
   color-scheme: light;
@@ -40,6 +43,9 @@
   /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
   --glow: 107 70 217;
   --glow-2: 176 47 124;
+  --status-done: #166534;
+  --status-progress: #1d4ed8;
+  --status-planned: #92400e;
 }
 [data-theme='dark'][data-palette='amber-orange'] {
   color-scheme: dark;
@@ -49,13 +55,16 @@
   --muted-foreground: #b7b3a9;
   --primary: #e6a756;
   --primary-foreground: #171a20;
-  --secondary: #e88a68;
+  --secondary: #ff8066;
   --ring: #f4c58b;
   --border: #3a4049;
   --border-strong: #7f8796;
   /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
   --glow: 230 167 86;
-  --glow-2: 232 138 104;
+  --glow-2: 255 128 102;
+  --status-done: #4ade80;
+  --status-progress: #60a5fa;
+  --status-planned: #fbbf24;
 }
 [data-theme='light'][data-palette='amber-orange'] {
   color-scheme: light;
@@ -65,13 +74,16 @@
   --muted-foreground: #625a4d;
   --primary: #955409;
   --primary-foreground: #ffffff;
-  --secondary: #b5441f;
+  --secondary: #b8341a;
   --ring: #955409;
   --border: #e5ddcf;
   --border-strong: #968a74;
   /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
   --glow: 149 84 9;
-  --glow-2: 181 68 31;
+  --glow-2: 184 52 26;
+  --status-done: #166534;
+  --status-progress: #1d4ed8;
+  --status-planned: #92400e;
 }
 
 /* Glow strength: strong in dark mode, a gentle colored shadow in light mode. */
@@ -412,6 +424,45 @@ html.custom-cursor
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Status pill (Completed / In progress / Planned): a colored dot, border and soft tint. The words are always written, color is only a hint. */
+.status-pill {
+  --st: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--st) 55%, transparent);
+  background-color: color-mix(in srgb, var(--st) 14%, transparent);
+  color: var(--st);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.status-pill::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--st);
+}
+.status-pill[data-status='completed'] {
+  --st: var(--status-done);
+}
+.status-pill[data-status='in_progress'] {
+  --st: var(--status-progress);
+}
+.status-pill[data-status='planned'] {
+  --st: var(--status-planned);
+}
+@media (forced-colors: active) {
+  .status-pill {
+    color: CanvasText;
+    border-color: CanvasText;
+  }
 }
 
 /* Arabic buttons: no letter spacing (it breaks the joined letters) and the Arabic body font (the code font's wide space looks odd between words). */
