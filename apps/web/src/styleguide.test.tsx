@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { PreferencesProvider } from '@portfolio/ui';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -12,9 +13,11 @@ afterEach(cleanup);
 
 const renderGuide = () =>
   render(
-    <PreferencesProvider>
-      <StyleGuide />
-    </PreferencesProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <PreferencesProvider>
+        <StyleGuide />
+      </PreferencesProvider>
+    </QueryClientProvider>,
   );
 
 describe('Style guide page', () => {
@@ -47,6 +50,6 @@ describe('Style guide page', () => {
 
   it('sets a page title in the "Name | Portfolio" format', () => {
     renderGuide();
-    expect(document.title).toBe('Style guide · Your Name | Portfolio');
+    expect(document.title).toBe('Style guide · Fatima Hasan | Portfolio');
   });
 });

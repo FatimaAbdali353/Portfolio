@@ -17,6 +17,12 @@ export const en = {
     projects: 'Projects',
     contact: 'Contact',
   },
+  home: {
+    greeting: "Hi, I'm",
+    viewProjects: 'View projects',
+    contactMe: 'Contact me',
+    portraitAlt: 'Portrait of {name}',
+  },
   settings: 'Display settings',
   backToTop: 'Back to top',
   placeholder: 'This page is coming soon.',

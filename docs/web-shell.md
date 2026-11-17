@@ -2,8 +2,7 @@
 
 `apps/web` is a React Router app with the eight public pages as separate routes:
 `/`, `/about`, `/education`, `/experience`, `/certificates`, `/skills`, `/projects`, `/contact`. The pages are placeholders until Phase 4.
-Every page has its own browser title: `Your Name | Portfolio` on Home and `Page · Your Name | Portfolio` elsewhere (name is a placeholder
-in `src/site.ts`, to be made editable from the dashboard).
+Every page has its own browser title: `Fatima Hasan | Portfolio` on Home and `Page · Fatima Hasan | Portfolio` elsewhere. The name comes from the published `display_name` setting (the built-in name is used until it loads).
 
 ## Direct links and refresh
 
@@ -50,3 +49,16 @@ in `src/site.ts`, to be made editable from the dashboard).
 
 The maintenance page (needs the maintenance switch from the dashboard), the real page content, SEO metadata beyond titles, and the
 loading placeholder for direct page loads.
+
+## Home page and Projects page
+
+- **Home:** the name (gradient, fades and slides in), the rotating job titles (`hero_titles`, one every 2.8 seconds), the intro (`hero_intro`),
+  the buttons "View projects" and "Contact me", and the cut-out portrait (`apps/web/public/portrait.webp`) blended into the background with
+  a soft mask and a two-color glow. The portrait moves to the other side in Arabic. With reduced motion nothing slides or rotates (the first
+  title stays), and screen readers hear the full list of titles once. Titles and intro with no text in the visitor's language are left out or
+  replaced by the "not available" note, and the name falls back to the other language because it is a proper noun.
+- **Portrait:** the cut-out was made on this computer with Apple's Vision framework, so the photo was not sent to any online service.
+  The original photo is not stored in the project.
+- **Projects:** category chips (one at a time, or All), a sort menu (Featured first, Newest first, Oldest first; projects without a date go last),
+  and "Load more" in steps of six. The chosen chip is marked with `aria-pressed`; "Showing X of Y projects" is announced; after "Load more" focus
+  moves to the first new card. Changing the filter or the sort starts again from the first six.

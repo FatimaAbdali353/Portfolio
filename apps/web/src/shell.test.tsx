@@ -21,9 +21,12 @@ const shell = () => <AppShell />;
 describe('routes', () => {
   it.each(APP_ROUTES)('$path shows its own page with its own browser title', ({ key, path }) => {
     renderAt(path, shell());
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(en.nav[key]);
+    // The Home page's heading is the owner's name, not the word "Home".
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      key === 'home' ? 'Fatima Hasan' : en.nav[key],
+    );
     expect(document.title).toBe(
-      key === 'home' ? 'Your Name | Portfolio' : `${en.nav[key]} · Your Name | Portfolio`,
+      key === 'home' ? 'Fatima Hasan | Portfolio' : `${en.nav[key]} · Fatima Hasan | Portfolio`,
     );
   });
 
@@ -104,7 +107,7 @@ describe('navigation', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Contact');
     });
-    expect(document.title).toBe('Contact · Your Name | Portfolio');
+    expect(document.title).toBe('Contact · Fatima Hasan | Portfolio');
     expect(document.activeElement?.id).toBe('main');
     expect(scrollTo).toHaveBeenCalledWith(0, 0);
   });

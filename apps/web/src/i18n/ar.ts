@@ -20,6 +20,12 @@ export const ar: Dictionary = {
     projects: 'المشاريع',
     contact: 'تواصل',
   },
+  home: {
+    greeting: 'مرحبًا، أنا',
+    viewProjects: 'عرض المشاريع',
+    contactMe: 'تواصل معي',
+    portraitAlt: 'صورة {name}',
+  },
   settings: 'إعدادات العرض',
   backToTop: 'العودة إلى الأعلى',
   placeholder: 'هذه الصفحة قيد الإعداد.',

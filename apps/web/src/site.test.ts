@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { SITE, pageTitle } from './site';
 
 describe('page titles', () => {
+  it('uses the name from the settings when given', () => {
+    expect(pageTitle('Projects', 'Someone Else')).toBe('Projects · Someone Else | Portfolio');
+  });
   it('uses "Name | Portfolio" on Home and "Page · Name | Portfolio" elsewhere', () => {
-    expect(SITE.title).toBe('Your Name | Portfolio');
-    expect(pageTitle()).toBe('Your Name | Portfolio');
-    expect(pageTitle('Projects')).toBe('Projects · Your Name | Portfolio');
+    expect(SITE.title).toBe('Fatima Hasan | Portfolio');
+    expect(pageTitle()).toBe('Fatima Hasan | Portfolio');
+    expect(pageTitle('Projects')).toBe('Projects · Fatima Hasan | Portfolio');
   });
 });

@@ -10,6 +10,7 @@ import { NotFound } from '../pages/NotFound';
 import { ContentCheck } from '../pages/ContentCheck';
 import { CrashTest } from '../pages/CrashTest';
 import { ExperiencePage } from '../pages/ExperiencePage';
+import { HomePage } from '../pages/HomePage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
 import { StyleGuide } from '../pages/StyleGuide';
@@ -22,6 +23,7 @@ import { SideNav } from './SideNav';
 
 /** Pages that are built; the others show a placeholder until their turn. */
 const REAL_PAGES: Partial<Record<RouteKey, ComponentType>> = {
+  home: HomePage,
   projects: ProjectsPage,
   experience: ExperiencePage,
 };
