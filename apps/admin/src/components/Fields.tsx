@@ -61,7 +61,9 @@ function Shell({
   );
   return group ? (
     <fieldset className="space-y-2">
-      <legend className="mb-1 text-sm font-medium">{field.label}</legend>
+      <legend className={cn('mb-1 text-sm font-medium', field.kind === 'checkbox' && 'sr-only')}>
+        {field.label}
+      </legend>
       {body}
     </fieldset>
   ) : (

@@ -6,8 +6,10 @@ import { Link, useBlocker, useLocation, useNavigate, useParams } from 'react-rou
 import { ApiError } from '../api/client';
 import type { AdminEntry } from '../api/client';
 import { useEntries, useMoveToTrash, usePublish, useSaveDraft } from '../api/hooks';
+import { CertificateFiles } from '../components/CertificateFiles';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FieldRenderer } from '../components/Fields';
+import { ScreenshotsField } from '../components/ScreenshotsField';
 import { StateBadge } from '../components/StateBadge';
 import type { Data } from '../content/config';
 import { SETTING_INFO, TYPES, typeFromSlug } from '../content/config';
@@ -47,6 +49,9 @@ function Loader({
     <EntryForm key={entry?.id ?? 'new'} type={type} entry={entry ?? null} settingKey={settingKey} />
   );
 }
+
+const idsOf = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 
 function startingData(
   type: ContentType,
@@ -242,6 +247,28 @@ function EntryForm({
           />
         ))}
       </div>
+
+      {type === 'project' ? (
+        <ScreenshotsField
+          entryId={entryId}
+          ids={idsOf(data['screenshotIds'])}
+          setIds={(update) => {
+            setData((current) => ({
+              ...current,
+              screenshotIds: update(idsOf(current['screenshotIds'])),
+            }));
+          }}
+        />
+      ) : null}
+      {type === 'certificate' ? (
+        <CertificateFiles
+          entryId={entryId}
+          uploadId={typeof data['uploadId'] === 'string' ? data['uploadId'] : undefined}
+          setUploadId={(id) => {
+            setData((current) => ({ ...current, uploadId: id }));
+          }}
+        />
+      ) : null}
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-4 py-3 backdrop-blur lg:start-64">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">

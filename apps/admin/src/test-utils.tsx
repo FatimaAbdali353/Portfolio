@@ -8,6 +8,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 import { z } from 'zod';
 import type { AdminEntry } from './api/client';
+import type { UploadItem } from './api/uploads';
 import { AuthProvider } from './auth/AuthProvider';
 import { saveSession } from './auth/session';
 import { routes } from './routes';
@@ -17,6 +18,7 @@ type Stored = Omit<AdminEntry, 'state' | 'missingTranslations'>;
 /** A small in-memory copy of the API (see docs/api.md), so whole flows can be tested without a server. */
 export function fakeApi() {
   const store = new Map<string, Stored>();
+  const uploads = new Map<string, UploadItem & { replacesId: string | null }>();
   const calls: { method: string; path: string; body: unknown; auth: string | null }[] = [];
   const clock = { n: 0 };
   const stamp = () => new Date(Date.UTC(2026, 0, 1, 0, 0, clock.n++)).toISOString();
@@ -78,6 +80,82 @@ export function fakeApi() {
     if (headers.get('Authorization') !== 'Bearer tok')
       return error(401, 'unauthorized', 'Sign in required');
 
+    // ---- uploads (see docs/api.md "Uploads") ----
+    const present_upload = (u: UploadItem & { replacesId: string | null }): UploadItem => {
+      const copy: Partial<typeof u> = { ...u };
+      delete copy.replacesId; // the dashboard never sees this field
+      return copy as UploadItem;
+    };
+    if (path === '/api/uploads' && method === 'POST') {
+      const id = crypto.randomUUID();
+      const b = body ?? {};
+      const kind = b['kind'] as UploadItem['kind'];
+      if (kind !== 'certificate_file' && b['mimeType'] === 'application/pdf') {
+        return error(422, 'invalid_file', 'PDFs are only allowed for certificate files');
+      }
+      const record = {
+        id,
+        entryId: b['entryId'] as string,
+        kind,
+        status: 'pending' as const,
+        mimeType: b['mimeType'] as string,
+        sizeBytes: b['sizeBytes'] as number,
+        width: null,
+        height: null,
+        sortOrder: uploads.size,
+        originalFilename: b['filename'] as string,
+        createdAt: stamp(),
+        previewUrl: null,
+        thumbUrl: null,
+        replacesId: (b['replaceId'] as string | undefined) ?? null,
+      };
+      uploads.set(id, record);
+      return json(
+        { upload: present_upload(record), signedUrl: `memory://upload/${id}`, token: 't' },
+        201,
+      );
+    }
+    if (path === '/api/uploads' && method === 'GET') {
+      const entryId = url.searchParams.get('entryId');
+      const kind = url.searchParams.get('kind');
+      return json({
+        items: [...uploads.values()]
+          .filter((u) => u.status === 'ready' && u.entryId === entryId && u.kind === kind)
+          .map(present_upload),
+      });
+    }
+    const uploadMatch = /^\/api\/uploads\/([^/]+)(\/complete|\/original)?$/.exec(path);
+    if (uploadMatch) {
+      const record = uploads.get(uploadMatch[1] ?? '');
+      if (!record) return error(404, 'not_found', 'Item not found');
+      if (uploadMatch[2] === '/complete' && method === 'POST') {
+        if ((record.originalFilename ?? '').startsWith('bad')) {
+          uploads.delete(record.id);
+          return error(
+            422,
+            'invalid_file',
+            'The file is not the type it claims to be (PNG, JPEG, WebP or PDF only)',
+          );
+        }
+        record.status = 'ready';
+        if (record.mimeType !== 'application/pdf') {
+          record.width = 1600;
+          record.height = 900;
+          record.previewUrl = `https://cdn.test/${record.id}/preview.webp`;
+          record.thumbUrl = `https://cdn.test/${record.id}/thumb.webp`;
+        }
+        if (record.replacesId) uploads.delete(record.replacesId);
+        return json(present_upload(record));
+      }
+      if (uploadMatch[2] === '/original' && method === 'GET') {
+        return json({ url: `https://signed.test/${record.id}`, expiresIn: 60 });
+      }
+      if (!uploadMatch[2] && method === 'DELETE') {
+        uploads.delete(record.id);
+        return json(null, 204);
+      }
+    }
+
     const live = [...store.values()].filter((e) => e.deletedAt === null);
     if (path === '/api/drafts' && method === 'GET') {
       const type = url.searchParams.get('type');
@@ -131,7 +209,7 @@ export function fakeApi() {
     if (path === '/api/history') return json({ items: [] });
     return error(404, 'not_found', 'Route not found');
   });
-  return { fetch: fetcher, store, calls, add };
+  return { fetch: fetcher, store, uploads, calls, add };
 }
 
 export function signIn() {

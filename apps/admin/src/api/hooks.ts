@@ -1,7 +1,8 @@
-import type { ContentType, ContentVersion } from '@portfolio/types';
+import type { ContentType, ContentVersion, UploadKind } from '@portfolio/types';
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AdminEntry } from './client';
 import { adminFetch } from './client';
+import { deleteUpload, listUploads } from './uploads';
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -94,4 +95,26 @@ export function useDeleteForever() {
     mutationFn: (id: string) => adminFetch<undefined>(`/api/trash/${id}`, { method: 'DELETE' }),
     onSuccess: refresh,
   });
+}
+
+/** The finished uploads of one kind that belong to one item. */
+export function useUploads(entryId: string | null, kind: UploadKind) {
+  return useQuery({
+    queryKey: ['uploads', entryId, kind],
+    queryFn: () => listUploads(entryId ?? '', kind),
+    enabled: entryId !== null,
+  });
+}
+
+export function useDeleteUpload() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteUpload(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['uploads'] }),
+  });
+}
+
+export function useRefreshUploads() {
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: ['uploads'] });
 }
