@@ -2,7 +2,7 @@
 import { PreferencesProvider } from '@portfolio/ui';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CustomCursor } from './effects/CustomCursor';
+import { CustomCursor, followStep } from './effects/CustomCursor';
 import { ParticleBackground } from './effects/ParticleBackground';
 import { stubBrowser } from './test-utils';
 
@@ -42,11 +42,28 @@ describe('CustomCursor', () => {
     expect(document.documentElement.classList.contains('custom-cursor')).toBe(false);
   });
 
-  it('is off when the visitor asked for reduced motion, and the normal cursor stays', () => {
+  it('with reduced motion it stays visible but stops trailing and animating', () => {
     stubBrowser({ desktop: true, reducedMotion: true });
     const { container } = withPrefs(<CustomCursor />);
-    expect(container.innerHTML).toBe('');
-    expect(document.documentElement.classList.contains('custom-cursor')).toBe(false);
+    const parts = container.querySelectorAll('[aria-hidden="true"]');
+    expect(parts).toHaveLength(2);
+    for (const el of parts) expect(el.className).toContain('transition-none');
+    expect(document.documentElement.classList.contains('custom-cursor')).toBe(true);
+  });
+
+  it('does not run an animation loop with reduced motion', () => {
+    stubBrowser({ desktop: true, reducedMotion: true });
+    const raf = vi.fn(() => 1);
+    vi.stubGlobal('requestAnimationFrame', raf);
+    withPrefs(<CustomCursor />);
+    expect(raf).not.toHaveBeenCalled();
+  });
+
+  it('the ring eases toward the mouse normally, and sticks to it with reduced motion', () => {
+    expect(followStep(0, 100, false)).toBeCloseTo(18);
+    expect(followStep(90, 100, false)).toBeGreaterThan(90);
+    expect(followStep(90, 100, false)).toBeLessThan(100);
+    expect(followStep(0, 100, true)).toBe(100);
   });
 
   it('restores the normal cursor when it goes away', () => {

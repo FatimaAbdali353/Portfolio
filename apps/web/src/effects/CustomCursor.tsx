@@ -1,4 +1,4 @@
-import { usePrefersReducedMotion } from '@portfolio/ui';
+import { cn, usePrefersReducedMotion } from '@portfolio/ui';
 import { useEffect, useRef, useState } from 'react';
 
 const INTERACTIVE =
@@ -13,9 +13,15 @@ export function supportsCustomCursor(): boolean {
   );
 }
 
+/** Where the trailing ring goes next: it eases toward the mouse, or sticks to it exactly when motion should be reduced. */
+export function followStep(current: number, target: number, reduced: boolean): number {
+  return reduced ? target : current + (target - current) * 0.18;
+}
+
 /**
  * A small dot with a trailing ring that changes over clickable things. It never receives pointer events, so it cannot
- * block clicks, text selection or keyboard use. Off for touch screens and for visitors who asked for reduced motion.
+ * block clicks, text selection or keyboard use. Off for touch screens. With reduced motion it stays visible but
+ * stops trailing and animating: the ring sticks to the mouse and changes instantly.
  */
 export function CustomCursor() {
   const reduced = usePrefersReducedMotion();
@@ -35,7 +41,7 @@ export function CustomCursor() {
     };
   }, []);
 
-  const active = enabled && !reduced;
+  const active = enabled;
 
   useEffect(() => {
     const dotEl = dot.current;
@@ -61,23 +67,28 @@ export function CustomCursor() {
       const target = event.target instanceof Element ? event.target : null;
       show(!target?.closest(TEXT_FIELD)); // over a text field the normal text cursor is used instead
       scale = target?.closest(INTERACTIVE) ? 1.9 : 1;
+      if (reduced) paint(); // no animation loop with reduced motion: just follow the mouse
     };
     const onDown = () => {
       scale = 0.8;
+      if (reduced) paint();
     };
     const onLeave = () => {
       show(false);
     };
-    const tick = () => {
-      rx += (x - rx) * 0.18;
-      ry += (y - ry) * 0.18;
+    const paint = () => {
+      rx = followStep(rx, x, reduced);
+      ry = followStep(ry, y, reduced);
       dotEl.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
       ringEl.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${scale})`;
+    };
+    const tick = () => {
+      paint();
       frame = requestAnimationFrame(tick);
     };
 
     show(false);
-    frame = requestAnimationFrame(tick);
+    if (!reduced) frame = requestAnimationFrame(tick);
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
@@ -88,7 +99,7 @@ export function CustomCursor() {
       window.removeEventListener('pointerdown', onDown);
       document.documentElement.removeEventListener('pointerleave', onLeave);
     };
-  }, [active]);
+  }, [active, reduced]);
 
   if (!active) return null;
   return (
@@ -96,13 +107,19 @@ export function CustomCursor() {
       <div
         ref={ring}
         aria-hidden="true"
-        className="pointer-events-none fixed start-0 top-0 z-[1000] size-9 rounded-full border-2 border-primary opacity-0 transition-[opacity,scale] duration-200"
+        className={cn(
+          'pointer-events-none fixed start-0 top-0 z-[1000] size-9 rounded-full border-2 border-primary opacity-0',
+          reduced ? 'transition-none' : 'transition-[opacity,scale] duration-200',
+        )}
         style={{ boxShadow: '0 0 12px rgb(var(--glow) / var(--glow-a))' }}
       />
       <div
         ref={dot}
         aria-hidden="true"
-        className="pointer-events-none fixed start-0 top-0 z-[1000] size-2 rounded-full bg-primary opacity-0 transition-opacity duration-200"
+        className={cn(
+          'pointer-events-none fixed start-0 top-0 z-[1000] size-2 rounded-full bg-primary opacity-0',
+          reduced ? 'transition-none' : 'transition-opacity duration-200',
+        )}
         style={{ boxShadow: '0 0 8px rgb(var(--glow) / var(--glow-a-hover))' }}
       />
     </>

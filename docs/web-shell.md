@@ -25,9 +25,9 @@ in `src/site.ts`, to be made editable from the dashboard).
 - **Particle background:** a small canvas of floating particles joined by faint lines, in the current palette. Few particles (more on large
   screens, capped), reacts to the mouse on desktop, drifts on touch screens, pauses when the tab is hidden, and draws one still frame with
   reduced motion.
-- **Custom cursor:** dot plus trailing ring that grows over clickable things. Only for a mouse that can hover; never on touch screens, and off
-  with reduced motion. It cannot receive pointer events, so it cannot block clicks, selection or keyboard use. Text fields keep the normal
-  text cursor.
+- **Custom cursor:** dot plus trailing ring that grows over clickable things. Only for a mouse that can hover; never on touch screens. With
+  reduced motion it stays visible but does not trail or animate (the ring sticks to the mouse). It cannot receive pointer events, so it
+  cannot block clicks, selection or keyboard use. Text fields keep the normal text cursor.
 
 ## Error pages
 
