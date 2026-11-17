@@ -2,10 +2,12 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app';
 import { createSupabaseAuth } from './auth';
 import { loadEnv, requireServerEnv } from './env';
+import { createSupabaseDeploymentStore } from './deployments-store';
 import { createSupabaseOpsStore } from './ops-store';
 import { createSupabaseStorage } from './storage';
 import { createSupabaseStore } from './supabase-store';
 import { createSupabaseUploadStore } from './upload-store';
+import { createVercelClient } from './vercel';
 
 const env = loadEnv();
 const required = requireServerEnv(env);
@@ -15,6 +17,15 @@ const app = createApp({
   uploads: createSupabaseUploadStore(required.supabaseUrl, required.supabaseServiceRoleKey),
   storage: createSupabaseStorage(required.supabaseUrl, required.supabaseServiceRoleKey),
   ops: createSupabaseOpsStore(required.supabaseUrl, required.supabaseServiceRoleKey),
+  deployments: createSupabaseDeploymentStore(required.supabaseUrl, required.supabaseServiceRoleKey),
+  vercel:
+    env.vercelToken && env.vercelTeamId && env.vercelProjectId
+      ? createVercelClient({
+          token: env.vercelToken,
+          teamId: env.vercelTeamId,
+          projectId: env.vercelProjectId,
+        })
+      : null,
   auth: createSupabaseAuth(
     required.supabaseUrl,
     required.supabaseAnonKey,

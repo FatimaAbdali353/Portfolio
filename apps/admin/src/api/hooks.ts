@@ -1,6 +1,8 @@
 import type {
   ContentType,
   ContentVersion,
+  DeploymentEnvironment,
+  DeploymentRecord,
   ErrorRecord,
   NotificationRecord,
   UploadKind,
@@ -219,5 +221,43 @@ export function useReorder() {
     mutationFn: (ids: string[]) =>
       adminFetch<{ ok: true }>('/api/reorder', { method: 'POST', body: { ids } }),
     onSuccess: refresh,
+  });
+}
+
+export function useDeployments(environment: DeploymentEnvironment) {
+  return useQuery({
+    queryKey: ['deployments', environment],
+    queryFn: () =>
+      adminFetch<{
+        items: DeploymentRecord[];
+        configured: boolean;
+        currentProductionId: string | null;
+      }>(`/api/deployments?environment=${environment}&limit=30`),
+  });
+}
+
+/** Copies the latest website versions from Vercel into the dashboard. */
+export function useSyncDeployments() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => adminFetch<{ synced: number }>('/api/deployments/sync', { method: 'POST' }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['deployments'] }),
+  });
+}
+
+/** Points PRODUCTION traffic at an earlier website version. */
+export function useRollback() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      adminFetch<{ ok: true }>(`/api/deployments/${id}/rollback`, {
+        method: 'POST',
+        body: { confirm: 'ROLLBACK' },
+      }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ['deployments'] });
+      await client.invalidateQueries({ queryKey: ['notifications'] });
+      await client.invalidateQueries({ queryKey: ['unread'] });
+    },
   });
 }

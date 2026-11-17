@@ -1,5 +1,12 @@
 import type { ContentEntry, HealthResponse, NotificationKind } from '@portfolio/types';
-import { contentTypeSchema, draftShape, entryState, publishSchemas } from '@portfolio/types';
+import {
+  DEPLOYMENT_ENVIRONMENTS,
+  ROLLBACK_CONFIRMATION,
+  contentTypeSchema,
+  draftShape,
+  entryState,
+  publishSchemas,
+} from '@portfolio/types';
 import { findMissingTranslations } from '@portfolio/utils';
 import { swaggerUI } from '@hono/swagger-ui';
 import type { Context, MiddlewareHandler } from 'hono';
@@ -13,13 +20,16 @@ import type { Env } from './env';
 import { ConflictError, NotFoundError, errorBody, fail } from './errors';
 import { buildOpenApiSpec } from './openapi';
 import { rateLimit } from './rate-limit';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { loadPublicMedia } from './media';
+import type { DeploymentStore } from './deployments-store';
 import type { OpsStore } from './ops-store';
 import type { StorageAdapter } from './storage';
 import type { ContentStore } from './store';
 import type { UploadStore } from './upload-store';
 import { uploadRoutes } from './uploads-routes';
+import type { VercelClient } from './vercel';
+import { VercelError, environmentOf, parseWebhookEvent } from './vercel';
 
 export interface Deps {
   env: Env;
@@ -28,6 +38,9 @@ export interface Deps {
   uploads: UploadStore;
   storage: StorageAdapter;
   ops: OpsStore;
+  deployments: DeploymentStore;
+  /** The Vercel connection, or null while it is not set up (deployment features then answer 503). */
+  vercel: VercelClient | null;
   /** Injectable clock (tests). */
   now?: () => Date;
 }
@@ -90,6 +103,8 @@ export function createApp({
   uploads,
   storage,
   ops,
+  deployments,
+  vercel,
   now = () => new Date(),
 }: Deps) {
   const app = new Hono();
@@ -169,6 +184,24 @@ export function createApp({
     return c.json({ accepted: true }, 202);
   });
 
+  // Vercel tells us when a deployment starts, succeeds or fails. Public, but only accepted with a valid signature.
+  app.post('/api/webhooks/vercel', rateLimit('vercel-webhook', 60, 60_000), async (c) => {
+    const secret = env.vercelWebhookSecret;
+    if (!secret) return fail(c, 503, 'webhook_disabled', 'The Vercel webhook is not set up yet');
+    const raw = await c.req.text();
+    const expected = createHmac('sha1', secret).update(raw).digest('hex');
+    const given = c.req.header('x-vercel-signature') ?? '';
+    const same =
+      given.length === expected.length &&
+      timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+    if (!same) return fail(c, 401, 'unauthorized', 'Invalid signature');
+    const event = parseWebhookEvent(raw);
+    if (!event) return c.json({ ignored: true }, 202);
+    await deployments.upsertMany([event.record]);
+    if (event.notice) await notify('deployment', event.notice.title, event.notice.body);
+    return c.json({ accepted: true }, 202);
+  });
+
   // ---- auth ------------------------------------------------------------------------------
   app.post('/api/auth/login', rateLimit('login', 5, 60_000), async (c) => {
     const body = await readJson(c, loginSchema);
@@ -243,6 +276,8 @@ export function createApp({
     '/notifications/*',
     '/reorder',
     '/errors',
+    '/deployments',
+    '/deployments/*',
   ]) {
     admin.use(path, limiter, requireAdmin);
   }
@@ -366,6 +401,99 @@ export function createApp({
   admin.delete('/errors', async (c) => {
     await ops.clearErrors();
     return c.body(null, 204);
+  });
+
+  // ---- deployments (website versions built by Vercel) --------------------------------------
+  const notConfigured = (c: Context) =>
+    fail(c, 503, 'deployments_disabled', 'The Vercel connection is not set up yet');
+
+  admin.get('/deployments', async (c) => {
+    const parsed = z
+      .object({
+        environment: z.enum(DEPLOYMENT_ENVIRONMENTS).optional(),
+        limit: z.coerce.number().int().min(1).max(100).default(30),
+      })
+      .safeParse({
+        environment: c.req.query('environment') ?? undefined,
+        limit: c.req.query('limit') ?? undefined,
+      });
+    if (!parsed.success) return fail(c, 400, 'invalid_request', 'Invalid environment or limit');
+    const items = await deployments.list(parsed.data.environment, parsed.data.limit);
+    // Which one serves production right now (best effort: the list still works if Vercel cannot be reached).
+    const currentProductionId = vercel
+      ? await vercel.productionDeploymentId().catch(() => null)
+      : null;
+    return c.json({ items, configured: vercel !== null, currentProductionId });
+  });
+
+  admin.post('/deployments/sync', rateLimit('deployments-sync', 6, 60_000), async (c) => {
+    if (!vercel) return notConfigured(c);
+    try {
+      const found = await vercel.listDeployments(50);
+      const tracked = found.flatMap((d) => {
+        const environment = environmentOf(d);
+        return environment
+          ? [
+              {
+                vercelDeploymentId: d.id,
+                environment,
+                branch: d.branch,
+                status: d.status,
+                commitSha: d.sha,
+                commitMessage: d.message,
+                deployedAt: new Date(d.createdAt).toISOString(),
+              },
+            ]
+          : [];
+      });
+      await deployments.upsertMany(tracked);
+      return c.json({ synced: tracked.length });
+    } catch (error) {
+      if (error instanceof VercelError) return fail(c, 502, 'vercel_error', error.message);
+      throw error;
+    }
+  });
+
+  // Points production traffic at an earlier version of the website. Content (projects, texts...) is NOT affected.
+  admin.post('/deployments/:id/rollback', rateLimit('rollback', 3, 60_000), async (c) => {
+    const id = idSchema.safeParse(c.req.param('id'));
+    if (!id.success) return fail(c, 400, 'invalid_request', 'Invalid id');
+    const body = await readJson(c, z.object({ confirm: z.literal(ROLLBACK_CONFIRMATION) }));
+    if (body instanceof Response) return body;
+    if (!vercel) return notConfigured(c);
+    const target = await deployments.get(id.data);
+    if (!target) throw new NotFoundError();
+    if (target.environment !== 'main')
+      return fail(
+        c,
+        422,
+        'invalid_request',
+        'Only production (main) versions can be rolled back to',
+      );
+    if (target.status !== 'READY')
+      return fail(
+        c,
+        422,
+        'invalid_request',
+        'Only a version that built successfully can be rolled back to',
+      );
+    try {
+      if ((await vercel.productionDeploymentId().catch(() => null)) === target.vercelDeploymentId)
+        return fail(c, 409, 'conflict', 'This version is already live');
+      await vercel.rollback(
+        target.vercelDeploymentId,
+        `Dashboard rollback to ${target.commitSha.slice(0, 7)}`,
+      );
+    } catch (error) {
+      if (error instanceof VercelError) return fail(c, 502, 'vercel_error', error.message);
+      throw error;
+    }
+    await notify(
+      'deployment',
+      `Production rolled back to ${target.commitSha.slice(0, 7)}`,
+      target.commitMessage,
+    );
+    return c.json({ ok: true });
   });
 
   admin.get('/history', async (c) => c.json({ items: await store.recentActivity(20) }));

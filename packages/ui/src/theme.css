@@ -25,6 +25,7 @@
   --glow: 167 139 250;
   --glow-2: 236 120 185;
   --status-done: #4ade80;
+  --status-failed: #f87171;
   --status-progress: #60a5fa;
   --status-planned: #fbbf24;
 }
@@ -44,6 +45,7 @@
   --glow: 107 70 217;
   --glow-2: 176 47 124;
   --status-done: #166534;
+  --status-failed: #b91c1c;
   --status-progress: #1d4ed8;
   --status-planned: #92400e;
 }
@@ -63,6 +65,7 @@
   --glow: 230 167 86;
   --glow-2: 255 128 102;
   --status-done: #4ade80;
+  --status-failed: #f87171;
   --status-progress: #60a5fa;
   --status-planned: #fbbf24;
 }
@@ -82,6 +85,7 @@
   --glow: 149 84 9;
   --glow-2: 184 52 26;
   --status-done: #166534;
+  --status-failed: #b91c1c;
   --status-progress: #1d4ed8;
   --status-planned: #92400e;
 }
@@ -457,6 +461,9 @@ html.custom-cursor
 }
 .status-pill[data-status='planned'] {
   --st: var(--status-planned);
+}
+.status-pill[data-status='failed'] {
+  --st: var(--status-failed);
 }
 @media (forced-colors: active) {
   .status-pill {

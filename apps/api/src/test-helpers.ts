@@ -2,9 +2,12 @@ import type { Auth } from './auth';
 import { createApp } from './app';
 import { loadEnv } from './env';
 import { createMemoryStore } from './memory-store';
+import { createMemoryDeploymentStore } from './deployments-store';
 import { createMemoryOpsStore } from './ops-store';
 import { createMemoryStorage } from './storage';
 import { createMemoryUploadStore } from './upload-store';
+import type { VercelClient, VercelDeployment } from './vercel';
+import { VercelError } from './vercel';
 
 export const ADMIN = 'admin@example.com';
 const fakeAuth: Auth = {
@@ -27,12 +30,41 @@ const fakeAuth: Auth = {
     Promise.resolve(token === 'recovery-token' && !password.includes('weak')),
 };
 
-export function setup(options: { cronSecret?: string; clock?: { now: Date } } = {}) {
+/** A pretend Vercel: tests choose what it lists and see what it was asked to roll back. */
+export function fakeVercel(initial: VercelDeployment[] = []) {
+  const state = {
+    list: initial,
+    production: null as string | null,
+    rollbacks: [] as string[],
+    failNext: false,
+  };
+  const client: VercelClient = {
+    listDeployments: () => Promise.resolve(state.list),
+    productionDeploymentId: () => Promise.resolve(state.production),
+    rollback(id) {
+      if (state.failNext) return Promise.reject(new VercelError('Vercel said no'));
+      state.rollbacks.push(id);
+      state.production = id;
+      return Promise.resolve();
+    },
+  };
+  return { client, state };
+}
+
+export function setup(
+  options: {
+    cronSecret?: string;
+    clock?: { now: Date };
+    vercel?: VercelClient | null;
+    webhookSecret?: string;
+  } = {},
+) {
   const env = loadEnv({
     APP_ENV: 'uat',
     CORS_ORIGINS: 'http://localhost:5174',
     ADMIN_EMAIL: ADMIN,
     ...(options.cronSecret ? { CRON_SECRET: options.cronSecret } : {}),
+    ...(options.webhookSecret ? { VERCEL_WEBHOOK_SECRET: options.webhookSecret } : {}),
   });
   const memory = createMemoryStorage();
   const clock = options.clock ?? { now: new Date() };
@@ -45,6 +77,8 @@ export function setup(options: { cronSecret?: string; clock?: { now: Date } } = 
     uploads: createMemoryUploadStore(now),
     storage: memory.adapter,
     ops,
+    deployments: createMemoryDeploymentStore(),
+    vercel: options.vercel ?? null,
     now,
   });
   const call = (

@@ -1,5 +1,10 @@
 import type { ContentType } from '@portfolio/types';
-import type { ContentVersion, ErrorRecord, NotificationRecord } from '@portfolio/types';
+import type {
+  ContentVersion,
+  DeploymentRecord,
+  ErrorRecord,
+  NotificationRecord,
+} from '@portfolio/types';
 import { entryState, publishSchemas } from '@portfolio/types';
 import { PreferencesProvider } from '@portfolio/ui';
 import { findMissingTranslations } from '@portfolio/utils';
@@ -23,6 +28,13 @@ export function fakeApi() {
   const versions = new Map<string, ContentVersion[]>();
   const notifications: NotificationRecord[] = [];
   const errorList: ErrorRecord[] = [];
+  const deploymentList: DeploymentRecord[] = [];
+  const vercel = {
+    configured: true,
+    production: null as string | null,
+    rollbacks: [] as string[],
+    synced: 0,
+  };
   const calls: { method: string; path: string; body: unknown; auth: string | null }[] = [];
   const clock = { n: 0 };
   const stamp = () => new Date(Date.UTC(2026, 0, 1, 0, 0, clock.n++)).toISOString();
@@ -293,6 +305,32 @@ export function fakeApi() {
       note.readAt ??= stamp();
       return json(note);
     }
+    if (path === '/api/deployments' && method === 'GET') {
+      const environment = url.searchParams.get('environment');
+      return json({
+        items: deploymentList
+          .filter((d) => !environment || d.environment === environment)
+          .sort((a, b) => b.deployedAt.localeCompare(a.deployedAt)),
+        configured: vercel.configured,
+        currentProductionId: vercel.production,
+      });
+    }
+    if (path === '/api/deployments/sync' && method === 'POST') {
+      if (!vercel.configured)
+        return error(503, 'deployments_disabled', 'The Vercel connection is not set up yet');
+      vercel.synced += 1;
+      return json({ synced: deploymentList.length });
+    }
+    const rollbackMatch = /^\/api\/deployments\/([^/]+)\/rollback$/.exec(path);
+    if (rollbackMatch && method === 'POST') {
+      const target = deploymentList.find((d) => d.id === rollbackMatch[1]);
+      if (!target) return error(404, 'not_found', 'Item not found');
+      if (body?.['confirm'] !== 'ROLLBACK')
+        return error(400, 'invalid_request', 'Request body is invalid');
+      vercel.rollbacks.push(target.vercelDeploymentId);
+      vercel.production = target.vercelDeploymentId;
+      return json({ ok: true });
+    }
     if (path === '/api/errors' && method === 'GET') {
       return json({ items: [...errorList].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) });
     }
@@ -327,6 +365,21 @@ export function fakeApi() {
     errorList.push(rec);
     return rec;
   };
+  const addDeployment = (over: Partial<DeploymentRecord>): DeploymentRecord => {
+    const record: DeploymentRecord = {
+      id: crypto.randomUUID(),
+      vercelDeploymentId: `dpl_${crypto.randomUUID().slice(0, 8)}`,
+      environment: 'main',
+      branch: 'main',
+      status: 'READY',
+      commitSha: 'a'.repeat(40),
+      commitMessage: 'A change',
+      deployedAt: stamp(),
+      ...over,
+    };
+    deploymentList.push(record);
+    return record;
+  };
   return {
     fetch: fetcher,
     store,
@@ -337,6 +390,8 @@ export function fakeApi() {
     notifications,
     addNotification,
     addError,
+    addDeployment,
+    vercel,
   };
 }
 

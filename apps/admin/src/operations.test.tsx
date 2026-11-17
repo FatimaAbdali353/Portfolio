@@ -363,3 +363,102 @@ describe('new password page', () => {
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 });
+
+describe('deployments', () => {
+  const sha = (c: string) => c.repeat(40);
+
+  it('lists production versions, marks the live one and offers rollback only for other good versions', async () => {
+    const live = api.addDeployment({
+      commitMessage: 'Live version',
+      commitSha: sha('1'),
+      vercelDeploymentId: 'dpl_live',
+    });
+    api.addDeployment({ commitMessage: 'Older good', commitSha: sha('2') });
+    api.addDeployment({ commitMessage: 'Broken build', commitSha: sha('3'), status: 'ERROR' });
+    api.addDeployment({
+      commitMessage: 'Dev only',
+      commitSha: sha('4'),
+      environment: 'dev',
+      branch: 'dev',
+    });
+    api.vercel.production = live.vercelDeploymentId;
+    renderAdmin('/deployments');
+    const table = await screen.findByRole('table', { name: 'Production versions' });
+    expect(within(table).getByText('Serving visitors now')).toBeTruthy();
+    expect(within(table).getByText('Failed')).toBeTruthy();
+    expect(within(table).queryByText('Dev only')).toBeNull();
+    expect(within(table).getAllByRole('button', { name: /Roll back to version/ })).toHaveLength(1);
+    expect(
+      within(table).getByRole('button', { name: 'Roll back to version 2222222' }),
+    ).toBeTruthy();
+  });
+
+  it('switches environment and never offers rollback outside production', async () => {
+    api.addDeployment({ commitMessage: 'Dev build', environment: 'dev', branch: 'dev' });
+    renderAdmin('/deployments');
+    fireEvent.click(await screen.findByRole('button', { name: 'Development' }));
+    expect(await screen.findByText('Dev build')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Roll back/ })).toBeNull();
+  });
+
+  it('rolls production back only after the word ROLLBACK is typed', async () => {
+    const live = api.addDeployment({ commitMessage: 'Live version', commitSha: sha('1') });
+    const old = api.addDeployment({ commitMessage: 'Older good', commitSha: sha('2') });
+    api.vercel.production = live.vercelDeploymentId;
+    renderAdmin('/deployments');
+    fireEvent.click(await screen.findByRole('button', { name: 'Roll back to version 2222222' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/Your content .* is not changed/)).toBeTruthy();
+    const confirm = within(dialog).getByRole('button', { name: 'Roll back production' });
+    expect(confirm.hasAttribute('disabled')).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText(/Type ROLLBACK/), {
+      target: { value: 'rollback' },
+    });
+    expect(confirm.hasAttribute('disabled')).toBe(true); // capitals matter
+    fireEvent.change(within(dialog).getByLabelText(/Type ROLLBACK/), {
+      target: { value: 'ROLLBACK' },
+    });
+    expect(api.vercel.rollbacks).toEqual([]);
+    fireEvent.click(confirm);
+    expect(await screen.findByText(/Production now serves version 2222222/)).toBeTruthy();
+    expect(api.vercel.rollbacks).toEqual([old.vercelDeploymentId]);
+    expect(await screen.findByText('Serving visitors now')).toBeTruthy();
+  });
+
+  it('does nothing when the confirmation is cancelled', async () => {
+    api.addDeployment({ commitSha: sha('1') });
+    api.addDeployment({ commitSha: sha('2') });
+    renderAdmin('/deployments');
+    fireEvent.click(
+      (await screen.findAllByRole('button', { name: /Roll back to version/ }))[0] as HTMLElement,
+    );
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }),
+    );
+    expect(api.vercel.rollbacks).toEqual([]);
+  });
+
+  it('refreshes from Vercel, and explains clearly when the connection is not set up', async () => {
+    renderAdmin('/deployments');
+    fireEvent.click(await screen.findByRole('button', { name: /Refresh from Vercel/ }));
+    expect(await screen.findByText(/Updated from Vercel/)).toBeTruthy();
+    expect(api.vercel.synced).toBe(1);
+    api.vercel.configured = false;
+    fireEvent.click(screen.getByRole('button', { name: /Refresh from Vercel/ }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(
+      /Vercel connection is not set up/,
+    );
+  });
+
+  it('shows a friendly empty state and has no accessibility violations', async () => {
+    api.addDeployment({ commitMessage: 'Live version' });
+    const { container } = renderAdmin('/deployments');
+    await screen.findByText('Live version');
+    const results = await axe(container, { rules: { 'color-contrast': { enabled: false } } });
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+    cleanup();
+    renderAdmin('/deployments');
+    fireEvent.click(await screen.findByRole('button', { name: 'Testing (UAT)' }));
+    expect(await screen.findByText(/No versions yet/)).toBeTruthy();
+  });
+});

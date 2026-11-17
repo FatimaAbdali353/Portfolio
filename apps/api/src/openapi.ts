@@ -159,6 +159,69 @@ export function buildOpenApiSpec() {
           responses: { '200': { description: 'Done' }, ...errors(400, 401, 403, 404, 422) },
         },
       },
+      '/api/deployments': {
+        get: {
+          summary:
+            'Website versions Vercel built (30-day history), newest first, with the one serving production',
+          security: bearer,
+          parameters: [
+            {
+              name: 'environment',
+              in: 'query',
+              required: false,
+              schema: { type: 'string', enum: ['dev', 'uat', 'main'] },
+            },
+            {
+              name: 'limit',
+              in: 'query',
+              required: false,
+              schema: { type: 'integer', minimum: 1, maximum: 100, default: 30 },
+            },
+          ],
+          responses: {
+            '200': { description: 'Items, configured, currentProductionId' },
+            ...errors(400, 401, 403),
+          },
+        },
+      },
+      '/api/deployments/sync': {
+        post: {
+          summary:
+            'Copy the latest versions from Vercel into the dashboard (6/minute). 503 until the Vercel connection is set up.',
+          security: bearer,
+          responses: {
+            '200': { description: 'How many were synced' },
+            ...errors(401, 403, 429, 502, 503),
+          },
+        },
+      },
+      '/api/deployments/{id}/rollback': {
+        post: {
+          summary:
+            'Point PRODUCTION traffic at an earlier website version (3/minute). Needs {"confirm":"ROLLBACK"}. Only main versions that built successfully. Content is not affected.',
+          security: bearer,
+          parameters: [idParam],
+          ...body(
+            {
+              type: 'object',
+              required: ['confirm'],
+              properties: { confirm: { type: 'string', enum: ['ROLLBACK'] } },
+            },
+            { confirm: 'ROLLBACK' },
+          ),
+          responses: {
+            '200': { description: 'Rolled back' },
+            ...errors(400, 401, 403, 404, 409, 422, 429, 502, 503),
+          },
+        },
+      },
+      '/api/webhooks/vercel': {
+        post: {
+          summary:
+            'Vercel deployment events (public, accepted only with a valid x-vercel-signature; 60/minute). Updates the deployment list and adds a notification when a version goes live or fails.',
+          responses: { '202': { description: 'Accepted or ignored' }, ...errors(401, 429, 503) },
+        },
+      },
       '/api/auth/me': {
         get: {
           summary: 'Current administrator',

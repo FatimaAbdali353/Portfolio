@@ -201,7 +201,7 @@ describe('both palette colors are visible in the styles', () => {
 
 describe.each(COMBOS)('%s / %s status colors', (theme, palette) => {
   const tokens = tokensFor(theme, palette);
-  it.each(['status-done', 'status-progress', 'status-planned'])(
+  it.each(['status-done', 'status-progress', 'status-planned', 'status-failed'])(
     '%s stays readable (4.5:1) on its own tint over the card',
     (name) => {
       const color = tokens[name] as string;

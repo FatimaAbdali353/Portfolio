@@ -12,6 +12,10 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   PASSWORD_RESET_REDIRECT_URL: z.url().optional(),
   CRON_SECRET: z.string().min(32).optional(),
+  VERCEL_TOKEN: z.string().min(1).optional(),
+  VERCEL_TEAM_ID: z.string().min(1).optional(),
+  VERCEL_PROJECT_ID: z.string().min(1).optional(),
+  VERCEL_WEBHOOK_SECRET: z.string().min(16).optional(),
 });
 
 export function loadEnv(source: Record<string, string | undefined> = process.env) {
@@ -28,6 +32,10 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     supabaseServiceRoleKey: parsed.SUPABASE_SERVICE_ROLE_KEY,
     passwordResetRedirectUrl: parsed.PASSWORD_RESET_REDIRECT_URL,
     cronSecret: parsed.CRON_SECRET,
+    vercelToken: parsed.VERCEL_TOKEN,
+    vercelTeamId: parsed.VERCEL_TEAM_ID,
+    vercelProjectId: parsed.VERCEL_PROJECT_ID,
+    vercelWebhookSecret: parsed.VERCEL_WEBHOOK_SECRET,
   };
 }
 export type Env = ReturnType<typeof loadEnv>;

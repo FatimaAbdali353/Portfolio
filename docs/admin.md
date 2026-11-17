@@ -52,9 +52,17 @@ development proxy, so no CORS settings are needed locally).
 - **New password page** (`/reset-password`): the page the reset email links to. The recovery token is read from the link, removed from the address
   bar and kept in memory only; the new password needs at least 12 characters and is typed twice. See `docs/api.md` for the two settings the email link needs.
 
+## Phase 6 (built): deployments
+
+- **Deployments page:** the website versions Vercel built, per environment (Development, Testing, Production), with status (Live build, Failed,
+  Building...), the commit message and time, and a marker on the version serving visitors now. "Refresh from Vercel" copies the latest versions.
+- **Rollback:** only on Production versions that built successfully (never the live one). The pop-up explains that visitors get the older website
+  immediately and that content is not changed, and the button works only after the word `ROLLBACK` is typed. See `docs/api.md` for the setup that
+  has to be done once (token, team and project ids, webhook). Until then the page explains that the connection is not set up.
+
 ## Not built yet
 
-- Deployments page and one-click rollback (Phase 6), the AI assistant (MCP) server (Phase 7).
+- The AI assistant (MCP) server (Phase 7).
 - Live "preview as visitors see it" (needs the website's cards moved into a shared package).
 - Cleaning up uploaded files that were never saved into a draft.
 - A retention rule for website errors (they are kept until cleared).

@@ -4,6 +4,7 @@ import { ResetPasswordPage } from './auth/ResetPasswordPage';
 import { AdminShell } from './layout/AdminShell';
 import { ContentListPage } from './pages/ContentListPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DeploymentsPage } from './pages/DeploymentsPage';
 import { EditorPage } from './pages/EditorPage';
 import { ErrorsPage } from './pages/ErrorsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -22,6 +23,7 @@ export const routes: RouteObject[] = [
       { path: 'content/:slug/:id', element: <EditorPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'settings/:key', element: <EditorPage /> },
+      { path: 'deployments', element: <DeploymentsPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'errors', element: <ErrorsPage /> },
       { path: 'trash', element: <TrashPage /> },
