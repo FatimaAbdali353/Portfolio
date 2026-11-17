@@ -276,3 +276,21 @@ describe('environment', () => {
     expect(() => requireServerEnv(env)).toThrow(/Missing required settings/);
   });
 });
+
+describe('API documentation inputs', () => {
+  it('describes a request body for every endpoint that reads one', () => {
+    const paths = buildOpenApiSpec().paths as Record<
+      string,
+      Record<string, { requestBody?: unknown }>
+    >;
+    const needBody = [
+      ['/api/auth/login', 'post'],
+      ['/api/auth/reset-password', 'post'],
+      ['/api/drafts', 'post'],
+      ['/api/drafts/{id}', 'put'],
+      ['/api/history/{id}/restore', 'post'],
+    ] as const;
+    for (const [path, method] of needBody)
+      expect(paths[path]?.[method]?.requestBody, `${method} ${path}`).toBeDefined();
+  });
+});
