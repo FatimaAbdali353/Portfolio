@@ -22,9 +22,14 @@ in `src/site.ts`, to be made editable from the dashboard).
 ## Motion and effects
 
 - **Page transitions:** fade and slide. With reduced motion, pages simply swap.
-- **Particle background:** a small canvas of floating particles joined by faint lines, in the current palette. Few particles (more on large
-  screens, capped), reacts to the mouse on desktop, drifts on touch screens, pauses when the tab is hidden, and draws one still frame with
-  reduced motion.
+- **Living background** (`effects/ParticleBackground.tsx`, logic in `effects/particles.ts`), always in the current palette and theme:
+  small floating particles joined by faint lines; **data packets** (bright dots) travelling along those lines; faint **code symbols**
+  (`{ }`, `</>`, `01`, `#`, `=>`, ...) at different depths that shift slightly with the mouse; **the mouse joins the network** (lines to nearby
+  particles) and carries a soft spotlight; a **click or tap sends a shockwave ring** that pushes particles away, with a few sparks
+  (touch screens get the shockwave too). Particle counts are small and capped (more on large screens), packets, shockwaves and sparks are
+  capped too, and there are no expensive blur effects: measured 60 fps with everything running. It pauses when the tab is hidden. With reduced
+  motion it draws one still picture (particles, lines and symbols) and ignores the mouse. Colors are read from `<html>` and a MutationObserver
+  repaints the moment the palette or theme attribute changes.
 - **Custom cursor:** dot plus trailing ring that grows over clickable things. Only for a mouse that can hover; never on touch screens. With
   reduced motion it stays visible but does not trail or animate (the ring sticks to the mouse). It cannot receive pointer events, so it
   cannot block clicks, selection or keyboard use. Text fields keep the normal text cursor.

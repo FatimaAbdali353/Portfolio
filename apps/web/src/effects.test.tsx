@@ -218,3 +218,93 @@ describe('ParticleBackground colors', () => {
     expect(painted.length).toBeGreaterThan(0); // repainted without any React state change
   });
 });
+
+describe('ParticleBackground interactions', () => {
+  function recordCalls() {
+    const calls: { name: string; args: unknown[] }[] = [];
+    const store: Record<string, unknown> = {};
+    const ctx = new Proxy(store, {
+      get: (target, key) =>
+        key in target
+          ? target[key as string]
+          : (...args: unknown[]) => {
+              calls.push({ name: String(key), args });
+              return { addColorStop: () => undefined };
+            },
+      set: (target, key, value) => {
+        target[key as string] = value;
+        return true;
+      },
+    });
+    HTMLCanvasElement.prototype.getContext = (() =>
+      ctx) as unknown as HTMLCanvasElement['getContext'];
+    return calls;
+  }
+
+  it('draws the faint code symbols even in the still picture', () => {
+    stubBrowser({ reducedMotion: true });
+    const calls = recordCalls();
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      vi.fn(() => 1),
+    );
+    withPrefs(<ParticleBackground />);
+    const texts = calls.filter((c) => c.name === 'fillText').map((c) => c.args[0]);
+    expect(texts.length).toBeGreaterThan(0);
+    for (const t of texts) expect(['{ }', '</>', '01', '#', '=>', '[ ]', '( )', '&&']).toContain(t);
+  });
+
+  it('listens for clicks and taps (shockwaves) when motion is allowed, and ignores the mouse with reduced motion', () => {
+    for (const reducedMotion of [false, true]) {
+      stubBrowser({ reducedMotion });
+      recordCalls();
+      vi.stubGlobal(
+        'requestAnimationFrame',
+        vi.fn(() => 1),
+      );
+      vi.stubGlobal('cancelAnimationFrame', vi.fn());
+      const add = vi.spyOn(window, 'addEventListener');
+      const view = withPrefs(<ParticleBackground />);
+      const events = add.mock.calls.map((c) => c[0]);
+      expect(events.includes('pointerdown')).toBe(!reducedMotion);
+      expect(events.includes('pointermove')).toBe(!reducedMotion);
+      view.unmount();
+      add.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('a mouse movement lights a spotlight and links the mouse to nearby particles', () => {
+    stubBrowser({ reducedMotion: false });
+    const calls = recordCalls();
+    let frame: FrameRequestCallback | undefined;
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      vi.fn((cb: FrameRequestCallback) => ((frame = cb), 1)),
+    );
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    withPrefs(<ParticleBackground />);
+    expect(calls.some((c) => c.name === 'createRadialGradient')).toBe(false); // no mouse yet, no spotlight
+    fireEvent.pointerMove(window, { clientX: 300, clientY: 200, pointerType: 'mouse' });
+    calls.length = 0;
+    frame?.(performance.now() + 16);
+    expect(calls.some((c) => c.name === 'createRadialGradient')).toBe(true);
+  });
+
+  it('a click sends out a shockwave ring', () => {
+    stubBrowser({ reducedMotion: false });
+    const calls = recordCalls();
+    let frame: FrameRequestCallback | undefined;
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      vi.fn((cb: FrameRequestCallback) => ((frame = cb), 1)),
+    );
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    withPrefs(<ParticleBackground />);
+    fireEvent.pointerDown(window, { clientX: 120, clientY: 90, pointerType: 'mouse' });
+    calls.length = 0;
+    frame?.(performance.now() + 16);
+    const rings = calls.filter((c) => c.name === 'arc' && c.args[0] === 120 && c.args[1] === 90);
+    expect(rings.length).toBeGreaterThan(0);
+  });
+});
