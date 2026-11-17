@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   Award,
   Bell,
+  Bot,
   Briefcase,
   Code,
   FolderTree,
@@ -61,6 +62,7 @@ const ITEMS: Item[] = [
     icon: TYPE_ICONS[type],
   })),
   { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/assistant', label: 'AI assistant', icon: Bot },
   { to: '/deployments', label: 'Deployments', icon: Rocket },
   { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/errors', label: 'Website errors', icon: TriangleAlert },
@@ -86,7 +88,10 @@ export function AdminShell() {
     [client],
   );
 
-  if (!signedIn) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!signedIn)
+    return (
+      <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />
+    );
 
   const nav = (
     <ul className="space-y-1">

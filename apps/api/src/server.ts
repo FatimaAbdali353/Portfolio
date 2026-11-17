@@ -3,6 +3,7 @@ import { createApp } from './app';
 import { createSupabaseAuth } from './auth';
 import { loadEnv, requireServerEnv } from './env';
 import { createSupabaseDeploymentStore } from './deployments-store';
+import { createSupabaseOAuthStore, createSupabaseProposalStore } from './mcp-stores';
 import { createSupabaseOpsStore } from './ops-store';
 import { createSupabaseStorage } from './storage';
 import { createSupabaseStore } from './supabase-store';
@@ -17,6 +18,8 @@ const app = createApp({
   uploads: createSupabaseUploadStore(required.supabaseUrl, required.supabaseServiceRoleKey),
   storage: createSupabaseStorage(required.supabaseUrl, required.supabaseServiceRoleKey),
   ops: createSupabaseOpsStore(required.supabaseUrl, required.supabaseServiceRoleKey),
+  oauth: createSupabaseOAuthStore(required.supabaseUrl, required.supabaseServiceRoleKey),
+  proposals: createSupabaseProposalStore(required.supabaseUrl, required.supabaseServiceRoleKey),
   deployments: createSupabaseDeploymentStore(required.supabaseUrl, required.supabaseServiceRoleKey),
   vercel:
     env.vercelToken && env.vercelTeamId && env.vercelProjectId

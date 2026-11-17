@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { readRecoveryToken } from './auth/ResetPasswordPage';
 import { clearSession } from './auth/session';
+import { navigation } from './lib/navigate';
 import { changedFields } from './content/history';
 import { fakeApi, renderAdmin, signIn, stubMatchMedia } from './test-utils';
 
@@ -23,6 +24,7 @@ afterEach(() => {
   cleanup();
   clearSession();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const project = (title: string, over: Record<string, unknown> = {}) => ({
@@ -460,5 +462,158 @@ describe('deployments', () => {
     renderAdmin('/deployments');
     fireEvent.click(await screen.findByRole('button', { name: 'Testing (UAT)' }));
     expect(await screen.findByText(/No versions yet/)).toBeTruthy();
+  });
+});
+
+describe('AI assistant', () => {
+  it('shows the address to connect, and waiting suggestions with what they would change', async () => {
+    api.addProposal({ summary: 'Add a Cloud category' });
+    renderAdmin('/assistant');
+    expect(await screen.findByText('http://localhost:8787/mcp')).toBeTruthy();
+    expect(screen.getByText(/can never publish, delete or upload/)).toBeTruthy();
+    const waiting = (await screen.findByRole('heading', { name: 'Add a Cloud category' })).closest(
+      'li',
+    ) as HTMLElement;
+    expect(within(waiting).getByText(/Add skill category/)).toBeTruthy();
+    expect(within(waiting).getByText('Show the data')).toBeTruthy();
+  });
+
+  it('approves as drafts only, with links to what was saved, and nothing is published', async () => {
+    api.addProposal({ summary: 'Add a Cloud category' });
+    renderAdmin('/assistant');
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve: Add a Cloud category' }));
+    expect(
+      await screen.findByText(/1 draft\(s\) saved\. They are not public until you publish them/),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Open the skill category' }).getAttribute('href'),
+    ).toMatch(/^\/content\/skill-categories\//);
+    expect(await screen.findByText(/No suggestions are waiting/)).toBeTruthy();
+    expect(await screen.findByText('Approved')).toBeTruthy();
+  });
+
+  it('rejects without changing anything', async () => {
+    api.addProposal({ summary: 'Not wanted' });
+    renderAdmin('/assistant');
+    fireEvent.click(await screen.findByRole('button', { name: 'Reject: Not wanted' }));
+    expect(await screen.findByText(/Rejected\. Nothing was changed/)).toBeTruthy();
+    expect(await screen.findByText('Rejected')).toBeTruthy();
+  });
+
+  it('explains plainly when a suggestion can no longer be applied', async () => {
+    api.assistant.failApprove = true;
+    api.addProposal({ summary: 'Stale' });
+    renderAdmin('/assistant');
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve: Stale' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(
+      /can no longer be applied.*There is no item/,
+    );
+    expect(screen.getByRole('heading', { name: 'Stale' })).toBeTruthy(); // still waiting, so it can be rejected
+  });
+
+  it('lists connected applications and disconnects one only after confirming', async () => {
+    const connection = api.addConnection({
+      clientName: 'Claude',
+      lastUsedAt: '2026-11-17T10:00:00Z',
+    });
+    renderAdmin('/assistant');
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect Claude' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/stops working immediately/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(
+      api.calls.some((c) => c.method === 'DELETE' && c.path.includes(connection.clientId)),
+    ).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect Claude' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }),
+    );
+    expect(await screen.findByText(/No application is connected/)).toBeTruthy();
+  });
+
+  it('shows a waiting-suggestions notice on the dashboard', async () => {
+    api.addProposal({ summary: 'One' });
+    api.addProposal({ summary: 'Two' });
+    renderAdmin('/');
+    expect(await screen.findByText(/2 AI suggestions waiting for you/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Review them' }).getAttribute('href')).toBe(
+      '/assistant',
+    );
+  });
+
+  it('has no automated accessibility violations', async () => {
+    api.addProposal({ summary: 'Add a Cloud category' });
+    api.addConnection();
+    const { container } = renderAdmin('/assistant');
+    await screen.findByRole('heading', { name: 'Add a Cloud category' });
+    const results = await axe(container, { rules: { 'color-contrast': { enabled: false } } });
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+});
+
+describe('approving a new AI application', () => {
+  const link = (extra = '') =>
+    `/authorize?client_id=c1&redirect_uri=${encodeURIComponent('https://claude.ai/cb')}&code_challenge=${'x'.repeat(43)}&state=s1${extra}`;
+
+  it('says who is asking, where the browser returns, what it can do, and what it can never do', async () => {
+    api.oauthClients.set('c1', { clientName: 'Claude', redirectHosts: ['claude.ai'] });
+    renderAdmin(link());
+    expect(await screen.findByRole('heading', { name: 'Connect Claude?' })).toBeTruthy();
+    expect(screen.getByText('claude.ai')).toBeTruthy();
+    expect(screen.getByText(/Read your projects/)).toBeTruthy();
+    expect(screen.getByText(/Nothing is saved until you approve each suggestion/)).toBeTruthy();
+    expect(
+      screen.getByText(/never publish, delete, upload files or see your password/),
+    ).toBeTruthy();
+    expect(screen.getByText(/Only approve this if you just started/)).toBeTruthy();
+  });
+
+  it('sends the answer and returns the browser to the application', async () => {
+    const go = vi.spyOn(navigation, 'goTo').mockImplementation(() => undefined);
+    api.oauthClients.set('c1', { clientName: 'Claude', redirectHosts: ['claude.ai'] });
+    renderAdmin(link('&scope=content%3Aread'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve' }));
+    await waitFor(() => {
+      expect(go).toHaveBeenCalledWith('https://claude.ai/cb?code=one-time-code&state=s1');
+    });
+    expect(api.assistant.lastAuthorize).toMatchObject({
+      client_id: 'c1',
+      scope: 'content:read',
+      approve: true,
+      state: 's1',
+    });
+  });
+
+  it('can be denied', async () => {
+    const go = vi.spyOn(navigation, 'goTo').mockImplementation(() => undefined);
+    api.oauthClients.set('c1', { clientName: 'Claude', redirectHosts: ['claude.ai'] });
+    renderAdmin(link());
+    fireEvent.click(await screen.findByRole('button', { name: 'Deny' }));
+    await waitFor(() => {
+      expect(go).toHaveBeenCalledWith('https://claude.ai/cb?error=access_denied&state=s1');
+    });
+  });
+
+  it('refuses an unknown application or an incomplete link, approving nothing', async () => {
+    renderAdmin(link());
+    expect((await screen.findByRole('alert')).textContent).toMatch(
+      /not valid.*Nothing was approved/,
+    );
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    cleanup();
+    renderAdmin('/authorize?client_id=c1');
+    expect((await screen.findByRole('alert')).textContent).toMatch(/request is incomplete/);
+  });
+
+  it('asks a signed-out owner to sign in first and then comes back with the same request', async () => {
+    sessionStorage.clear();
+    api.oauthClients.set('c1', { clientName: 'Claude', redirectHosts: ['claude.ai'] });
+    renderAdmin(link());
+    fireEvent.change(await screen.findByLabelText('Email'), {
+      target: { value: 'me@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'right-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: 'Connect Claude?' })).toBeTruthy();
   });
 });

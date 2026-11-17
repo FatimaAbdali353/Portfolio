@@ -1,3 +1,4 @@
+import { createMemoryOAuthStore, createMemoryProposalStore } from '@portfolio/mcp-server';
 import type { Auth } from './auth';
 import { createApp } from './app';
 import { loadEnv } from './env';
@@ -70,6 +71,8 @@ export function setup(
   const clock = options.clock ?? { now: new Date() };
   const now = () => clock.now;
   const ops = createMemoryOpsStore(now);
+  const oauth = createMemoryOAuthStore(now);
+  const proposals = createMemoryProposalStore(now);
   const app = createApp({
     env,
     store: createMemoryStore(),
@@ -77,6 +80,8 @@ export function setup(
     uploads: createMemoryUploadStore(now),
     storage: memory.adapter,
     ops,
+    oauth,
+    proposals,
     deployments: createMemoryDeploymentStore(),
     vercel: options.vercel ?? null,
     now,
@@ -97,7 +102,7 @@ export function setup(
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-  return { app, call, files: memory.files, clock, ops };
+  return { app, call, files: memory.files, clock, ops, oauth, proposals };
 }
 
 export const t = (en: string, ar: string) => ({ en, ar });

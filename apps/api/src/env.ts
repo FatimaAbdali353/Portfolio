@@ -16,6 +16,8 @@ const schema = z.object({
   VERCEL_TEAM_ID: z.string().min(1).optional(),
   VERCEL_PROJECT_ID: z.string().min(1).optional(),
   VERCEL_WEBHOOK_SECRET: z.string().min(16).optional(),
+  API_PUBLIC_URL: z.url().optional(),
+  ADMIN_APP_URL: z.url().optional(),
 });
 
 export function loadEnv(source: Record<string, string | undefined> = process.env) {
@@ -36,6 +38,10 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     vercelTeamId: parsed.VERCEL_TEAM_ID,
     vercelProjectId: parsed.VERCEL_PROJECT_ID,
     vercelWebhookSecret: parsed.VERCEL_WEBHOOK_SECRET,
+    /** Public address of this API, used in the AI assistant's sign-in metadata. Taken from the request when not set. */
+    apiPublicUrl: parsed.API_PUBLIC_URL,
+    /** Address of the dashboard, where the owner approves AI assistant connections. */
+    adminAppUrl: parsed.ADMIN_APP_URL ?? 'http://localhost:5174',
   };
 }
 export type Env = ReturnType<typeof loadEnv>;

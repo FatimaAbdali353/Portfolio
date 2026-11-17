@@ -1,9 +1,11 @@
 import type { ContentType } from '@portfolio/types';
 import type {
+  ConnectionRecord,
   ContentVersion,
   DeploymentRecord,
   ErrorRecord,
   NotificationRecord,
+  ProposalRecord,
 } from '@portfolio/types';
 import { entryState, publishSchemas } from '@portfolio/types';
 import { PreferencesProvider } from '@portfolio/ui';
@@ -29,6 +31,10 @@ export function fakeApi() {
   const notifications: NotificationRecord[] = [];
   const errorList: ErrorRecord[] = [];
   const deploymentList: DeploymentRecord[] = [];
+  const proposalList: ProposalRecord[] = [];
+  const connectionList: ConnectionRecord[] = [];
+  const oauthClients = new Map<string, { clientName: string; redirectHosts: string[] }>();
+  const assistant = { failApprove: false, lastAuthorize: null as unknown };
   const vercel = {
     configured: true,
     production: null as string | null,
@@ -331,6 +337,63 @@ export function fakeApi() {
       vercel.production = target.vercelDeploymentId;
       return json({ ok: true });
     }
+    if (path === '/api/proposals' && method === 'GET') {
+      const decision = url.searchParams.get('decision');
+      return json({ items: proposalList.filter((p) => !decision || p.decision === decision) });
+    }
+    const proposalMatch = /^\/api\/proposals\/([^/]+)\/(approve|reject)$/.exec(path);
+    if (proposalMatch && method === 'POST') {
+      const proposal = proposalList.find((p) => p.id === proposalMatch[1]);
+      if (!proposal) return error(404, 'not_found', 'Item not found');
+      if (proposal.decision !== 'pending')
+        return error(409, 'conflict', 'This suggestion was already decided');
+      if (proposalMatch[2] === 'approve' && assistant.failApprove) {
+        return error(
+          422,
+          'validation_failed',
+          'Some changes can no longer be applied. Reject this suggestion instead.',
+          {
+            problems: ['Change 1: There is no item with id x'],
+          },
+        );
+      }
+      proposal.decision = proposalMatch[2] === 'approve' ? 'approved' : 'rejected';
+      proposal.result =
+        proposal.decision === 'approved'
+          ? {
+              applied: proposal.changes.map((c) => ({
+                action: c.action,
+                type: c.type,
+                id: c.id ?? crypto.randomUUID(),
+              })),
+            }
+          : null;
+      return json(proposal);
+    }
+    if (path === '/api/oauth/connections' && method === 'GET')
+      return json({ items: connectionList });
+    const connectionMatch = /^\/api\/oauth\/connections\/([^/]+)$/.exec(path);
+    if (connectionMatch && method === 'DELETE') {
+      const index = connectionList.findIndex((c) => c.clientId === connectionMatch[1]);
+      if (index < 0) return error(404, 'not_found', 'Item not found');
+      connectionList.splice(index, 1);
+      return json(null, 204);
+    }
+    const clientMatch = /^\/api\/oauth\/clients\/([^/]+)$/.exec(path);
+    if (clientMatch && method === 'GET') {
+      const known = oauthClients.get(clientMatch[1] ?? '');
+      return known
+        ? json({ clientId: clientMatch[1], ...known })
+        : error(404, 'not_found', 'Item not found');
+    }
+    if (path === '/api/oauth/authorize' && method === 'POST') {
+      assistant.lastAuthorize = body;
+      const target = new URL(String(body?.['redirect_uri']));
+      if (body?.['approve'] === true) target.searchParams.set('code', 'one-time-code');
+      else target.searchParams.set('error', 'access_denied');
+      if (typeof body?.['state'] === 'string') target.searchParams.set('state', body['state']);
+      return json({ redirectTo: target.toString() });
+    }
     if (path === '/api/errors' && method === 'GET') {
       return json({ items: [...errorList].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) });
     }
@@ -380,6 +443,38 @@ export function fakeApi() {
     deploymentList.push(record);
     return record;
   };
+  const addProposal = (over: Partial<ProposalRecord>): ProposalRecord => {
+    const record: ProposalRecord = {
+      id: crypto.randomUUID(),
+      summary: 'Add a Cloud category',
+      changes: [
+        {
+          action: 'create',
+          type: 'skill_category',
+          data: { name: { en: 'Cloud', ar: 'السحابة' } },
+        },
+      ],
+      decision: 'pending',
+      result: null,
+      error: null,
+      createdAt: stamp(),
+      decidedAt: null,
+      ...over,
+    };
+    proposalList.push(record);
+    return record;
+  };
+  const addConnection = (over: Partial<ConnectionRecord> = {}): ConnectionRecord => {
+    const record: ConnectionRecord = {
+      clientId: crypto.randomUUID(),
+      clientName: 'Claude',
+      connectedAt: stamp(),
+      lastUsedAt: null,
+      ...over,
+    };
+    connectionList.push(record);
+    return record;
+  };
   return {
     fetch: fetcher,
     store,
@@ -392,6 +487,10 @@ export function fakeApi() {
     addError,
     addDeployment,
     vercel,
+    addProposal,
+    addConnection,
+    oauthClients,
+    assistant,
   };
 }
 

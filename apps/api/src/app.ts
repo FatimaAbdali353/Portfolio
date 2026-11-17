@@ -1,3 +1,12 @@
+import {
+  approveAuthorization,
+  checkAuthorizeRequest,
+  createMcpApp,
+  denyAuthorization,
+  problemsWith,
+  redirectHost,
+} from '@portfolio/mcp-server';
+import type { OAuthStore, ProposalStore } from '@portfolio/mcp-server';
 import type { ContentEntry, HealthResponse, NotificationKind } from '@portfolio/types';
 import {
   DEPLOYMENT_ENVIRONMENTS,
@@ -38,6 +47,10 @@ export interface Deps {
   uploads: UploadStore;
   storage: StorageAdapter;
   ops: OpsStore;
+  /** Sign-in storage for AI assistants (MCP). */
+  oauth: OAuthStore;
+  /** Changes the AI assistant suggested, waiting for the owner. */
+  proposals: ProposalStore;
   deployments: DeploymentStore;
   /** The Vercel connection, or null while it is not set up (deployment features then answer 503). */
   vercel: VercelClient | null;
@@ -103,6 +116,8 @@ export function createApp({
   uploads,
   storage,
   ops,
+  oauth,
+  proposals,
   deployments,
   vercel,
   now = () => new Date(),
@@ -278,6 +293,9 @@ export function createApp({
     '/errors',
     '/deployments',
     '/deployments/*',
+    '/oauth/*',
+    '/proposals',
+    '/proposals/*',
   ]) {
     admin.use(path, limiter, requireAdmin);
   }
@@ -401,6 +419,124 @@ export function createApp({
   admin.delete('/errors', async (c) => {
     await ops.clearErrors();
     return c.body(null, 204);
+  });
+
+  // ---- AI assistant (MCP): the owner's side ---------------------------------------------------
+  const authorizeBody = z.object({
+    client_id: z.string().min(1).max(100),
+    redirect_uri: z.string().min(1).max(2000),
+    code_challenge: z.string().min(1).max(200),
+    scope: z.string().max(200).optional(),
+    state: z.string().max(500).optional(),
+    approve: z.boolean(),
+  });
+
+  admin.get('/oauth/clients/:id', async (c) => {
+    const client = await oauth.getClient(c.req.param('id'));
+    if (!client) throw new NotFoundError();
+    return c.json({
+      clientId: client.clientId,
+      clientName: client.clientName,
+      redirectHosts: client.redirectUris.map(redirectHost),
+    });
+  });
+
+  // The owner approves or denies a new AI application. Returns where to send the browser next.
+  admin.post('/oauth/authorize', async (c) => {
+    const body = await readJson(c, authorizeBody);
+    if (body instanceof Response) return body;
+    const check = await checkAuthorizeRequest(
+      { oauth },
+      {
+        client_id: body.client_id,
+        redirect_uri: body.redirect_uri,
+        code_challenge: body.code_challenge,
+        code_challenge_method: 'S256',
+        response_type: 'code',
+        ...(body.scope === undefined ? {} : { scope: body.scope }),
+        ...(body.state === undefined ? {} : { state: body.state }),
+      },
+    );
+    if (!check.ok) return fail(c, 400, 'invalid_request', check.error);
+    if (!body.approve) return c.json({ redirectTo: denyAuthorization(check.params) });
+    const redirectTo = await approveAuthorization({ oauth, now }, check.params);
+    await notify('mcp', `Connected an AI application: ${check.client.clientName}`);
+    return c.json({ redirectTo });
+  });
+
+  admin.get('/oauth/connections', async (c) => c.json({ items: await oauth.listConnections() }));
+
+  admin.delete('/oauth/connections/:id', async (c) => {
+    const id = c.req.param('id');
+    if (!(await oauth.deleteClient(id))) throw new NotFoundError();
+    await notify('mcp', 'Disconnected an AI application');
+    return c.body(null, 204);
+  });
+
+  admin.get('/proposals', async (c) => {
+    const decision = z
+      .enum(['pending', 'approved', 'rejected'])
+      .optional()
+      .safeParse(c.req.query('decision') ?? undefined);
+    if (!decision.success) return fail(c, 400, 'invalid_request', 'Unknown decision');
+    return c.json({ items: await proposals.list(50, decision.data) });
+  });
+
+  // Approving saves the suggested changes as DRAFTS (never published). The owner publishes them as usual.
+  admin.post('/proposals/:id/approve', async (c) => {
+    const id = idSchema.safeParse(c.req.param('id'));
+    if (!id.success) return fail(c, 400, 'invalid_request', 'Invalid id');
+    const proposal = await proposals.get(id.data);
+    if (!proposal) throw new NotFoundError();
+    if (proposal.decision !== 'pending')
+      return fail(c, 409, 'conflict', 'This suggestion was already decided');
+    const problems: string[] = [];
+    for (const [index, change] of proposal.changes.entries()) {
+      for (const problem of await problemsWith(change, { content: store }))
+        problems.push(`Change ${String(index + 1)}: ${problem}`);
+    }
+    if (problems.length > 0)
+      return fail(
+        c,
+        422,
+        'validation_failed',
+        'Some changes can no longer be applied. Reject this suggestion instead.',
+        { problems },
+      );
+    const applied: { action: string; type: string; id: string }[] = [];
+    let error: string | null = null;
+    try {
+      for (const change of proposal.changes) {
+        const checked = draftShape(change.type).parse(change.data) as Record<string, unknown>;
+        const saved = await store.saveDraft(
+          change.action === 'update' ? (change.id ?? null) : null,
+          change.type,
+          checked,
+          'mcp',
+        );
+        applied.push({ action: change.action, type: change.type, id: saved.id });
+      }
+    } catch (caught) {
+      error = caught instanceof Error ? caught.message : 'Could not save every change';
+    }
+    const decided = await proposals.decide(id.data, 'approved', { result: { applied }, error });
+    await notify(
+      'mcp',
+      `Approved AI suggestion: ${proposal.summary}`,
+      `${String(applied.length)} draft${applied.length === 1 ? '' : 's'} saved`,
+    );
+    return c.json(decided ?? proposal);
+  });
+
+  admin.post('/proposals/:id/reject', async (c) => {
+    const id = idSchema.safeParse(c.req.param('id'));
+    if (!id.success) return fail(c, 400, 'invalid_request', 'Invalid id');
+    const decided = await proposals.decide(id.data, 'rejected', { result: null, error: null });
+    if (!decided) {
+      if (!(await proposals.get(id.data))) throw new NotFoundError();
+      return fail(c, 409, 'conflict', 'This suggestion was already decided');
+    }
+    return c.json(decided);
   });
 
   // ---- deployments (website versions built by Vercel) --------------------------------------
@@ -582,6 +718,21 @@ export function createApp({
     c.header('Cache-Control', 'no-store');
     return c.json({ purged: true, staleUploadsRemoved: stale.length });
   });
+
+  // The AI assistant's own address space (/mcp, /oauth/*, /.well-known/*), separate from /api.
+  app.route(
+    '/',
+    createMcpApp({
+      content: store,
+      oauth,
+      proposals,
+      notify: (title, body) => notify('mcp', title, body),
+      publicUrl: env.apiPublicUrl,
+      adminUrl: env.adminAppUrl,
+      now,
+      rateLimit,
+    }),
+  );
 
   app.route('/api', admin);
   return app;

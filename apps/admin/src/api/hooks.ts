@@ -3,7 +3,10 @@ import type {
   ContentVersion,
   DeploymentEnvironment,
   DeploymentRecord,
+  ConnectionRecord,
   ErrorRecord,
+  ProposalDecision,
+  ProposalRecord,
   NotificationRecord,
   UploadKind,
 } from '@portfolio/types';
@@ -259,5 +262,62 @@ export function useRollback() {
       await client.invalidateQueries({ queryKey: ['notifications'] });
       await client.invalidateQueries({ queryKey: ['unread'] });
     },
+  });
+}
+
+export function useProposals(decision?: ProposalDecision) {
+  return useQuery({
+    queryKey: ['proposals', decision ?? 'all'],
+    queryFn: async () =>
+      (
+        await adminFetch<{ items: ProposalRecord[] }>(
+          `/api/proposals${decision ? `?decision=${decision}` : ''}`,
+        )
+      ).items,
+  });
+}
+
+/** Approving saves the AI assistant's suggestion as DRAFTS (never published); rejecting changes nothing. */
+export function useDecideProposal() {
+  const refresh = useRefresh();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, decision }: { id: string; decision: 'approve' | 'reject' }) =>
+      adminFetch<ProposalRecord>(`/api/proposals/${id}/${decision}`, { method: 'POST' }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ['proposals'] });
+      await client.invalidateQueries({ queryKey: ['notifications'] });
+      await client.invalidateQueries({ queryKey: ['unread'] });
+      await refresh();
+    },
+  });
+}
+
+export function useConnections() {
+  return useQuery({
+    queryKey: ['connections'],
+    queryFn: async () =>
+      (await adminFetch<{ items: ConnectionRecord[] }>('/api/oauth/connections')).items,
+  });
+}
+
+export function useDisconnect() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (clientId: string) =>
+      adminFetch<undefined>(`/api/oauth/connections/${clientId}`, { method: 'DELETE' }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['connections'] }),
+  });
+}
+
+export function useOAuthClient(clientId: string | null) {
+  return useQuery({
+    queryKey: ['oauth-client', clientId],
+    queryFn: () =>
+      adminFetch<{ clientId: string; clientName: string; redirectHosts: string[] }>(
+        `/api/oauth/clients/${clientId ?? ''}`,
+      ),
+    enabled: clientId !== null,
+    retry: false,
   });
 }

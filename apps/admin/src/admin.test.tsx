@@ -421,6 +421,7 @@ describe('navigation', () => {
       'About cards',
       'Contact links',
       'Settings',
+      'AI assistant',
       'Deployments',
       'Notifications',
       'Website errors',

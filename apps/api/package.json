@@ -12,6 +12,7 @@
   "dependencies": {
     "@hono/node-server": "^1.13.0",
     "@hono/swagger-ui": "^0.6.2",
+    "@portfolio/mcp-server": "workspace:*",
     "@portfolio/types": "workspace:*",
     "@portfolio/utils": "workspace:*",
     "@supabase/supabase-js": "^2.119.0",

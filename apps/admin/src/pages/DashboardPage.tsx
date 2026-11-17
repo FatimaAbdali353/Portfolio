@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useActivity, useEntries } from '../api/hooks';
+import { useActivity, useEntries, useProposals } from '../api/hooks';
 import { StateBadge } from '../components/StateBadge';
 import { MENU_TYPES, TYPES } from '../content/config';
 import { describeEntry } from '../content/describe';
@@ -16,6 +16,7 @@ const when = (iso: string) =>
 export function DashboardPage() {
   const entries = useEntries();
   const activity = useActivity();
+  const waiting = useProposals('pending');
   const all = entries.data ?? [];
   const attention = all.filter((e) => e.state !== 'published' || e.missingTranslations.length > 0);
   const byId = new Map(all.map((e) => [e.id, e]));
@@ -34,6 +35,17 @@ export function DashboardPage() {
           website.{' '}
           <Link to="/settings/maintenance" className="underline underline-offset-4">
             Turn it off
+          </Link>
+        </p>
+      ) : null}
+      {waiting.data && waiting.data.length > 0 ? (
+        <p role="status" className="rounded-2xl border-2 border-primary p-4">
+          <strong>
+            {waiting.data.length} AI suggestion{waiting.data.length === 1 ? '' : 's'} waiting for
+            you.
+          </strong>{' '}
+          <Link to="/assistant" className="underline underline-offset-4">
+            Review {waiting.data.length === 1 ? 'it' : 'them'}
           </Link>
         </p>
       ) : null}

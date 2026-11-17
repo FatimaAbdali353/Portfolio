@@ -122,3 +122,9 @@ Deployments (Vercel history and rollback), MCP and analytics endpoints.
 - Setup (nothing here has been done for you): create a Vercel access token, copy the team id and project id, set `VERCEL_TOKEN`, `VERCEL_TEAM_ID`,
   `VERCEL_PROJECT_ID`; add a webhook in the Vercel project (Settings > Webhooks) for the `deployment.*` events pointing at
   `https://<your api>/api/webhooks/vercel` with the same secret as `VERCEL_WEBHOOK_SECRET`. The token is a secret: only ever in the API's environment.
+
+## AI assistant endpoints (Phase 7)
+
+Administrator endpoints: `GET /api/oauth/clients/:id`, `POST /api/oauth/authorize` (approve or deny a new application; returns `redirectTo`),
+`GET /api/oauth/connections`, `DELETE /api/oauth/connections/:id`, `GET /api/proposals?decision=`, `POST /api/proposals/:id/approve` (saves the changes as
+drafts only) and `POST /api/proposals/:id/reject`. The assistant's own addresses (`/mcp`, `/oauth/*`, `/.well-known/*`) are described in `docs/mcp.md`.

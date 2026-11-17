@@ -222,6 +222,97 @@ export function buildOpenApiSpec() {
           responses: { '202': { description: 'Accepted or ignored' }, ...errors(401, 429, 503) },
         },
       },
+      '/api/oauth/clients/{id}': {
+        get: {
+          summary:
+            'An AI application that wants to connect (name and where it will send you back), for the approval screen',
+          security: bearer,
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '200': { description: 'The application' }, ...errors(401, 403, 404) },
+        },
+      },
+      '/api/oauth/authorize': {
+        post: {
+          summary:
+            'Approve or deny an AI application. Returns redirectTo: where to send the browser (with a one-time code, or an access_denied error).',
+          security: bearer,
+          ...body(
+            {
+              type: 'object',
+              required: ['client_id', 'redirect_uri', 'code_challenge', 'approve'],
+              properties: {
+                client_id: { type: 'string' },
+                redirect_uri: { type: 'string' },
+                code_challenge: { type: 'string', description: 'PKCE S256 challenge' },
+                scope: { type: 'string', description: 'content:read content:propose' },
+                state: { type: 'string' },
+                approve: { type: 'boolean' },
+              },
+            },
+            {
+              client_id: '00000000-0000-4000-8000-000000000001',
+              redirect_uri: 'http://localhost:6274/callback',
+              code_challenge: 'x'.repeat(43),
+              approve: true,
+            },
+          ),
+          responses: { '200': { description: 'redirectTo' }, ...errors(400, 401, 403) },
+        },
+      },
+      '/api/oauth/connections': {
+        get: {
+          summary: 'Connected AI applications',
+          security: bearer,
+          responses: { '200': { description: 'Items' }, ...errors(401, 403) },
+        },
+      },
+      '/api/oauth/connections/{id}': {
+        delete: {
+          summary: 'Disconnect an AI application (its sign-ins stop working at once)',
+          security: bearer,
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '204': { description: 'Disconnected' }, ...errors(401, 403, 404) },
+        },
+      },
+      '/api/proposals': {
+        get: {
+          summary:
+            'Changes the AI assistant suggested (optional ?decision=pending|approved|rejected)',
+          security: bearer,
+          parameters: [
+            {
+              name: 'decision',
+              in: 'query',
+              required: false,
+              schema: { type: 'string', enum: ['pending', 'approved', 'rejected'] },
+            },
+          ],
+          responses: { '200': { description: 'Items' }, ...errors(400, 401, 403) },
+        },
+      },
+      '/api/proposals/{id}/approve': {
+        post: {
+          summary:
+            'Approve a suggestion: its changes are saved as DRAFTS (never published). Only while pending.',
+          security: bearer,
+          parameters: [idParam],
+          responses: {
+            '200': { description: 'The decided suggestion' },
+            ...errors(400, 401, 403, 404, 409, 422),
+          },
+        },
+      },
+      '/api/proposals/{id}/reject': {
+        post: {
+          summary: 'Reject a suggestion. Nothing is changed. Only while pending.',
+          security: bearer,
+          parameters: [idParam],
+          responses: {
+            '200': { description: 'The decided suggestion' },
+            ...errors(400, 401, 403, 404, 409),
+          },
+        },
+      },
       '/api/auth/me': {
         get: {
           summary: 'Current administrator',

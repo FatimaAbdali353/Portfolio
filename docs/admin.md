@@ -60,9 +60,16 @@ development proxy, so no CORS settings are needed locally).
   immediately and that content is not changed, and the button works only after the word `ROLLBACK` is typed. See `docs/api.md` for the setup that
   has to be done once (token, team and project ids, webhook). Until then the page explains that the connection is not set up.
 
+## Phase 7 (built): AI assistant
+
+- **AI assistant page:** the address to connect an AI application, suggestions waiting for you (what each would add or change, with the data), Approve
+  as drafts / Reject, earlier decisions, and connected applications with Disconnect (after confirming).
+- **Approval page** (`/authorize`): where you approve or deny a new application; it shows the name, where the browser returns, what it can and can never
+  do. If you are signed out you sign in first and come back to the same request.
+- The dashboard home shows how many suggestions are waiting. Full details: `docs/mcp.md`.
+
 ## Not built yet
 
-- The AI assistant (MCP) server (Phase 7).
 - Live "preview as visitors see it" (needs the website's cards moved into a shared package).
 - Cleaning up uploaded files that were never saved into a draft.
 - A retention rule for website errors (they are kept until cleared).
