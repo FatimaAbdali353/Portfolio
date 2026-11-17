@@ -20,6 +20,15 @@ The one exception is a proper noun such as the owner's name (`fallbackToOther`).
 fades in, `alt` required), `Reveal` (scroll-in animation, instant with reduced motion), `Modal` (Radix Dialog: focus trap, Esc and click-outside
 close, scroll lock, labelled, close button at the end edge so it flips in Arabic). Review them on `/content-check` (development only).
 
+## Project card
+
+`components/ProjectCard.tsx` follows the owner's reference design: a glassy rounded card with a circular icon badge (chosen from the first
+category), the title, a code-style line under it (the project's `kind`, e.g. "Personal project", plus the year; the categories when there is no
+kind), a status pill (Completed / In progress / Planned, written out, never only a color), a short description (4 lines at most), technology chips with
+their logos (react-icons; neutral icon when there is none), and a full-width neon "View details" button. Chips and buttons line up along the
+bottom of each row. The card has no screenshot on purpose: the pictures live in the details pop-up. Technology names stay left-to-right in Arabic
+so `C#` and `.NET` stay readable. The faint scanline texture is the `fx-scan` class.
+
 ## Importing the old portfolio content
 
 `legacy/backup.sql` holds the owner's old database. `apps/api/src/legacy-import.ts` (pure, unit-tested) turns it into new-format items and

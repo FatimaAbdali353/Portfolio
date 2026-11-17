@@ -40,6 +40,11 @@ export const en = {
     retry: 'Try again',
     close: 'Close',
   },
+  projects: {
+    viewDetails: 'View details',
+    technologies: 'Technologies',
+    status: { completed: 'Completed', in_progress: 'In progress', planned: 'Planned' },
+  },
   styleguide: {
     title: 'Style guide',
     intro: 'Every color, font and control in all four theme combinations.',

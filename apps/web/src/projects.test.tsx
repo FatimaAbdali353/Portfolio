@@ -1,0 +1,153 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PublicItem } from './api/client';
+import { ProjectCard } from './components/ProjectCard';
+import { projectIcon, projectYear } from './components/projectMeta';
+import { techIcon } from './components/techIcons';
+import { stubBrowser, withProviders } from './test-utils';
+
+beforeEach(() => {
+  localStorage.clear();
+  stubBrowser();
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const t = (en: string, ar = '') => ({ en, ar });
+function item(over: Partial<PublicItem<'project'>['data']> = {}): PublicItem<'project'> {
+  return {
+    id: 'p1',
+    sortOrder: 0,
+    media: [
+      {
+        id: 'm',
+        previewUrl: 'https://cdn/p.webp',
+        thumbUrl: 'https://cdn/t.webp',
+        width: 1600,
+        height: 900,
+      },
+    ],
+    data: {
+      title: t('Portfolio', 'معرض'),
+      shortDescription: t('A full-stack portfolio.', 'معرض متكامل.'),
+      description: t('Long'),
+      status: 'completed',
+      categories: ['Web'],
+      technologies: [
+        { name: 'React', icon: 'react' },
+        { name: 'C#', icon: 'csharp' },
+        { name: 'Mystery tool', icon: 'nope' },
+      ],
+      features: [],
+      role: t(''),
+      challenges: t(''),
+      githubUrl: 'https://github.com/x/y',
+      liveDemoUrl: 'https://example.com',
+      featured: false,
+      screenshotIds: [],
+      ...over,
+    },
+  };
+}
+const show = (data: PublicItem<'project'>, onOpen = vi.fn()) => {
+  render(withProviders(<ProjectCard item={data} onOpen={onOpen} />));
+  return onOpen;
+};
+
+describe('ProjectCard', () => {
+  it('shows the title, a short description, the status and a View details button', () => {
+    show(item());
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Portfolio');
+    expect(screen.getByText('A full-stack portfolio.')).toBeTruthy();
+    expect(screen.getByText('Completed')).toBeTruthy(); // the status is written out, never only a color
+    expect(screen.getByRole('button', { name: 'View details: Portfolio' })).toBeTruthy();
+  });
+
+  it('opens the details when the button is used', () => {
+    const onOpen = show(item());
+    fireEvent.click(screen.getByRole('button', { name: /View details/ }));
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
+
+  it('lists every technology as a chip with its logo, and the logos are hidden from screen readers', () => {
+    show(item());
+    const list = screen.getByRole('list', { name: 'Technologies' });
+    const chips = within(list).getAllByRole('listitem');
+    expect(chips.map((c) => c.textContent)).toEqual(['React', 'C#', 'Mystery tool']);
+    for (const chip of chips) {
+      const icon = chip.querySelector('svg');
+      expect(icon, chip.textContent).not.toBeNull();
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('keeps technology names left-to-right so C# and .NET stay readable in Arabic', () => {
+    show(item());
+    for (const chip of within(screen.getByRole('list', { name: 'Technologies' })).getAllByRole(
+      'listitem',
+    )) {
+      expect(chip.getAttribute('dir')).toBe('ltr');
+    }
+  });
+
+  it('shows the project kind and year under the title when given, otherwise the categories', () => {
+    const { unmount } = render(
+      withProviders(
+        <ProjectCard
+          item={item({ kind: t('Personal project'), date: '2026-03' })}
+          onOpen={vi.fn()}
+        />,
+      ),
+    );
+    expect(screen.getByText('Personal project · 2026')).toBeTruthy();
+    unmount();
+    cleanup();
+    show(item({ categories: ['Mobile', 'Web'] }));
+    expect(screen.getByText('Mobile, Web')).toBeTruthy();
+  });
+
+  it('does not repeat the screenshot: the card is text and chips, the pictures live in the details', () => {
+    show(item());
+    expect(document.querySelector('img')).toBeNull();
+  });
+
+  it('speaks Arabic: status, button and a clear note for untranslated text', () => {
+    localStorage.setItem(
+      'portfolio:prefs',
+      JSON.stringify({ theme: 'dark', palette: 'purple-pink', locale: 'ar' }),
+    );
+    show(item({ title: t('English only', ''), shortDescription: t('Also English only', '') }));
+    expect(screen.getByText('مكتمل')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'عرض التفاصيل' })).toBeTruthy();
+    expect(screen.queryByText('English only')).toBeNull();
+    expect(document.querySelectorAll('[data-missing-translation]').length).toBe(2);
+  });
+
+  it('handles a project with no technologies and no meta', () => {
+    show(item({ technologies: [], categories: [] }));
+    expect(screen.queryByRole('list', { name: 'Technologies' })).toBeNull();
+    expect(screen.getByRole('button', { name: /View details/ })).toBeTruthy();
+  });
+});
+
+describe('project helpers', () => {
+  it('picks the badge icon from the first category', () => {
+    expect(projectIcon(['Mobile'])).not.toBe(projectIcon(['Web']));
+    expect(projectIcon(['Desktop'])).not.toBe(projectIcon(['ERP']));
+    expect(projectIcon([])).toBe(projectIcon(['Something else']));
+    expect(projectIcon(['iOS'])).toBe(projectIcon(['Mobile']));
+  });
+  it('takes the year from the month', () => {
+    expect(projectYear('2026-03')).toBe('2026');
+    expect(projectYear(undefined)).toBeUndefined();
+    expect(projectYear('soon')).toBeUndefined();
+  });
+  it('finds a logo for known technologies and a neutral icon for the rest', () => {
+    expect(techIcon('react')).not.toBe(techIcon('python'));
+    expect(techIcon('nope')).toBe(techIcon(undefined));
+    expect(techIcon('aspnet')).toBe(techIcon('dotnet'));
+  });
+});

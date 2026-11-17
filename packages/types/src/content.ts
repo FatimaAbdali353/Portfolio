@@ -25,6 +25,8 @@ const isoMonth = z.string().regex(/^\d{4}-\d{2}$/, 'Use YYYY-MM');
 const projectSchema = z
   .object({
     title: localizedSchema,
+    /** What kind of project it is, e.g. "Personal project" or "Industrial training project". Shown under the title. */
+    kind: localizedSchema.optional(),
     shortDescription: localizedSchema,
     description: localizedSchema,
     status: z.enum(['completed', 'in_progress', 'planned']),

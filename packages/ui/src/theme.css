@@ -299,6 +299,17 @@
       inset 0 0 18px -6px rgb(var(--glow) / calc(var(--glow-a) * 0.45));
   }
 
+  /* A faint horizontal scanline texture, like an old terminal screen. Add to a card for the "code" feel. */
+  .fx-scan {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgb(var(--glow) / 0.045) 0,
+      rgb(var(--glow) / 0.045) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .fx-lift:hover:not(:disabled, [aria-disabled='true']) {
       transform: translateY(-2px);

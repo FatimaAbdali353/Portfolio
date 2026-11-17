@@ -43,6 +43,11 @@ export const ar: Dictionary = {
     retry: 'حاول مرة أخرى',
     close: 'إغلاق',
   },
+  projects: {
+    viewDetails: 'عرض التفاصيل',
+    technologies: 'التقنيات',
+    status: { completed: 'مكتمل', in_progress: 'قيد التنفيذ', planned: 'مخطط له' },
+  },
   styleguide: {
     title: 'دليل الأسلوب',
     intro: 'كل الألوان والخطوط والعناصر في التركيبات الأربع للمظهر.',

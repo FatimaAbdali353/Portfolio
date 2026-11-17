@@ -5,6 +5,7 @@ import { useContent } from '../api/queries';
 import { DataState } from '../components/DataState';
 import { LazyImage } from '../components/LazyImage';
 import { Modal } from '../components/Modal';
+import { ProjectCard } from '../components/ProjectCard';
 import { Reveal } from '../components/Reveal';
 import { LocalizedText } from '../i18n/localized';
 
@@ -58,35 +59,16 @@ export function ContentCheck() {
           Projects (open one for the pop-up)
         </h2>
         <DataState query={projects} isEmpty={projects.data?.length === 0}>
-          <ul className="grid gap-5 sm:grid-cols-2">
+          <ul className="grid items-stretch gap-6 md:grid-cols-2">
             {projects.data?.map((p, index) => (
               <li key={p.id}>
-                <Reveal delay={index * 0.05}>
-                  <button
-                    type="button"
-                    onClick={() => {
+                <Reveal delay={index * 0.05} className="h-full">
+                  <ProjectCard
+                    item={p}
+                    onOpen={() => {
                       setOpen(p.id);
                     }}
-                    className="fx-card w-full overflow-hidden rounded-2xl text-start"
-                  >
-                    {p.media[0] ? (
-                      <LazyImage
-                        src={p.media[0].thumbUrl}
-                        alt=""
-                        width={p.media[0].width}
-                        height={p.media[0].height}
-                        className="aspect-video"
-                      />
-                    ) : null}
-                    <div className="space-y-1 p-4">
-                      <h3 className="font-display text-lg font-semibold">
-                        <LocalizedText value={p.data.title} />
-                      </h3>
-                      <p className="text-sm text-muted">
-                        <LocalizedText value={p.data.shortDescription} />
-                      </p>
-                    </div>
-                  </button>
+                  />
                 </Reveal>
               </li>
             ))}
