@@ -6,11 +6,11 @@ const schema = z.object({
   APP_ENV: appEnvSchema.default('development'),
   API_PORT: z.coerce.number().int().positive().default(8787),
   CORS_ORIGINS: z.string().optional(),
-  ADMIN_EMAIL: z.string().email().optional(),
-  SUPABASE_URL: z.string().url().optional(),
+  ADMIN_EMAIL: z.email().optional(),
+  SUPABASE_URL: z.url().optional(),
   SUPABASE_ANON_KEY: z.string().min(1).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
-  PASSWORD_RESET_REDIRECT_URL: z.string().url().optional(),
+  PASSWORD_RESET_REDIRECT_URL: z.url().optional(),
 });
 
 export function loadEnv(source: Record<string, string | undefined> = process.env) {

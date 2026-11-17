@@ -18,10 +18,7 @@ export type ContentType = z.infer<typeof contentTypeSchema>;
 export const localizedSchema = z.object({ en: z.string(), ar: z.string() }).strict();
 export type Localized = z.infer<typeof localizedSchema>;
 
-const httpUrl = z
-  .string()
-  .url()
-  .refine((value) => /^https?:\/\//i.test(value), 'Must be an http(s) URL');
+const httpUrl = z.url().refine((value) => /^https?:\/\//i.test(value), 'Must be an http(s) URL');
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 
 const projectSchema = z
@@ -41,7 +38,7 @@ const projectSchema = z
     githubUrl: httpUrl,
     liveDemoUrl: httpUrl,
     featured: z.boolean(),
-    screenshotIds: z.array(z.string().uuid()),
+    screenshotIds: z.array(z.uuid()),
   })
   .strict();
 
@@ -52,13 +49,13 @@ const certificateSchema = z
     issueDate: isoDate,
     credentialId: z.string().optional(),
     verificationUrl: httpUrl.optional(),
-    uploadId: z.string().uuid().optional(),
+    uploadId: z.uuid().optional(),
   })
   .strict();
 
 const skillCategorySchema = z.object({ name: localizedSchema }).strict();
 const skillSchema = z
-  .object({ name: z.string().min(1), icon: z.string().min(1), categoryId: z.string().uuid() })
+  .object({ name: z.string().min(1), icon: z.string().min(1), categoryId: z.uuid() })
   .strict();
 
 const educationSchema = z
@@ -103,7 +100,7 @@ const contactLinkSchema = z
   .superRefine((link, ctx) => {
     const ok =
       link.kind === 'email'
-        ? z.string().email().safeParse(link.value).success
+        ? z.email().safeParse(link.value).success
         : link.kind === 'phone'
           ? /^\+?[0-9 ()-]{6,20}$/.test(link.value)
           : httpUrl.safeParse(link.value).success;
@@ -136,12 +133,8 @@ export const publishSchemas = {
  * but unknown fields are rejected. Strict rules apply only at publish time via publishSchemas.
  */
 export function draftShape(type: ContentType): z.ZodType {
-  const schema = publishSchemas[type];
-  const inner = schema instanceof z.ZodEffects ? (schema.innerType() as z.AnyZodObject) : schema;
-  const loose = Object.fromEntries(
-    Object.keys(inner.shape as Record<string, unknown>).map((key) => [key, z.unknown().optional()]),
-  );
-  return z.object(loose).strict();
+  const keys = Object.keys(publishSchemas[type].shape);
+  return z.object(Object.fromEntries(keys.map((key) => [key, z.unknown().optional()]))).strict();
 }
 
 export interface ContentEntry {

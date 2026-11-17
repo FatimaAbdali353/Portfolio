@@ -21,13 +21,13 @@ export interface Deps {
   auth: Auth;
 }
 
-const idSchema = z.string().uuid();
+const idSchema = z.uuid();
 const dataSchema = z.record(z.string(), z.unknown());
 const loginSchema = z.object({
-  email: z.string().email().max(254),
+  email: z.email().max(254),
   password: z.string().min(1).max(256),
 });
-const resetSchema = z.object({ email: z.string().email().max(254) });
+const resetSchema = z.object({ email: z.email().max(254) });
 
 async function readJson<T extends z.ZodType>(
   c: Context,
@@ -36,8 +36,8 @@ async function readJson<T extends z.ZodType>(
   const body: unknown = await c.req.json().catch(() => undefined);
   const parsed = schema.safeParse(body);
   return parsed.success
-    ? (parsed.data as z.infer<T>)
-    : fail(c, 400, 'invalid_request', 'Request body is invalid', parsed.error.flatten());
+    ? parsed.data
+    : fail(c, 400, 'invalid_request', 'Request body is invalid', z.flattenError(parsed.error));
 }
 
 function presentAdmin(entry: ContentEntry) {
@@ -163,7 +163,13 @@ export function createApp({ env, store, auth }: Deps) {
     if (body instanceof Response) return body;
     const check = draftShape(body.type).safeParse(body.data);
     if (!check.success)
-      return fail(c, 422, 'validation_failed', 'Draft has invalid fields', check.error.flatten());
+      return fail(
+        c,
+        422,
+        'validation_failed',
+        'Draft has invalid fields',
+        z.flattenError(check.error),
+      );
     return c.json(
       presentAdmin(
         await store.saveDraft(null, body.type, check.data as Record<string, unknown>, 'dashboard'),
@@ -181,7 +187,13 @@ export function createApp({ env, store, auth }: Deps) {
     if (!entry || entry.deletedAt) throw new NotFoundError();
     const check = draftShape(entry.type).safeParse(body.data);
     if (!check.success)
-      return fail(c, 422, 'validation_failed', 'Draft has invalid fields', check.error.flatten());
+      return fail(
+        c,
+        422,
+        'validation_failed',
+        'Draft has invalid fields',
+        z.flattenError(check.error),
+      );
     return c.json(
       presentAdmin(
         await store.saveDraft(
@@ -208,14 +220,15 @@ export function createApp({ env, store, auth }: Deps) {
     if (!entry.draft)
       return fail(c, 409, 'nothing_to_publish', 'This item has no draft to publish');
     // Spec 10.3 / 15.5: required fields and links must be valid BEFORE anything goes public.
-    const check = publishSchemas[entry.type].safeParse(entry.draft);
+    const rules: z.ZodType = publishSchemas[entry.type];
+    const check = rules.safeParse(entry.draft);
     if (!check.success) {
       return fail(
         c,
         422,
         'validation_failed',
         'Fix these problems before publishing',
-        check.error.flatten(),
+        z.flattenError(check.error),
       );
     }
     return c.json(presentAdmin(await store.publish(id.data, 'dashboard')));
