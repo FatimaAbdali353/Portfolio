@@ -1,4 +1,4 @@
-import { usePreferences, usePrefersReducedMotion } from '@portfolio/ui';
+import { usePrefersReducedMotion } from '@portfolio/ui';
 import { useEffect, useRef } from 'react';
 import type { Particle, Pointer } from './particles';
 import { createParticles, nearbyPairs, particleCount, stepParticles } from './particles';
@@ -12,7 +12,6 @@ const LINK_DISTANCE = 120;
 export function ParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
-  const { theme, palette } = usePreferences();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -28,11 +27,17 @@ export function ParticleBackground() {
     let frame = 0;
     let last = 0;
 
+    /**
+     * Read straight from the page, never from React state: React runs this component's code BEFORE the provider has
+     * written the new palette onto <html>, so state-based reading always saw the previous palette.
+     */
     const colors = () => {
-      const css = getComputedStyle(document.documentElement);
+      const root = document.documentElement;
+      const css = getComputedStyle(root);
       return {
         dot: css.getPropertyValue('--primary').trim(),
         line: css.getPropertyValue('--secondary').trim(),
+        strong: root.dataset['theme'] === 'dark',
       };
     };
     let palette_ = colors();
@@ -48,7 +53,7 @@ export function ParticleBackground() {
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
-      const strong = theme === 'dark';
+      const strong = palette_.strong;
       ctx.lineWidth = 1;
       for (const [i, j] of nearbyPairs(particles, LINK_DISTANCE)) {
         const a = particles[i];
@@ -100,6 +105,15 @@ export function ParticleBackground() {
       if (document.hidden) stop();
       else start();
     };
+    // Recolor the moment the palette or theme attribute changes on <html>.
+    const observer = new MutationObserver(() => {
+      palette_ = colors();
+      if (reduced) draw(); // the animated version repaints every frame anyway
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-palette'],
+    });
     const onResize = () => {
       resize();
       draw();
@@ -115,13 +129,13 @@ export function ParticleBackground() {
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       stop();
+      observer.disconnect();
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-    // Restart when the palette, theme or motion preference changes so colors are re-read.
-  }, [theme, palette, reduced]);
+  }, [reduced]);
 
   return (
     <canvas

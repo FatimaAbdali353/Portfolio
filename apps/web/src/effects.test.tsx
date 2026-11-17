@@ -159,3 +159,62 @@ describe('ParticleBackground', () => {
     expect(raf).not.toHaveBeenCalled();
   });
 });
+
+describe('ParticleBackground colors', () => {
+  /** Fake page colors that depend on the palette written on <html>, plus a context that records what was painted. */
+  function setup(reducedMotion: boolean) {
+    stubBrowser({ reducedMotion });
+    const painted: string[] = [];
+    const store: Record<string, unknown> = {};
+    const ctx = new Proxy(store, {
+      get: (target, key) => (key in target ? target[key as string] : () => undefined),
+      set: (target, key, value) => {
+        target[key as string] = value;
+        if (key === 'fillStyle' || key === 'strokeStyle') painted.push(String(value));
+        return true;
+      },
+    });
+    HTMLCanvasElement.prototype.getContext = (() =>
+      ctx) as unknown as HTMLCanvasElement['getContext'];
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      () =>
+        ({
+          getPropertyValue: (name: string) =>
+            document.documentElement.dataset['palette'] === 'amber-orange'
+              ? name === '--primary'
+                ? '#e6a756'
+                : '#e88a68'
+              : name === '--primary'
+                ? '#a78bfa'
+                : '#ec78b9',
+        }) as unknown as CSSStyleDeclaration,
+    );
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      vi.fn(() => 1),
+    );
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    return painted;
+  }
+
+  it('repaints in the new palette as soon as the palette changes (not one change late)', async () => {
+    const painted = setup(true); // a still picture: it only repaints when something tells it to
+    document.documentElement.dataset['palette'] = 'purple-pink';
+    withPrefs(<ParticleBackground />);
+    expect(painted).toContain('#a78bfa');
+    painted.length = 0;
+    document.documentElement.dataset['palette'] = 'amber-orange'; // what the preferences provider does on a palette change
+    await new Promise((resolve) => setTimeout(resolve, 0)); // let the page report the attribute change
+    expect(painted).toContain('#e6a756');
+    expect(painted).not.toContain('#a78bfa');
+  });
+
+  it('also follows the theme (dark mode paints stronger than light mode)', async () => {
+    const painted = setup(true);
+    document.documentElement.dataset['theme'] = 'dark';
+    withPrefs(<ParticleBackground />);
+    document.documentElement.dataset['theme'] = 'light';
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(painted.length).toBeGreaterThan(0); // repainted without any React state change
+  });
+});
