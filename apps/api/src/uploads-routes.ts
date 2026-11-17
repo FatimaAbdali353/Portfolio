@@ -1,4 +1,4 @@
-import type { UploadKind, UploadMime, UploadRecord } from '@portfolio/types';
+import type { NotificationKind, UploadKind, UploadMime, UploadRecord } from '@portfolio/types';
 import {
   MAX_IMAGE_BYTES,
   MAX_PDF_BYTES,
@@ -46,9 +46,10 @@ interface Deps {
   uploads: UploadStore;
   storage: StorageAdapter;
   store: ContentStore;
+  notify: (kind: NotificationKind, title: string, body?: string) => Promise<void>;
 }
 
-export function uploadRoutes({ uploads, storage, store }: Deps) {
+export function uploadRoutes({ uploads, storage, store, notify }: Deps) {
   const routes = new Hono();
 
   /** Admin view: an explicit allow-list of fields, so the private storage path can never leak. */
@@ -144,6 +145,11 @@ export function uploadRoutes({ uploads, storage, store }: Deps) {
     const reject = async (code: string, message: string) => {
       await removeFiles(rec);
       await uploads.remove(rec.id);
+      await notify(
+        'system',
+        'An upload was rejected',
+        `${rec.originalFilename ?? 'file'}: ${message}`,
+      );
       return fail(c, 422, code, message);
     };
 

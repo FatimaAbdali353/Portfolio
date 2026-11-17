@@ -1,4 +1,4 @@
-import type { ContentEntry, HealthResponse } from '@portfolio/types';
+import type { ContentEntry, HealthResponse, NotificationKind } from '@portfolio/types';
 import { contentTypeSchema, draftShape, entryState, publishSchemas } from '@portfolio/types';
 import { findMissingTranslations } from '@portfolio/utils';
 import { swaggerUI } from '@hono/swagger-ui';
@@ -13,7 +13,9 @@ import type { Env } from './env';
 import { ConflictError, NotFoundError, errorBody, fail } from './errors';
 import { buildOpenApiSpec } from './openapi';
 import { rateLimit } from './rate-limit';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { loadPublicMedia } from './media';
+import type { OpsStore } from './ops-store';
 import type { StorageAdapter } from './storage';
 import type { ContentStore } from './store';
 import type { UploadStore } from './upload-store';
@@ -25,6 +27,9 @@ export interface Deps {
   auth: Auth;
   uploads: UploadStore;
   storage: StorageAdapter;
+  ops: OpsStore;
+  /** Injectable clock (tests). */
+  now?: () => Date;
 }
 
 const idSchema = z.uuid();
@@ -54,8 +59,40 @@ function presentAdmin(entry: ContentEntry) {
   };
 }
 
-export function createApp({ env, store, auth, uploads, storage }: Deps) {
+function labelOf(entry: ContentEntry): string {
+  const data = entry.published ?? entry.draft ?? {};
+  const text = (v: unknown): string | undefined =>
+    typeof v === 'object' && v !== null && 'en' in v && typeof v.en === 'string' && v.en !== ''
+      ? v.en
+      : undefined;
+  const name = ['title', 'name', 'institution', 'organization']
+    .map((k) => text(data[k]))
+    .find(Boolean);
+  return name ?? (typeof data.key === 'string' ? data.key : entry.type.replace('_', ' '));
+}
+
+export function createApp({
+  env,
+  store,
+  auth,
+  uploads,
+  storage,
+  ops,
+  now = () => new Date(),
+}: Deps) {
   const app = new Hono();
+
+  /** A failed notification must never break the action that triggered it. */
+  const notify = async (kind: NotificationKind, title: string, body?: string) => {
+    try {
+      await ops.createNotification({ kind, title, ...(body === undefined ? {} : { body }) });
+    } catch (error) {
+      console.error(
+        'Could not create notification:',
+        error instanceof Error ? error.message : error,
+      );
+    }
+  };
 
   app.use('*', secureHeaders());
   // Explicit allow-list only; never a wildcard.
@@ -158,10 +195,12 @@ export function createApp({ env, store, auth, uploads, storage }: Deps) {
     '/trash/*',
     '/uploads',
     '/uploads/*',
+    '/notifications',
+    '/notifications/*',
   ]) {
     admin.use(path, limiter, requireAdmin);
   }
-  admin.route('/uploads', uploadRoutes({ uploads, storage, store }));
+  admin.route('/uploads', uploadRoutes({ uploads, storage, store, notify }));
 
   admin.get('/auth/me', (c) => c.json({ email: env.adminEmail }));
 
@@ -246,7 +285,9 @@ export function createApp({ env, store, auth, uploads, storage }: Deps) {
         z.flattenError(check.error),
       );
     }
-    return c.json(presentAdmin(await store.publish(id.data, 'dashboard')));
+    const published = await store.publish(id.data, 'dashboard');
+    await notify('draft', `Published ${entry.type.replace('_', ' ')}: ${labelOf(published)}`);
+    return c.json(presentAdmin(published));
   });
 
   admin.get('/history', async (c) => c.json({ items: await store.recentActivity(20) }));
@@ -277,8 +318,63 @@ export function createApp({ env, store, auth, uploads, storage }: Deps) {
   admin.delete('/trash/:id', async (c) => {
     const id = idSchema.safeParse(c.req.param('id'));
     if (!id.success) return fail(c, 400, 'invalid_request', 'Invalid id');
+    const doomed = await store.get(id.data);
     await store.deletePermanently(id.data);
+    if (doomed)
+      await notify(
+        'system',
+        `Permanently deleted ${doomed.type.replace('_', ' ')}: ${labelOf(doomed)}`,
+      );
     return c.body(null, 204);
+  });
+
+  // ---- notifications (dashboard only; read when opened; removed automatically after 30 days) ----
+  admin.get('/notifications', async (c) => {
+    const limit = z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .default(30)
+      .safeParse(c.req.query('limit') ?? undefined);
+    const before = z.iso.datetime({ offset: true }).optional().safeParse(c.req.query('before'));
+    if (!limit.success || !before.success)
+      return fail(c, 400, 'invalid_request', 'Invalid limit or before');
+    const items = await ops.listNotifications(limit.data, before.data);
+    const last = items.at(-1);
+    return c.json({
+      items,
+      unread: await ops.unreadCount(),
+      nextBefore: items.length === limit.data && last ? last.createdAt : null,
+    });
+  });
+
+  admin.get('/notifications/unread-count', async (c) => c.json({ count: await ops.unreadCount() }));
+
+  admin.post('/notifications/:id/open', async (c) => {
+    const id = idSchema.safeParse(c.req.param('id'));
+    if (!id.success) return fail(c, 400, 'invalid_request', 'Invalid id');
+    return c.json(await ops.openNotification(id.data));
+  });
+
+  // ---- scheduled cleanup (called daily by Vercel Cron with CRON_SECRET) ---------------------
+  app.get('/api/cron/purge', rateLimit('cron', 10, 60_000), async (c) => {
+    if (!env.cronSecret)
+      return fail(c, 503, 'cron_disabled', 'Scheduled cleanup is not configured');
+    const sha = (value: string) => createHash('sha256').update(value).digest();
+    const given = sha(c.req.header('Authorization') ?? '');
+    if (!timingSafeEqual(given, sha(`Bearer ${env.cronSecret}`))) {
+      return fail(c, 401, 'unauthorized', 'Invalid credentials');
+    }
+    await ops.purgeExpired();
+    // Uploads that were declared but never finished (older than 24 hours).
+    const stale = await uploads.listStalePending(new Date(now().getTime() - 24 * 3600 * 1000));
+    for (const rec of stale) {
+      await storage.remove('originals', [rec.path]);
+      await uploads.remove(rec.id);
+    }
+    c.header('Cache-Control', 'no-store');
+    return c.json({ purged: true, staleUploadsRemoved: stale.length });
   });
 
   app.route('/api', admin);

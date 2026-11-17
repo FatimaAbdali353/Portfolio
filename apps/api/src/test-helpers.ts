@@ -2,6 +2,7 @@ import type { Auth } from './auth';
 import { createApp } from './app';
 import { loadEnv } from './env';
 import { createMemoryStore } from './memory-store';
+import { createMemoryOpsStore } from './ops-store';
 import { createMemoryStorage } from './storage';
 import { createMemoryUploadStore } from './upload-store';
 
@@ -20,19 +21,24 @@ const fakeAuth: Auth = {
   sendPasswordReset: () => Promise.resolve(),
 };
 
-export function setup() {
+export function setup(options: { cronSecret?: string; clock?: { now: Date } } = {}) {
   const env = loadEnv({
     APP_ENV: 'uat',
     CORS_ORIGINS: 'http://localhost:5174',
     ADMIN_EMAIL: ADMIN,
+    ...(options.cronSecret ? { CRON_SECRET: options.cronSecret } : {}),
   });
   const memory = createMemoryStorage();
+  const clock = options.clock ?? { now: new Date() };
+  const now = () => clock.now;
   const app = createApp({
     env,
     store: createMemoryStore(),
     auth: fakeAuth,
-    uploads: createMemoryUploadStore(),
+    uploads: createMemoryUploadStore(now),
     storage: memory.adapter,
+    ops: createMemoryOpsStore(now),
+    now,
   });
   const call = (
     method: string,
@@ -50,7 +56,7 @@ export function setup() {
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-  return { app, call, files: memory.files };
+  return { app, call, files: memory.files, clock };
 }
 
 export const t = (en: string, ar: string) => ({ en, ar });

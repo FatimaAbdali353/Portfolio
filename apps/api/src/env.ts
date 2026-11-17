@@ -11,6 +11,7 @@ const schema = z.object({
   SUPABASE_ANON_KEY: z.string().min(1).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   PASSWORD_RESET_REDIRECT_URL: z.url().optional(),
+  CRON_SECRET: z.string().min(32).optional(),
 });
 
 export function loadEnv(source: Record<string, string | undefined> = process.env) {
@@ -26,6 +27,7 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     supabaseAnonKey: parsed.SUPABASE_ANON_KEY,
     supabaseServiceRoleKey: parsed.SUPABASE_SERVICE_ROLE_KEY,
     passwordResetRedirectUrl: parsed.PASSWORD_RESET_REDIRECT_URL,
+    cronSecret: parsed.CRON_SECRET,
   };
 }
 export type Env = ReturnType<typeof loadEnv>;

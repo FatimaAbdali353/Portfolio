@@ -33,6 +33,8 @@ export interface UploadStore {
   remove(id: string): Promise<void>;
   reorder(ids: string[]): Promise<void>;
   nextSortOrder(entryId: string | null, kind: UploadKind): Promise<number>;
+  /** Uploads declared but never finished, created before `before`. */
+  listStalePending(before: Date): Promise<UploadRecord[]>;
 }
 
 const row = z.object({
@@ -169,6 +171,14 @@ export function createSupabaseUploadStore(url: string, serviceRoleKey: string): 
         }),
       );
     },
+    async listStalePending(before) {
+      const result: Result = await db
+        .from('uploads')
+        .select('*')
+        .eq('status', 'pending')
+        .lt('created_at', before.toISOString());
+      return many(unwrap(result));
+    },
     async nextSortOrder(entryId, kind) {
       let query = db.from('uploads').select('sort_order').eq('kind', kind).eq('status', 'ready');
       query = entryId ? query.eq('entry_id', entryId) : query.is('entry_id', null);
@@ -179,10 +189,10 @@ export function createSupabaseUploadStore(url: string, serviceRoleKey: string): 
   };
 }
 
-export function createMemoryUploadStore(): UploadStore {
+export function createMemoryUploadStore(now: () => Date = () => new Date()): UploadStore {
   const rows = new Map<string, UploadRecord>();
   let counter = 0;
-  const stamp = () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++counter)).toISOString();
+  const stamp = () => new Date(now().getTime() + ++counter).toISOString();
   const need = (id: string) => {
     const found = rows.get(id);
     if (!found) throw new NotFoundError();
@@ -236,6 +246,10 @@ export function createMemoryUploadStore(): UploadStore {
       });
       return Promise.resolve();
     },
+    listStalePending: (before) =>
+      Promise.resolve(
+        [...rows.values()].filter((r) => r.status === 'pending' && new Date(r.createdAt) < before),
+      ),
     nextSortOrder: (entryId, kind) =>
       Promise.resolve(
         Math.max(

@@ -219,6 +219,53 @@ export function buildOpenApiSpec() {
           responses: { '200': { description: 'Draft created' }, ...errors(400, 401, 403, 404) },
         },
       },
+      '/api/notifications': {
+        get: {
+          summary:
+            'Notifications, newest first (30-day retention). Use nextBefore to load older ones.',
+          security: bearer,
+          parameters: [
+            {
+              name: 'limit',
+              in: 'query',
+              required: false,
+              schema: { type: 'integer', minimum: 1, maximum: 100, default: 30 },
+            },
+            {
+              name: 'before',
+              in: 'query',
+              required: false,
+              schema: { type: 'string', format: 'date-time' },
+            },
+          ],
+          responses: {
+            '200': { description: 'Items, unread count and nextBefore' },
+            ...errors(400, 401, 403),
+          },
+        },
+      },
+      '/api/notifications/unread-count': {
+        get: {
+          summary: 'Number of unread notifications (for the sidebar indicator)',
+          security: bearer,
+          responses: { '200': { description: 'Count' }, ...errors(401, 403) },
+        },
+      },
+      '/api/notifications/{id}/open': {
+        post: {
+          summary: 'Open a notification. Marks it read the first time.',
+          security: bearer,
+          parameters: [idParam],
+          responses: { '200': { description: 'The notification' }, ...errors(400, 401, 403, 404) },
+        },
+      },
+      '/api/cron/purge': {
+        get: {
+          summary:
+            'Scheduled cleanup (Vercel Cron). Needs Authorization: Bearer <CRON_SECRET>. Removes expired notifications, deployments, MCP history and abandoned uploads.',
+          responses: { '200': { description: 'Cleanup done' }, ...errors(401, 429, 503) },
+        },
+      },
       '/api/uploads': {
         get: {
           summary: 'List finished uploads (optional ?entryId= and ?kind=)',
