@@ -15,3 +15,6 @@ legacy/backend/.env
 
 # nested repo, kept locally only (old code remains in git history)
 legacy/backend/
+
+# local Claude Code settings
+.claude/settings.local.json
