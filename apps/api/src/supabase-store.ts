@@ -116,6 +116,18 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Conten
     restoreVersion: (id, version) => rpc('restore_version', { p_entry_id: id, p_version: version }),
     setTrashed: (id, trashed, source) =>
       rpc('set_entry_trashed', { p_entry_id: id, p_trashed: trashed, p_source: source }),
+    async reorder(ids) {
+      await Promise.all(
+        ids.map(async (id, index) => {
+          const { error } = await db
+            .from('content_entries')
+            .update({ sort_order: index })
+            .eq('id', id)
+            .is('deleted_at', null);
+          check(error);
+        }),
+      );
+    },
     async listTrash() {
       const data = await rows(
         db

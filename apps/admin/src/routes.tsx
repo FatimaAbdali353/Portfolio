@@ -1,15 +1,19 @@
 import type { RouteObject } from 'react-router';
 import { LoginPage } from './auth/LoginPage';
+import { ResetPasswordPage } from './auth/ResetPasswordPage';
 import { AdminShell } from './layout/AdminShell';
 import { ContentListPage } from './pages/ContentListPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditorPage } from './pages/EditorPage';
+import { ErrorsPage } from './pages/ErrorsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TrashPage } from './pages/TrashPage';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
   {
     element: <AdminShell />,
     children: [
@@ -18,6 +22,8 @@ export const routes: RouteObject[] = [
       { path: 'content/:slug/:id', element: <EditorPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'settings/:key', element: <EditorPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
+      { path: 'errors', element: <ErrorsPage /> },
       { path: 'trash', element: <TrashPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

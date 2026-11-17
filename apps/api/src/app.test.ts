@@ -225,6 +225,8 @@ describe('API documentation inputs', () => {
       ['/api/errors', 'post'],
       ['/api/auth/login', 'post'],
       ['/api/auth/reset-password', 'post'],
+      ['/api/auth/update-password', 'post'],
+      ['/api/reorder', 'post'],
       ['/api/drafts', 'post'],
       ['/api/drafts/{id}', 'put'],
       ['/api/history/{id}/restore', 'post'],

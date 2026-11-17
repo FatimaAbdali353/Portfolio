@@ -16,9 +16,15 @@ const fakeAuth: Auth = {
     ),
   verify: (token) =>
     Promise.resolve(
-      token === 'admin-token' ? ADMIN : token === 'other-token' ? 'other@example.com' : null,
+      token === 'admin-token' || token === 'recovery-token'
+        ? ADMIN
+        : token === 'other-token'
+          ? 'other@example.com'
+          : null,
     ),
   sendPasswordReset: () => Promise.resolve(),
+  updatePassword: (token, password) =>
+    Promise.resolve(token === 'recovery-token' && !password.includes('weak')),
 };
 
 export function setup(options: { cronSecret?: string; clock?: { now: Date } } = {}) {

@@ -1,5 +1,17 @@
-import type { ContentType, ContentVersion, UploadKind } from '@portfolio/types';
-import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type {
+  ContentType,
+  ContentVersion,
+  ErrorRecord,
+  NotificationRecord,
+  UploadKind,
+} from '@portfolio/types';
+import {
+  QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import type { AdminEntry } from './client';
 import { adminFetch } from './client';
 import { deleteUpload, listUploads } from './uploads';
@@ -42,6 +54,7 @@ function useRefresh() {
       client.invalidateQueries({ queryKey: ['entries'] }),
       client.invalidateQueries({ queryKey: ['trash'] }),
       client.invalidateQueries({ queryKey: ['activity'] }),
+      client.invalidateQueries({ queryKey: ['history'] }),
     ]);
 }
 
@@ -117,4 +130,94 @@ export function useDeleteUpload() {
 export function useRefreshUploads() {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: ['uploads'] });
+}
+
+/** Every saved version of one item, newest first. */
+export function useHistory(entryId: string | null) {
+  return useQuery({
+    queryKey: ['history', entryId],
+    queryFn: async () =>
+      (await adminFetch<{ items: ContentVersion[] }>(`/api/history/${entryId ?? ''}`)).items,
+    enabled: entryId !== null,
+  });
+}
+
+/** Brings an old version back as a NEW DRAFT (the website is not touched until you publish). */
+export function useRestoreVersion() {
+  const refresh = useRefresh();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, version }: { id: string; version: number }) =>
+      adminFetch<AdminEntry>(`/api/history/${id}/restore`, { method: 'POST', body: { version } }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ['history'] });
+      await refresh();
+    },
+  });
+}
+
+interface NotificationPage {
+  items: NotificationRecord[];
+  unread: number;
+  nextBefore: string | null;
+}
+
+export function useNotifications() {
+  return useInfiniteQuery({
+    queryKey: ['notifications'],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      adminFetch<NotificationPage>(
+        `/api/notifications?limit=30${pageParam ? `&before=${encodeURIComponent(pageParam)}` : ''}`,
+      ),
+    getNextPageParam: (last) => last.nextBefore ?? undefined,
+  });
+}
+
+/** The number on the bell. Checked again every minute while the dashboard is open. */
+export function useUnreadCount() {
+  return useQuery({
+    queryKey: ['unread'],
+    queryFn: async () =>
+      (await adminFetch<{ count: number }>('/api/notifications/unread-count')).count,
+    refetchInterval: 60_000,
+  });
+}
+
+export function useOpenNotification() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      adminFetch<NotificationRecord>(`/api/notifications/${id}/open`, { method: 'POST' }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ['unread'] });
+      await client.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+}
+
+export function useErrors() {
+  return useQuery({
+    queryKey: ['errors'],
+    queryFn: async () =>
+      (await adminFetch<{ items: ErrorRecord[] }>('/api/errors?limit=100')).items,
+  });
+}
+
+export function useClearErrors() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => adminFetch<undefined>('/api/errors', { method: 'DELETE' }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['errors'] }),
+  });
+}
+
+/** Saves a new order for the items of one section (the website follows it). */
+export function useReorder() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (ids: string[]) =>
+      adminFetch<{ ok: true }>('/api/reorder', { method: 'POST', body: { ids } }),
+    onSuccess: refresh,
+  });
 }

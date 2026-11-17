@@ -12,6 +12,8 @@ export interface Auth {
   /** Returns the verified user's email, or null if the token is invalid or expired. */
   verify(accessToken: string): Promise<string | null>;
   sendPasswordReset(email: string): Promise<void>;
+  /** Sets a new password using the recovery token from the reset email. Returns false if it was refused. */
+  updatePassword(accessToken: string, newPassword: string): Promise<boolean>;
 }
 
 export function createSupabaseAuth(url: string, anonKey: string, resetRedirectUrl?: string): Auth {
@@ -30,6 +32,23 @@ export function createSupabaseAuth(url: string, anonKey: string, resetRedirectUr
     async verify(accessToken) {
       const { data, error } = await client().auth.getUser(accessToken);
       return error || !data.user.email ? null : data.user.email.toLowerCase();
+    },
+    async updatePassword(accessToken, newPassword) {
+      // The recovery token itself authorizes the change (Supabase Auth: PUT /auth/v1/user).
+      try {
+        const response = await fetch(`${url}/auth/v1/user`, {
+          method: 'PUT',
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ password: newPassword }),
+        });
+        return response.ok;
+      } catch {
+        return false;
+      }
     },
     async sendPasswordReset(email) {
       // Result is deliberately ignored so callers cannot learn whether an account exists.

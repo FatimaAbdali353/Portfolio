@@ -31,6 +31,10 @@ export const ar: Dictionary = {
   settings: 'إعدادات العرض',
   backToTop: 'العودة إلى الأعلى',
   placeholder: 'هذه الصفحة قيد الإعداد.',
+  maintenance: {
+    title: 'سنعود قريبًا',
+    body: 'يجري تحديث الموقع حاليًا. يرجى المحاولة مرة أخرى بعد قليل.',
+  },
   notFound: {
     code: '404',
     title: 'الصفحة غير موجودة',

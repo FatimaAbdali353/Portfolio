@@ -158,6 +158,7 @@ export const SITE_SETTING_KEYS = [
   'hero_intro',
   'about_story',
   'hero_titles',
+  'maintenance',
 ] as const;
 
 const siteSettingSchema = z
@@ -167,12 +168,17 @@ const siteSettingSchema = z
     value: localizedSchema.optional(),
     /** The rotating job titles, for `hero_titles` only. */
     values: z.array(localizedSchema).optional(),
+    /** For `maintenance` only: true shows the maintenance page to visitors instead of the website. `value` is then the message. */
+    enabled: z.boolean().optional(),
   })
   .strict()
   .superRefine((setting, ctx) => {
     if (setting.key === 'hero_titles') {
       if (!setting.values?.length)
         ctx.addIssue({ code: 'custom', path: ['values'], message: 'Add at least one title' });
+    } else if (setting.key === 'maintenance') {
+      if (typeof setting.enabled !== 'boolean')
+        ctx.addIssue({ code: 'custom', path: ['enabled'], message: 'Choose on or off' });
     } else if (!setting.value) {
       ctx.addIssue({ code: 'custom', path: ['value'], message: 'A value is required' });
     }

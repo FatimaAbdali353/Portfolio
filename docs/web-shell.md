@@ -47,7 +47,7 @@ Every page has its own browser title: `Fatima Hasan | Portfolio` on Home and `Pa
 
 ## Not built yet
 
-The maintenance page (needs the maintenance switch from the dashboard), SEO metadata beyond titles, and the loading placeholder for direct page loads.
+SEO metadata beyond titles and the loading placeholder for direct page loads.
 
 ## Home page and Projects page
 
@@ -89,3 +89,11 @@ The maintenance page (needs the maintenance switch from the dashboard), SEO meta
 - **Contact:** one icon card per channel in a fixed order (email, LinkedIn, GitHub, phone). GitHub and LinkedIn open in a new tab with
   `rel="noopener noreferrer"`. The phone number is not in the page until "Show phone number" is used, then it becomes a `tel:` link.
 - **Footer:** "(c) year name. All rights reserved." from the `copyright_name` and `copyright_year` settings, with built-in fallbacks.
+
+## Maintenance page
+
+When the published `maintenance` setting has `enabled: true`, `AppShell` shows `MaintenancePage` instead of every page: a card with the owner's message
+(only if it exists in the visitor's language, otherwise a built-in friendly message; never the other language), no menu and no footer, the theme,
+palette and language controls, and `<meta name="robots" content="noindex">`. If the settings cannot be loaded the normal website is shown (a failed
+load never hides the site). The dashboard and the API are not affected. (A single-page site cannot send a real 503 status; that would need a
+hosting-level switch.)

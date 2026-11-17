@@ -14,6 +14,11 @@ export function useSiteSettings() {
       query,
       value: (key: string): Localized | undefined => find(key)?.value,
       titles: find('hero_titles')?.values ?? [],
+      /** Maintenance mode: only counts once the settings really arrived (a failed load never hides the website). */
+      maintenance: {
+        on: query.isSuccess && find('maintenance')?.enabled === true,
+        message: find('maintenance')?.value,
+      },
     };
   }, [query]);
 }

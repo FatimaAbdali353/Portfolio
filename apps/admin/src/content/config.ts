@@ -28,6 +28,8 @@ export interface TypeInfo {
   slug: string;
   singular: string;
   plural: string;
+  /** True when the website shows these in the owner's own order (so the list offers move up / down). */
+  orderable?: boolean;
   /** What a new item starts with. */
   blank: () => Data;
   fields: (data: Data) => Field[];
@@ -52,7 +54,12 @@ const EXPERIENCE_TYPE_OPTIONS: Option[] = [
 
 export const SETTING_INFO: Record<
   (typeof SITE_SETTING_KEYS)[number],
-  { label: string; help: string; kind: 'localized' | 'localizedList'; rows?: number }
+  {
+    label: string;
+    help: string;
+    kind: 'localized' | 'localizedList' | 'maintenance';
+    rows?: number;
+  }
 > = {
   display_name: {
     label: 'Display name',
@@ -79,6 +86,11 @@ export const SETTING_INFO: Record<
     kind: 'localized',
     rows: 8,
   },
+  maintenance: {
+    label: 'Maintenance mode',
+    help: 'Turn it on to show a "we will be back soon" page to visitors instead of the website.',
+    kind: 'maintenance',
+  },
   hero_titles: {
     label: 'Rotating job titles',
     help: 'The titles that change on Home, one after another.',
@@ -89,6 +101,7 @@ export const SETTING_INFO: Record<
 export const TYPES: Record<ContentType, TypeInfo> = {
   project: {
     slug: 'projects',
+    orderable: true,
     singular: 'project',
     plural: 'Projects',
     blank: () => ({
@@ -273,6 +286,7 @@ export const TYPES: Record<ContentType, TypeInfo> = {
   },
   skill_category: {
     slug: 'skill-categories',
+    orderable: true,
     singular: 'skill category',
     plural: 'Skill categories',
     blank: () => ({ name: L() }),
@@ -280,6 +294,7 @@ export const TYPES: Record<ContentType, TypeInfo> = {
   },
   skill: {
     slug: 'skills',
+    orderable: true,
     singular: 'skill',
     plural: 'Skills',
     blank: () => ({ name: '', icon: '', categoryId: '' }),
@@ -357,6 +372,22 @@ export const TYPES: Record<ContentType, TypeInfo> = {
         SETTING_INFO as Record<string, (typeof SETTING_INFO)[keyof typeof SETTING_INFO] | undefined>
       )[key];
       if (!info) return [];
+      if (info.kind === 'maintenance')
+        return [
+          {
+            kind: 'checkbox',
+            name: 'enabled',
+            label: 'Show the maintenance page instead of the website',
+            help: 'While this is on, visitors cannot see your pages. This dashboard keeps working.',
+          },
+          {
+            kind: 'localized',
+            name: 'value',
+            label: 'Message for visitors',
+            rows: 3,
+            help: 'Optional. If left empty, visitors see a friendly default message.',
+          },
+        ];
       return info.kind === 'localizedList'
         ? [{ kind: 'localizedList', name: 'values', label: info.label, help: info.help }]
         : [

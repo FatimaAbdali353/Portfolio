@@ -9,6 +9,7 @@ import { useEntries, useMoveToTrash, usePublish, useSaveDraft } from '../api/hoo
 import { CertificateFiles } from '../components/CertificateFiles';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FieldRenderer } from '../components/Fields';
+import { HistoryPanel } from '../components/HistoryPanel';
 import { ScreenshotsField } from '../components/ScreenshotsField';
 import { StateBadge } from '../components/StateBadge';
 import type { Data } from '../content/config';
@@ -62,6 +63,8 @@ function startingData(
   const blank = TYPES[type].blank();
   if (type !== 'site_setting' || !settingKey) return blank;
   const info = SETTING_INFO[settingKey as keyof typeof SETTING_INFO];
+  if (info.kind === 'maintenance')
+    return { key: settingKey, enabled: false, value: { en: '', ar: '' } };
   return info.kind === 'localizedList'
     ? { key: settingKey, values: [{ en: '', ar: '' }] }
     : { key: settingKey, value: { en: '', ar: '' } };
@@ -94,6 +97,7 @@ function EntryForm({
   const current = entryId ? live.data?.find((e) => e.id === entryId) : undefined;
   const state = current?.state ?? entry?.state ?? null;
   const [askTrash, setAskTrash] = useState(false);
+  const [askMaintenance, setAskMaintenance] = useState(false);
 
   const dirty = JSON.stringify(payload) !== saved;
   const busy = save.isPending || publish.isPending;
@@ -157,7 +161,12 @@ function EntryForm({
       );
   }
 
-  async function onPublish() {
+  async function onPublish(confirmed = false) {
+    // Turning maintenance mode on hides the whole website, so it is confirmed first.
+    if (settingKey === 'maintenance' && payload['enabled'] === true && !confirmed) {
+      setAskMaintenance(true);
+      return;
+    }
     const result = dirty || !entryId ? await saveDraft() : { id: entryId, created: false };
     if (!result) return;
     try {
@@ -270,6 +279,20 @@ function EntryForm({
         />
       ) : null}
 
+      <HistoryPanel
+        entryId={entryId}
+        onRestored={(restored, version) => {
+          const next = structuredClone(restored.draft ?? restored.published ?? {});
+          setData(next);
+          setSaved(JSON.stringify(buildPayload(info.fields(next), next)));
+          setErrors({});
+          setProblem(null);
+          setMessage(
+            `Version ${String(version)} is now your draft. Publish it when you want it on the website.`,
+          );
+        }}
+      />
+
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-4 py-3 backdrop-blur lg:start-64">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
           <Button type="submit" disabled={busy || (!dirty && entryId !== null)}>
@@ -303,6 +326,19 @@ function EntryForm({
         </div>
       </div>
 
+      <ConfirmDialog
+        open={askMaintenance}
+        title="Turn on maintenance mode?"
+        description="Visitors will see the maintenance page instead of your website until you turn it off again. This dashboard keeps working."
+        confirmLabel="Turn on and publish"
+        onConfirm={() => {
+          setAskMaintenance(false);
+          void onPublish(true);
+        }}
+        onCancel={() => {
+          setAskMaintenance(false);
+        }}
+      />
       <ConfirmDialog
         open={askTrash}
         title="Move to Trash?"

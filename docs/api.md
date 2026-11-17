@@ -92,3 +92,18 @@ Create a secret with `openssl rand -hex 32`. It is set in Vercel, never committe
 ## Not built yet
 
 Deployments (Vercel history and rollback), MCP and analytics endpoints.
+
+## Ordering, website errors, new password, maintenance (Phase 5C)
+
+- `POST /api/reorder` `{ ids }` (administrator): puts the items of **one section** in that order (sort order 0, 1, 2...). All items must exist, not be in
+  the Trash, and be of the same kind (`404` / `422` otherwise). The public list (`GET /api/content/:type`) follows this order. The dashboard offers it
+  for projects, skills and skill categories (the other sections are ordered by date or by a fixed order on the website).
+- `GET /api/errors?limit=` and `DELETE /api/errors` (administrator): the technical errors the website reported through `POST /api/errors`
+  (message, optional stack, page path without query string; nothing about visitors). `DELETE` clears them all.
+- `POST /api/auth/update-password` `{ accessToken, password }` (public, 5 per minute per IP): sets a new password using the recovery token from the
+  reset email. The token must belong to the administrator (otherwise the same `401` as an invalid token), the password needs 12 to 128 characters, and a
+  notification is recorded. The change itself is made by Supabase Auth with the recovery token (no service key involved).
+  - Set `PASSWORD_RESET_REDIRECT_URL` to the admin page, for example `http://localhost:5174/reset-password`, and add the same address to
+    **Authentication > URL Configuration > Redirect URLs** in Supabase. Without both, the email link cannot open the page.
+- **Maintenance mode** is the `maintenance` site setting: `enabled` (true or false, required) and an optional bilingual `value` message. It is edited
+  and published like any setting; when the published value is `enabled: true` the website shows the maintenance page instead of every page.

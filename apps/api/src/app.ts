@@ -34,6 +34,10 @@ export interface Deps {
 
 const idSchema = z.uuid();
 const dataSchema = z.record(z.string(), z.unknown());
+const updatePasswordSchema = z.object({
+  accessToken: z.string().min(1).max(4096),
+  password: z.string().min(12).max(128),
+});
 const loginSchema = z.object({
   email: z.email().max(254),
   password: z.string().min(1).max(256),
@@ -190,6 +194,25 @@ export function createApp({
     );
   });
 
+  // New password after the reset email. Public but tight: it needs a valid recovery token for the administrator.
+  app.post('/api/auth/update-password', rateLimit('update-password', 5, 60_000), async (c) => {
+    const body = await readJson(c, updatePasswordSchema);
+    if (body instanceof Response) return body;
+    const email = await auth.verify(body.accessToken);
+    if (!email || email !== env.adminEmail)
+      return fail(c, 401, 'invalid_token', 'This reset link is invalid or has expired');
+    if (!(await auth.updatePassword(body.accessToken, body.password)))
+      return fail(
+        c,
+        422,
+        'password_refused',
+        'The password could not be set. Try a longer or less common password.',
+      );
+    await notify('system', 'The administrator password was changed');
+    c.header('Cache-Control', 'no-store');
+    return c.json({ message: 'Password updated. You can sign in now.' });
+  });
+
   // ---- admin (single administrator) ------------------------------------------------------
   const admin = new Hono();
   const requireAdmin: MiddlewareHandler = async (c, next) => {
@@ -218,6 +241,8 @@ export function createApp({
     '/uploads/*',
     '/notifications',
     '/notifications/*',
+    '/reorder',
+    '/errors',
   ]) {
     admin.use(path, limiter, requireAdmin);
   }
@@ -309,6 +334,38 @@ export function createApp({
     const published = await store.publish(id.data, 'dashboard');
     await notify('draft', `Published ${entry.type.replace('_', ' ')}: ${labelOf(published)}`);
     return c.json(presentAdmin(published));
+  });
+
+  // Puts the items of one section in the order given (the website follows this order).
+  admin.post('/reorder', async (c) => {
+    const body = await readJson(c, z.object({ ids: z.array(idSchema).min(1).max(200) }));
+    if (body instanceof Response) return body;
+    if (new Set(body.ids).size !== body.ids.length)
+      return fail(c, 400, 'invalid_request', 'Each item can appear only once');
+    const entries = await Promise.all(body.ids.map((id) => store.get(id)));
+    const found = entries.filter((e): e is ContentEntry => e !== null && e.deletedAt === null);
+    if (found.length !== body.ids.length) throw new NotFoundError();
+    if (new Set(found.map((e) => e.type)).size !== 1)
+      return fail(c, 422, 'invalid_request', 'Only items of the same kind can be put in order');
+    await store.reorder(body.ids);
+    return c.json({ ok: true });
+  });
+
+  // Errors reported by the website (technical details only), for the administrator to look at.
+  admin.get('/errors', async (c) => {
+    const limit = z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(200)
+      .default(50)
+      .safeParse(c.req.query('limit') ?? undefined);
+    if (!limit.success) return fail(c, 400, 'invalid_request', 'Invalid limit');
+    return c.json({ items: await ops.listErrors(limit.data) });
+  });
+  admin.delete('/errors', async (c) => {
+    await ops.clearErrors();
+    return c.body(null, 204);
   });
 
   admin.get('/history', async (c) => c.json({ items: await store.recentActivity(20) }));

@@ -115,6 +115,50 @@ export function buildOpenApiSpec() {
           responses: { '202': { description: 'Accepted' }, ...errors(400, 429) },
         },
       },
+      '/api/auth/update-password': {
+        post: {
+          summary:
+            'Set a new password with the recovery token from the reset email (5 requests/minute/IP). Only works for the administrator.',
+          ...body(
+            {
+              type: 'object',
+              required: ['accessToken', 'password'],
+              properties: {
+                accessToken: {
+                  type: 'string',
+                  description: 'The access_token from the reset link',
+                },
+                password: { type: 'string', minLength: 12, maxLength: 128 },
+              },
+            },
+            { accessToken: 'token-from-the-reset-link', password: 'a-long-new-password' },
+          ),
+          responses: { '200': { description: 'Password updated' }, ...errors(400, 401, 422, 429) },
+        },
+      },
+      '/api/reorder': {
+        post: {
+          summary:
+            'Put the items of one section in this order (their sort order becomes 0, 1, 2...). The website follows it.',
+          security: bearer,
+          ...body(
+            {
+              type: 'object',
+              required: ['ids'],
+              properties: {
+                ids: {
+                  type: 'array',
+                  items: { type: 'string', format: 'uuid' },
+                  minItems: 1,
+                  maxItems: 200,
+                },
+              },
+            },
+            { ids: ['00000000-0000-4000-8000-000000000001'] },
+          ),
+          responses: { '200': { description: 'Done' }, ...errors(400, 401, 403, 404, 422) },
+        },
+      },
       '/api/auth/me': {
         get: {
           summary: 'Current administrator',
@@ -237,6 +281,24 @@ export function buildOpenApiSpec() {
             { message: 'Cannot read properties of undefined', page: '/projects' },
           ),
           responses: { '202': { description: 'Accepted' }, ...errors(400, 429) },
+        },
+        get: {
+          summary: 'Logged website errors, newest first (administrator only)',
+          security: bearer,
+          parameters: [
+            {
+              name: 'limit',
+              in: 'query',
+              required: false,
+              schema: { type: 'integer', minimum: 1, maximum: 200, default: 50 },
+            },
+          ],
+          responses: { '200': { description: 'Items' }, ...errors(400, 401, 403) },
+        },
+        delete: {
+          summary: 'Clear every logged website error (administrator only)',
+          security: bearer,
+          responses: { '204': { description: 'Cleared' }, ...errors(401, 403) },
         },
       },
       '/api/notifications': {

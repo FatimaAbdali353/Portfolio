@@ -28,6 +28,10 @@ export const en = {
   settings: 'Display settings',
   backToTop: 'Back to top',
   placeholder: 'This page is coming soon.',
+  maintenance: {
+    title: 'We will be back soon',
+    body: 'The website is being updated. Please check again in a little while.',
+  },
   notFound: {
     code: '404',
     title: 'Page not found',

@@ -2,6 +2,7 @@ import { Button, PaletteSwitcher, SkipLink, ThemeToggle } from '@portfolio/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Award,
+  Bell,
   Briefcase,
   Code,
   FolderTree,
@@ -13,12 +14,14 @@ import {
   Menu,
   Settings,
   Trash2,
+  TriangleAlert,
   User,
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router';
+import { useUnreadCount } from '../api/hooks';
 import { useAuth } from '../auth/AuthProvider';
 import type { ContentType } from '@portfolio/types';
 import { MENU_TYPES, TYPES } from '../content/config';
@@ -57,6 +60,8 @@ const ITEMS: Item[] = [
     icon: TYPE_ICONS[type],
   })),
   { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/notifications', label: 'Notifications', icon: Bell },
+  { to: '/errors', label: 'Website errors', icon: TriangleAlert },
   { to: '/trash', label: 'Trash', icon: Trash2 },
 ];
 
@@ -66,6 +71,7 @@ export function AdminShell() {
   const location = useLocation();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
+  const unread = useUnreadCount();
 
   useEffect(() => {
     setOpen(false);
@@ -124,6 +130,23 @@ export function AdminShell() {
           {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </Button>
         <div className="ms-auto flex items-center gap-3">
+          <NavLink
+            to="/notifications"
+            className="fx-lit relative inline-flex size-11 items-center justify-center rounded-full border-2 border-transparent"
+            aria-label={
+              unread.data ? `Notifications, ${String(unread.data)} unread` : 'Notifications'
+            }
+          >
+            <Bell aria-hidden="true" className="size-5" />
+            {unread.data ? (
+              <span
+                aria-hidden="true"
+                className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-secondary px-1 text-[0.7rem] font-bold leading-5 text-primary-foreground"
+              >
+                {unread.data > 99 ? '99+' : unread.data}
+              </span>
+            ) : null}
+          </NavLink>
           <PaletteSwitcher labels={LABELS.palette} />
           <ThemeToggle labels={LABELS.theme} />
           <Button

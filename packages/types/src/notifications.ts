@@ -10,3 +10,12 @@ export interface NotificationRecord {
   readAt: string | null;
   createdAt: string;
 }
+
+/** An unexpected error reported by the website (technical details only). */
+export interface ErrorRecord {
+  id: string;
+  message: string;
+  stack: string | null;
+  page: string | null;
+  createdAt: string;
+}

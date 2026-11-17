@@ -1,10 +1,10 @@
 import type { ContentType } from '@portfolio/types';
 import { Button } from '@portfolio/ui';
-import { Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { AdminEntry } from '../api/client';
-import { useEntries, useMoveToTrash } from '../api/hooks';
+import { useEntries, useMoveToTrash, useReorder } from '../api/hooks';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { StateBadge } from '../components/StateBadge';
 import { TYPES, typeFromSlug } from '../content/config';
@@ -25,12 +25,23 @@ function List({ type }: { type: ContentType }) {
   const entries = useEntries(type);
   const categories = useEntries('skill_category');
   const trash = useMoveToTrash();
+  const reorder = useReorder();
   const [doomed, setDoomed] = useState<AdminEntry | null>(null);
   const categoryName = (id: string) => {
     const found = categories.data?.find((c) => c.id === id);
     return found ? describeEntry(found).title : '';
   };
-  const rows = [...(entries.data ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  // Sections the website shows in the owner's own order keep that order here; the others show what changed last.
+  const rows = info.orderable
+    ? [...(entries.data ?? [])]
+    : [...(entries.data ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const move = (from: number, to: number) => {
+    const ids = rows.map((row) => row.id);
+    const [item] = ids.splice(from, 1);
+    if (item === undefined) return;
+    ids.splice(to, 0, item);
+    reorder.mutate(ids);
+  };
 
   return (
     <section className="mx-auto max-w-5xl space-y-6">
@@ -44,6 +55,12 @@ function List({ type }: { type: ContentType }) {
       </div>
       {entries.isPending ? <p role="status">Loading…</p> : null}
       {entries.isError ? <p role="alert">Could not load the list. Please try again.</p> : null}
+      {info.orderable && rows.length > 1 ? (
+        <p className="text-sm text-muted">
+          The website shows these in this order. Use the arrows to change it.
+        </p>
+      ) : null}
+      {reorder.isError ? <p role="alert">Could not save the new order. Please try again.</p> : null}
       {entries.data && rows.length === 0 ? (
         <p className="rounded-2xl border border-border p-6 text-muted">
           Nothing here yet. Use “New {info.singular}” to add the first one.
@@ -73,7 +90,7 @@ function List({ type }: { type: ContentType }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((entry) => {
+              {rows.map((entry, index) => {
                 const { title, subtitle } = describeEntry(entry, categoryName);
                 return (
                   <tr key={entry.id} className="border-t border-border">
@@ -99,7 +116,33 @@ function List({ type }: { type: ContentType }) {
                       )}
                     </td>
                     <td className="px-4 py-3 text-muted">{when(entry.updatedAt)}</td>
-                    <td className="px-4 py-3 text-end">
+                    <td className="whitespace-nowrap px-4 py-3 text-end">
+                      {info.orderable ? (
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={index === 0 || reorder.isPending}
+                            onClick={() => {
+                              move(index, index - 1);
+                            }}
+                            aria-label={`Move ${title} up`}
+                          >
+                            <ArrowUp aria-hidden="true" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={index === rows.length - 1 || reorder.isPending}
+                            onClick={() => {
+                              move(index, index + 1);
+                            }}
+                            aria-label={`Move ${title} down`}
+                          >
+                            <ArrowDown aria-hidden="true" />
+                          </Button>
+                        </>
+                      ) : null}
                       <Button
                         variant="ghost"
                         size="sm"

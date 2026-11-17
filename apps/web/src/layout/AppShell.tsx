@@ -2,6 +2,7 @@ import { SkipLink } from '@portfolio/ui';
 import type { ComponentType } from 'react';
 import { useEffect, useRef } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
+import { useSiteSettings } from '../api/siteSettings';
 import { CustomCursor } from '../effects/CustomCursor';
 import { ParticleBackground } from '../effects/ParticleBackground';
 import { ErrorBoundary } from '../errors/ErrorBoundary';
@@ -15,6 +16,7 @@ import { ContactPage } from '../pages/ContactPage';
 import { EducationPage } from '../pages/EducationPage';
 import { ExperiencePage } from '../pages/ExperiencePage';
 import { HomePage } from '../pages/HomePage';
+import { MaintenancePage } from '../pages/MaintenancePage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
 import { SkillsPage } from '../pages/SkillsPage';
@@ -44,6 +46,7 @@ const SHOW_STYLEGUIDE = import.meta.env.DEV || import.meta.env.VITE_ENABLE_STYLE
 /** Everything that stays on screen while pages change: background, navigation, cursor, Back to Top. */
 export function AppShell() {
   const t = useDictionary();
+  const { maintenance } = useSiteSettings();
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -57,6 +60,16 @@ export function AppShell() {
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
+
+  // Maintenance mode replaces the whole website (the dashboard and the API keep working).
+  if (maintenance.on) {
+    return (
+      <>
+        <CustomCursor />
+        <MaintenancePage message={maintenance.message} />
+      </>
+    );
+  }
 
   return (
     <>

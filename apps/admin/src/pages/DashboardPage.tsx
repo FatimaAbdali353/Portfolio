@@ -23,6 +23,20 @@ export function DashboardPage() {
   return (
     <section className="mx-auto max-w-5xl space-y-10">
       <h1 className="font-display text-2xl font-bold sm:text-3xl">Dashboard</h1>
+      {all.some(
+        (e) =>
+          e.type === 'site_setting' &&
+          e.published?.['key'] === 'maintenance' &&
+          e.published['enabled'] === true,
+      ) ? (
+        <p role="status" className="rounded-2xl border-2 border-secondary p-4">
+          <strong>Maintenance mode is on.</strong> Visitors see the maintenance page instead of your
+          website.{' '}
+          <Link to="/settings/maintenance" className="underline underline-offset-4">
+            Turn it off
+          </Link>
+        </p>
+      ) : null}
       {entries.isPending ? <p role="status">Loading…</p> : null}
       {entries.isError ? <p role="alert">Could not load your content. Please try again.</p> : null}
 

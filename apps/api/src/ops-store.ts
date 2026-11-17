@@ -1,4 +1,4 @@
-import type { NotificationKind, NotificationRecord } from '@portfolio/types';
+import type { ErrorRecord, NotificationKind, NotificationRecord } from '@portfolio/types';
 import { NOTIFICATION_KINDS } from '@portfolio/types';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -18,6 +18,10 @@ export interface OpsStore {
   openNotification(id: string): Promise<NotificationRecord>;
   /** Records an unexpected website error. Technical details only: no user data. */
   logError(entry: { message: string; stack?: string; page?: string }): Promise<void>;
+  /** Newest first. */
+  listErrors(limit: number): Promise<ErrorRecord[]>;
+  /** Removes every logged error (the administrator's "clear" button). */
+  clearErrors(): Promise<void>;
   /** Deletes notifications and deployments older than 30 days and MCP prompt history older than 90 days. */
   purgeExpired(): Promise<void>;
 }
@@ -41,6 +45,14 @@ const toRecord = (value: unknown): NotificationRecord => {
     createdAt: r.created_at,
   };
 };
+
+const errorRow = z.object({
+  id: z.string(),
+  message: z.string(),
+  stack: z.string().nullable(),
+  page: z.string().nullable(),
+  created_at: z.string(),
+});
 
 interface Result {
   data: unknown;
@@ -95,6 +107,26 @@ export function createSupabaseOpsStore(url: string, serviceRoleKey: string): Ops
         await db.from('error_logs').insert({ message, stack: stack ?? null, page: page ?? null }),
       );
     },
+    async listErrors(limit) {
+      const result: Result = await db
+        .from('error_logs')
+        .select('id, message, stack, page, created_at')
+        .order('created_at', { ascending: false })
+        .limit(limit);
+      return z
+        .array(errorRow)
+        .parse(unwrap(result) ?? [])
+        .map((r) => ({
+          id: r.id,
+          message: r.message,
+          stack: r.stack,
+          page: r.page,
+          createdAt: r.created_at,
+        }));
+    },
+    async clearErrors() {
+      unwrap(await db.from('error_logs').delete().not('id', 'is', null));
+    },
     async purgeExpired() {
       unwrap(await db.rpc('purge_expired'));
     },
@@ -108,11 +140,28 @@ export interface MemoryOpsStore extends OpsStore {
 export function createMemoryOpsStore(now: () => Date = () => new Date()): MemoryOpsStore {
   const rows: NotificationRecord[] = [];
   const errorLogs: MemoryOpsStore['errorLogs'] = [];
+  const errorRecords: ErrorRecord[] = [];
   let counter = 0;
   const store: MemoryOpsStore = {
     errorLogs,
     logError(entry) {
       errorLogs.push(entry);
+      errorRecords.push({
+        id: `10000000-0000-4000-8000-${String(errorRecords.length + 1).padStart(12, '0')}`,
+        message: entry.message,
+        stack: entry.stack ?? null,
+        page: entry.page ?? null,
+        createdAt: new Date(now().getTime() + errorRecords.length).toISOString(),
+      });
+      return Promise.resolve();
+    },
+    listErrors: (limit) =>
+      Promise.resolve(
+        [...errorRecords].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit),
+      ),
+    clearErrors() {
+      errorLogs.length = 0;
+      errorRecords.length = 0;
       return Promise.resolve();
     },
     createNotification({ kind, title, body }) {

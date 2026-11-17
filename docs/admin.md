@@ -38,13 +38,29 @@ development proxy, so no CORS settings are needed locally).
   If sending fails, the half-made record is removed again. Files are uploaded one after another.
 - Files that were uploaded but not saved into a draft stay in storage (nothing lists them yet); an "unused files" clean-up is a later task.
 
+## Phase 5C (built)
+
+- **History and restore** (`components/HistoryPanel.tsx`): every saved version of an item with the action, who made the change (dashboard, AI assistant,
+  restore, system), the time and which fields changed. "Restore" brings a version back as a **new draft** after confirming; the published page and the
+  history are never overwritten, and nothing reaches visitors until you publish.
+- **Ordering:** projects, skills and skill categories have move up / down arrows in their lists (the website shows them in that order).
+- **Notifications:** a bell with the unread number in the top bar (checked every minute) and a page that lists them, marks one read when opened
+  and loads older ones on request. They disappear after 30 days.
+- **Website errors:** the technical errors the public website reported, newest first, with "Clear all" (after confirming).
+- **Maintenance mode** (Settings): turning it on asks first, then publishes; while on, the dashboard home shows a warning with a way to turn it off.
+  The public website then shows the maintenance page (see `docs/web-shell.md`).
+- **New password page** (`/reset-password`): the page the reset email links to. The recovery token is read from the link, removed from the address
+  bar and kept in memory only; the new password needs at least 12 characters and is typed twice. See `docs/api.md` for the two settings the email link needs.
+
 ## Not built yet
 
-- 5C: history and restore, notifications, error list, maintenance switch (and the public maintenance page), the new-password page.
-- The API has no endpoint to **reorder** items yet (Skills/Projects follow the order they were created in on the website); to be added.
+- Deployments page and one-click rollback (Phase 6), the AI assistant (MCP) server (Phase 7).
 - Live "preview as visitors see it" (needs the website's cards moved into a shared package).
+- Cleaning up uploaded files that were never saved into a draft.
+- A retention rule for website errors (they are kept until cleared).
 
 ## Tests
 
 `apps/admin/src/*.test.tsx` run the whole admin against a small in-memory copy of the API (`test-utils.tsx`): sign-in, idle sign-out, lists, saving,
-publishing with server errors, Trash and restore, settings, accessibility checks (axe).
+publishing with server errors, Trash and restore, settings, uploads, history, reordering, notifications, errors, maintenance, the new-password
+page, and accessibility checks (axe).

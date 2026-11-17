@@ -344,7 +344,7 @@ describe('settings', () => {
     );
     renderAdmin('/settings');
     expect(await screen.findByRole('link', { name: /Display name/ })).toBeTruthy();
-    expect(screen.getAllByText('Not set').length).toBe(7);
+    expect(screen.getAllByText('Not set').length).toBe(8);
     cleanup();
 
     renderAdmin('/settings/hero_titles');
@@ -421,6 +421,8 @@ describe('navigation', () => {
       'About cards',
       'Contact links',
       'Settings',
+      'Notifications',
+      'Website errors',
       'Trash',
     ]) {
       expect(within(nav).getByRole('link', { name })).toBeTruthy();

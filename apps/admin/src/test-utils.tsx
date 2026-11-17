@@ -1,4 +1,5 @@
 import type { ContentType } from '@portfolio/types';
+import type { ContentVersion, ErrorRecord, NotificationRecord } from '@portfolio/types';
 import { entryState, publishSchemas } from '@portfolio/types';
 import { PreferencesProvider } from '@portfolio/ui';
 import { findMissingTranslations } from '@portfolio/utils';
@@ -19,6 +20,9 @@ type Stored = Omit<AdminEntry, 'state' | 'missingTranslations'>;
 export function fakeApi() {
   const store = new Map<string, Stored>();
   const uploads = new Map<string, UploadItem & { replacesId: string | null }>();
+  const versions = new Map<string, ContentVersion[]>();
+  const notifications: NotificationRecord[] = [];
+  const errorList: ErrorRecord[] = [];
   const calls: { method: string; path: string; body: unknown; auth: string | null }[] = [];
   const clock = { n: 0 };
   const stamp = () => new Date(Date.UTC(2026, 0, 1, 0, 0, clock.n++)).toISOString();
@@ -37,6 +41,26 @@ export function fakeApi() {
   const error = (status: number, code: string, message: string, details?: unknown) =>
     json({ error: { code, message, ...(details === undefined ? {} : { details }) } }, status);
 
+  const record = (
+    entry: Stored,
+    action: ContentVersion['action'],
+    data: Record<string, unknown> | null,
+    source: ContentVersion['source'] = 'dashboard',
+  ) => {
+    const list = versions.get(entry.id) ?? [];
+    list.push({
+      id: crypto.randomUUID(),
+      entryId: entry.id,
+      version: list.length + 1,
+      action,
+      source,
+      data: data === null ? null : structuredClone(data),
+      note: null,
+      createdAt: stamp(),
+    });
+    versions.set(entry.id, list);
+  };
+
   const add = (
     type: ContentType,
     data: Record<string, unknown>,
@@ -54,6 +78,7 @@ export function fakeApi() {
       updatedAt: stamp(),
     };
     store.set(entry.id, entry);
+    record(entry, 'create', data);
     return entry;
   };
 
@@ -77,6 +102,18 @@ export function fakeApi() {
         : error(401, 'invalid_credentials', 'Incorrect email or password');
     }
     if (path === '/api/auth/reset-password') return json({ message: 'sent' }, 202);
+    if (path === '/api/auth/update-password') {
+      if (body?.['accessToken'] !== 'recovery-token') {
+        return error(401, 'invalid_token', 'This reset link is invalid or has expired');
+      }
+      return String(body['password']).includes('weak')
+        ? error(
+            422,
+            'password_refused',
+            'The password could not be set. Try a longer or less common password.',
+          )
+        : json({ message: 'Password updated. You can sign in now.' });
+    }
     if (headers.get('Authorization') !== 'Bearer tok')
       return error(401, 'unauthorized', 'Sign in required');
 
@@ -159,7 +196,12 @@ export function fakeApi() {
     const live = [...store.values()].filter((e) => e.deletedAt === null);
     if (path === '/api/drafts' && method === 'GET') {
       const type = url.searchParams.get('type');
-      return json({ items: live.filter((e) => !type || e.type === type).map(present) });
+      return json({
+        items: live
+          .filter((e) => !type || e.type === type)
+          .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt))
+          .map(present),
+      });
     }
     if (path === '/api/drafts' && method === 'POST') {
       return json(
@@ -172,6 +214,7 @@ export function fakeApi() {
     if (path.startsWith('/api/drafts/') && method === 'PUT' && entry) {
       entry.draft = body?.['data'] as Record<string, unknown>;
       entry.updatedAt = stamp();
+      record(entry, 'update', entry.draft);
       return json(present(entry));
     }
     if (path.startsWith('/api/drafts/') && method === 'DELETE' && entry) {
@@ -193,12 +236,13 @@ export function fakeApi() {
       entry.published = entry.draft;
       entry.draft = null;
       entry.publishedAt = stamp();
+      record(entry, 'publish', entry.published);
       return json(present(entry));
     }
     if (path === '/api/trash' && method === 'GET') {
       return json({ items: [...store.values()].filter((e) => e.deletedAt !== null).map(present) });
     }
-    if (path.endsWith('/restore') && entry) {
+    if (path.startsWith('/api/trash/') && path.endsWith('/restore') && entry) {
       entry.deletedAt = null;
       return json(present(entry));
     }
@@ -207,9 +251,93 @@ export function fakeApi() {
       return json(null, 204);
     }
     if (path === '/api/history') return json({ items: [] });
+    if (path === '/api/reorder' && method === 'POST') {
+      ((body?.['ids'] ?? []) as string[]).forEach((id, index) => {
+        const target = store.get(id);
+        if (target) target.sortOrder = index;
+      });
+      return json({ ok: true });
+    }
+    const historyMatch = /^\/api\/history\/([^/]+)(\/restore)?$/.exec(path);
+    if (historyMatch) {
+      const target = store.get(historyMatch[1] ?? '');
+      if (!target) return error(404, 'not_found', 'Item not found');
+      if (!historyMatch[2]) return json({ items: versions.get(target.id) ?? [] });
+      const wanted = (versions.get(target.id) ?? []).find((v) => v.version === body?.['version']);
+      if (!wanted?.data) return error(404, 'not_found', 'Item not found');
+      target.draft = structuredClone(wanted.data);
+      target.updatedAt = stamp();
+      record(target, 'restore', target.draft, 'restore');
+      return json(present(target));
+    }
+    if (path === '/api/notifications/unread-count') {
+      return json({ count: notifications.filter((n) => n.readAt === null).length });
+    }
+    if (path === '/api/notifications' && method === 'GET') {
+      const limit = Number(url.searchParams.get('limit') ?? 30);
+      const before = url.searchParams.get('before');
+      const sorted = [...notifications]
+        .filter((n) => !before || n.createdAt < before)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const items = sorted.slice(0, limit);
+      return json({
+        items,
+        unread: notifications.filter((n) => n.readAt === null).length,
+        nextBefore: items.length === limit ? (items.at(-1)?.createdAt ?? null) : null,
+      });
+    }
+    const noteMatch = /^\/api\/notifications\/([^/]+)\/open$/.exec(path);
+    if (noteMatch && method === 'POST') {
+      const note = notifications.find((n) => n.id === noteMatch[1]);
+      if (!note) return error(404, 'not_found', 'Item not found');
+      note.readAt ??= stamp();
+      return json(note);
+    }
+    if (path === '/api/errors' && method === 'GET') {
+      return json({ items: [...errorList].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) });
+    }
+    if (path === '/api/errors' && method === 'DELETE') {
+      errorList.length = 0;
+      return json(null, 204);
+    }
     return error(404, 'not_found', 'Route not found');
   });
-  return { fetch: fetcher, store, uploads, calls, add };
+  const addNotification = (
+    over: Partial<NotificationRecord> & { title: string },
+  ): NotificationRecord => {
+    const note: NotificationRecord = {
+      id: crypto.randomUUID(),
+      kind: 'system',
+      body: null,
+      readAt: null,
+      createdAt: stamp(),
+      ...over,
+    };
+    notifications.push(note);
+    return note;
+  };
+  const addError = (over: Partial<ErrorRecord> & { message: string }): ErrorRecord => {
+    const rec: ErrorRecord = {
+      id: crypto.randomUUID(),
+      stack: null,
+      page: null,
+      createdAt: stamp(),
+      ...over,
+    };
+    errorList.push(rec);
+    return rec;
+  };
+  return {
+    fetch: fetcher,
+    store,
+    uploads,
+    calls,
+    add,
+    versions,
+    notifications,
+    addNotification,
+    addError,
+  };
 }
 
 export function signIn() {
