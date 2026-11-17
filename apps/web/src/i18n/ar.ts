@@ -45,6 +45,13 @@ export const ar: Dictionary = {
   },
   projects: {
     viewDetails: 'عرض التفاصيل',
+    filterBy: 'تصفية حسب الفئة',
+    all: 'الكل',
+    sortBy: 'ترتيب حسب',
+    sort: { featured: 'المميزة أولًا', newest: 'الأحدث أولًا', oldest: 'الأقدم أولًا' },
+    showing: 'عرض {shown} من {total} مشاريع',
+    loadMore: 'عرض المزيد',
+    noMatches: 'لا توجد مشاريع تطابق هذا الفلتر.',
     technologies: 'التقنيات',
     status: { completed: 'مكتمل', in_progress: 'قيد التنفيذ', planned: 'مخطط له' },
     about: 'عن هذا المشروع',

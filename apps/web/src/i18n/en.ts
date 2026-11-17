@@ -42,6 +42,13 @@ export const en = {
   },
   projects: {
     viewDetails: 'View details',
+    filterBy: 'Filter by category',
+    all: 'All',
+    sortBy: 'Sort by',
+    sort: { featured: 'Featured first', newest: 'Newest first', oldest: 'Oldest first' },
+    showing: 'Showing {shown} of {total} projects',
+    loadMore: 'Load more',
+    noMatches: 'No projects match this filter.',
     technologies: 'Technologies',
     status: { completed: 'Completed', in_progress: 'In progress', planned: 'Planned' },
     about: 'About this project',

@@ -3,7 +3,9 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PublicItem } from './api/client';
 import { ProjectCard } from './components/ProjectCard';
+import { filterByCategory, projectCategories, sortProjects } from './components/projectList';
 import { projectIcon, projectYear } from './components/projectMeta';
+import { ProjectsPage } from './pages/ProjectsPage';
 import { techIcon } from './components/techIcons';
 import { stubBrowser, withProviders } from './test-utils';
 
@@ -176,5 +178,132 @@ describe('status colors and the details pop-up frame', () => {
     expect(dialog.className).toContain('fx-card');
     expect(dialog.className).not.toContain('overflow-y-auto'); // the frame itself never scrolls
     expect(dialog.querySelector('[data-modal-scroll]')?.className).toContain('overflow-y-auto');
+  });
+});
+
+describe('project list helpers', () => {
+  const p = (id: string, order: number, over: Partial<PublicItem<'project'>['data']> = {}) => ({
+    ...item(over),
+    id,
+    sortOrder: order,
+  });
+  const ids = (list: { id: string }[]) => list.map((x) => x.id);
+
+  it('collects each category once, ignoring capitals, sorted A to Z', () => {
+    const list = [p('a', 0, { categories: ['Web', 'ERP'] }), p('b', 1, { categories: ['web'] })];
+    expect(projectCategories(list)).toEqual(['ERP', 'Web']);
+  });
+
+  it('filters by category ignoring capitals, and null keeps everything', () => {
+    const list = [p('a', 0, { categories: ['Web'] }), p('b', 1, { categories: ['Mobile'] })];
+    expect(ids(filterByCategory(list, 'web'))).toEqual(['a']);
+    expect(ids(filterByCategory(list, null))).toEqual(['a', 'b']);
+  });
+
+  it('puts featured first then keeps the owner order', () => {
+    const list = [
+      p('a', 0),
+      p('b', 1, { featured: true }),
+      p('c', 2),
+      p('d', 3, { featured: true }),
+    ];
+    expect(ids(sortProjects(list, 'featured'))).toEqual(['b', 'd', 'a', 'c']);
+  });
+
+  it('sorts newest and oldest by date, with undated projects always last', () => {
+    const list = [
+      p('none', 0),
+      p('old', 1, { date: '2023-05' }),
+      p('new', 2, { date: '2026-01' }),
+      p('mid', 3, { date: '2024-09' }),
+    ];
+    expect(ids(sortProjects(list, 'newest'))).toEqual(['new', 'mid', 'old', 'none']);
+    expect(ids(sortProjects(list, 'oldest'))).toEqual(['old', 'mid', 'new', 'none']);
+  });
+
+  it('does not change the list it is given', () => {
+    const list = [p('a', 1), p('b', 0)];
+    sortProjects(list, 'featured');
+    expect(ids(list)).toEqual(['a', 'b']);
+  });
+});
+
+describe('ProjectsPage filters, sorting and Load more', () => {
+  const make = (n: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const base = item({
+        title: t(`Project ${String(i + 1)}`),
+        categories: [i % 2 === 0 ? 'Web' : 'Mobile'],
+        date: `20${String(20 + i)}-01`,
+      });
+      return { id: `p${String(i + 1)}`, sortOrder: i, data: base.data, media: [] };
+    });
+  const load = (items: unknown[]) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ items }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        ),
+      ),
+    );
+    render(withProviders(<ProjectsPage />));
+  };
+  const titles = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+
+  it('shows six at first, then six more each time Load more is used, until none are left', async () => {
+    load(make(8));
+    await screen.findByText('Project 1');
+    expect(titles()).toHaveLength(6);
+    expect(screen.getByRole('status').textContent).toBe('Showing 6 of 8 projects');
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(titles()).toHaveLength(8);
+    expect(screen.getByRole('status').textContent).toBe('Showing 8 of 8 projects');
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+  });
+
+  it('moves keyboard focus to the first newly loaded card', async () => {
+    load(make(8));
+    await screen.findByText('Project 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('View details: Project 7');
+  });
+
+  it('filters by category, marks the chosen chip, and starts again from the first page', async () => {
+    load(make(8));
+    await screen.findByText('Project 1');
+    const chip = screen.getByRole('button', { name: 'Mobile' });
+    fireEvent.click(chip);
+    expect(chip.getAttribute('aria-pressed')).toBe('true');
+    expect(titles()).toEqual(['Project 2', 'Project 4', 'Project 6', 'Project 8']);
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(titles()).toHaveLength(6);
+  });
+
+  it('sorts newest first and oldest first from the menu', async () => {
+    load(make(3));
+    await screen.findByText('Project 1');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
+      target: { value: 'newest' },
+    });
+    expect(titles()).toEqual(['Project 3', 'Project 2', 'Project 1']);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
+      target: { value: 'oldest' },
+    });
+    expect(titles()).toEqual(['Project 1', 'Project 2', 'Project 3']);
+  });
+
+  it('speaks Arabic for the controls', async () => {
+    localStorage.setItem(
+      'portfolio:prefs',
+      JSON.stringify({ theme: 'dark', palette: 'purple-pink', locale: 'ar' }),
+    );
+    load(make(8));
+    expect(await screen.findByRole('button', { name: 'عرض المزيد' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'ترتيب حسب' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'الكل' })).toBeTruthy();
   });
 });
