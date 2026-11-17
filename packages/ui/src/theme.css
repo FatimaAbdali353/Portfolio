@@ -1,0 +1,136 @@
+/*
+ * Design tokens: 2 palettes x 2 themes. Every combination is contrast-checked in theme.test.ts
+ * (text >= 4.5:1, focus ring and control borders >= 3:1). Attribute selectors apply on ANY element,
+ * so previews can nest e.g. <section data-theme="light" data-palette="amber-orange">.
+ *
+ * Direction rule: use logical utilities only (ms-*, me-*, ps-*, pe-*, start-*, end-*, text-start).
+ * Never ml-/mr-/pl-/pr-/left-/right-/text-left/text-right; a test enforces this so Arabic (RTL) just works.
+ */
+
+/* Default before JavaScript runs: dark, purple & pink. */
+:root,
+[data-theme='dark'][data-palette='purple-pink'] {
+  color-scheme: dark;
+  --background: #171321;
+  --surface: #201a31;
+  --foreground: #f3effa;
+  --muted-foreground: #b8aecd;
+  --primary: #a78bfa;
+  --primary-foreground: #171321;
+  --secondary: #ec78b9;
+  --ring: #d8b4fe;
+  --border: #4a3f68;
+  --border-strong: #7d71a3;
+}
+[data-theme='light'][data-palette='purple-pink'] {
+  color-scheme: light;
+  --background: #faf8ff;
+  --surface: #ffffff;
+  --foreground: #1d1730;
+  --muted-foreground: #5b5272;
+  --primary: #6b46d9;
+  --primary-foreground: #ffffff;
+  --secondary: #b02f7c;
+  --ring: #6b46d9;
+  --border: #d9d2ea;
+  --border-strong: #8f83b0;
+}
+[data-theme='dark'][data-palette='amber-orange'] {
+  color-scheme: dark;
+  --background: #171a20;
+  --surface: #20242c;
+  --foreground: #f5f2ec;
+  --muted-foreground: #b7b3a9;
+  --primary: #e6a756;
+  --primary-foreground: #171a20;
+  --secondary: #e88a68;
+  --ring: #f4c58b;
+  --border: #3a4049;
+  --border-strong: #7f8796;
+}
+[data-theme='light'][data-palette='amber-orange'] {
+  color-scheme: light;
+  --background: #fbf8f3;
+  --surface: #ffffff;
+  --foreground: #231f18;
+  --muted-foreground: #625a4d;
+  --primary: #955409;
+  --primary-foreground: #ffffff;
+  --secondary: #b5441f;
+  --ring: #955409;
+  --border: #e5ddcf;
+  --border-strong: #968a74;
+}
+
+/* Fonts: Latin headings Sora, body Inter, code JetBrains Mono, Arabic IBM Plex Sans Arabic. */
+:root {
+  --font-body: 'Inter Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-heading: 'Sora Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+:lang(ar) {
+  --font-body: 'IBM Plex Sans Arabic', 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'IBM Plex Sans Arabic', 'Sora Variable', system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-ring: var(--ring);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --font-mono: var(--font-code);
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  :lang(ar) body,
+  :lang(ar).body-copy {
+    line-height: 1.85;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+  :lang(ar) h1,
+  :lang(ar) h2,
+  :lang(ar) h3,
+  :lang(ar) h4 {
+    letter-spacing: 0;
+  }
+  /* Visible keyboard focus everywhere (3:1 against every background; see theme.test.ts). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  /* Respect the operating system's "reduce motion" setting. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

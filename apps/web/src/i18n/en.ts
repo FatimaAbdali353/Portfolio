@@ -1,0 +1,25 @@
+export const en = {
+  skipToContent: 'Skip to main content',
+  theme: { switchToLight: 'Switch to light mode', switchToDark: 'Switch to dark mode' },
+  palette: {
+    group: 'Color palette',
+    options: { 'purple-pink': 'Purple and pink', 'amber-orange': 'Amber and orange' },
+  },
+  language: { group: 'Language' },
+  styleguide: {
+    title: 'Style guide',
+    intro: 'Every color, font and control in all four theme combinations.',
+    combos: 'All four combinations',
+    typography: 'Typography',
+    buttons: 'Buttons',
+    sample: 'Build things that feel alive.',
+    body: 'Clean, readable body text sits next to expressive headings. Links and focus rings stay visible in every theme.',
+    primary: 'Primary action',
+    secondary: 'Secondary',
+    outline: 'Outline',
+    ghost: 'Ghost',
+    disabled: 'Disabled',
+    field: 'Form field',
+    placeholder: 'Type here',
+  },
+} as const;
