@@ -183,7 +183,11 @@
     --fx-rgb: var(--glow);
     --fx-a: var(--glow-a);
     --fx-a-hover: var(--glow-a-hover);
-    border: 2px solid var(--fx);
+    /* The second accent: the border fades from --fx to --fx-2, and the glow carries both colors. */
+    --fx-2: var(--secondary);
+    --fx2-rgb: var(--glow-2);
+    position: relative;
+    border: 2px solid transparent;
     color: var(--fx);
     font-family: var(--font-code);
     letter-spacing: 0.02em;
@@ -198,7 +202,7 @@
     text-shadow: 0 0 10px rgb(var(--fx-rgb) / calc(var(--fx-a) * 0.7));
     box-shadow:
       0 0 10px 0 rgb(var(--fx-rgb) / var(--fx-a)),
-      0 0 30px -6px rgb(var(--fx-rgb) / calc(var(--fx-a) * 0.55)),
+      0 0 30px -6px rgb(var(--fx2-rgb) / calc(var(--fx-a) * 0.7)),
       inset 0 0 14px -4px rgb(var(--fx-rgb) / calc(var(--fx-a) * 0.55));
     transition:
       transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -206,16 +210,48 @@
       background-color 0.25s ease,
       text-shadow 0.3s ease;
   }
+  /* The outline variant leads with the second accent and fades into the first. */
   .fx-neon-2 {
     --fx: var(--secondary);
     --fx-rgb: var(--glow-2);
+    --fx-2: var(--primary);
+    --fx2-rgb: var(--glow);
+  }
+  /* The gradient border: a ring drawn on top, cut out so only the 2px edge shows. */
+  .fx-neon::before,
+  .fx-card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--fx, var(--primary)), var(--fx-2, var(--secondary)));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .fx-card::before {
+    inset: -1px;
+    padding: 1px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .fx-card:hover::before,
+  .fx-card:focus-within::before {
+    opacity: 1;
   }
   .fx-neon:hover:not(:disabled, [aria-disabled='true']) {
     background-color: color-mix(in srgb, var(--fx) var(--tint-hover), transparent);
     text-shadow: 0 0 14px rgb(var(--fx-rgb) / var(--fx-a-hover));
     box-shadow:
       0 0 16px 1px rgb(var(--fx-rgb) / var(--fx-a-hover)),
-      0 0 46px -4px rgb(var(--fx-rgb) / calc(var(--fx-a-hover) * 0.6)),
+      0 0 46px -4px rgb(var(--fx2-rgb) / calc(var(--fx-a-hover) * 0.7)),
       inset 0 0 20px -2px rgb(var(--fx-rgb) / calc(var(--fx-a-hover) * 0.55));
   }
   .fx-neon:disabled,
@@ -283,6 +319,7 @@
 
   /* Cards: the edge lights up and the card rises when pointed at (or focused by keyboard). */
   .fx-card {
+    position: relative;
     border: 1px solid var(--border);
     background: var(--surface);
     transition:
@@ -292,10 +329,10 @@
   }
   .fx-card:hover,
   .fx-card:focus-within {
-    border-color: var(--primary);
+    border-color: transparent;
     box-shadow:
       0 0 14px 0 rgb(var(--glow) / var(--glow-a)),
-      0 0 40px -8px rgb(var(--glow) / calc(var(--glow-a) * 0.6)),
+      0 0 40px -8px rgb(var(--glow-2) / calc(var(--glow-a) * 0.7)),
       inset 0 0 18px -6px rgb(var(--glow) / calc(var(--glow-a) * 0.45));
   }
 
@@ -328,7 +365,7 @@
       50% {
         box-shadow:
           0 0 22px 2px rgb(var(--fx-rgb) / var(--fx-a-hover)),
-          0 0 58px -2px rgb(var(--fx-rgb) / calc(var(--fx-a-hover) * 0.7)),
+          0 0 58px -2px rgb(var(--fx2-rgb) / calc(var(--fx-a-hover) * 0.75)),
           inset 0 0 24px 0 rgb(var(--fx-rgb) / calc(var(--fx-a-hover) * 0.6));
       }
     }
@@ -402,5 +439,31 @@ html.custom-cursor
       opacity: 0;
       margin-top: 18px;
     }
+  }
+}
+
+/* Gradient page titles and rings: the two palette colors side by side, so the palette never looks like a single color. */
+.fx-title {
+  /* Shrink to the text, so the gradient runs across the WORDS and reaches the second color. */
+  width: fit-content;
+  max-width: 100%;
+  background-image: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.fx-ring {
+  padding: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+.fx-dot {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+/* High-contrast mode replaces colors, so the text must not stay transparent. */
+@media (forced-colors: active) {
+  .fx-title {
+    background: none;
+    color: CanvasText;
   }
 }

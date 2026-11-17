@@ -15,7 +15,7 @@ export function ExperiencePage() {
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-4xl py-10">
       <PageMeta page={t.nav.experience} />
-      <h1 id="page-title" className="mb-10 font-display text-4xl font-bold">
+      <h1 id="page-title" className="fx-title mb-10 font-display text-3xl font-bold sm:text-4xl">
         {t.nav.experience}
       </h1>
       <DataState
@@ -27,15 +27,17 @@ export function ExperiencePage() {
           {/* The line, at the start edge (left in English, right in Arabic). */}
           <span
             aria-hidden="true"
-            className="absolute inset-y-2 start-[0.6rem] w-px bg-gradient-to-b from-primary/60 via-border-strong to-transparent"
+            className="absolute inset-y-2 start-[0.6rem] w-px bg-gradient-to-b from-primary/70 via-secondary/50 to-transparent"
           />
           {items.map((item, index) => (
             <li key={item.id} className="relative ps-10 sm:ps-12">
               <span
                 aria-hidden="true"
-                className="absolute start-0 top-9 size-[1.3rem] rounded-full border-2 border-primary bg-background"
+                className="fx-ring absolute start-0 top-9 size-[1.35rem]"
                 style={{ boxShadow: '0 0 12px rgb(var(--glow) / var(--glow-a))' }}
-              />
+              >
+                <span className="block size-full rounded-full bg-background" />
+              </span>
               <Reveal delay={Math.min(index, 3) * 0.06}>
                 <ExperienceCard item={item} />
               </Reveal>

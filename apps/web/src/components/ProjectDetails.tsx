@@ -47,17 +47,17 @@ export function ProjectDetails({
         <ProjectGallery media={item.media} title={title} />
 
         <section aria-labelledby="pd-about" className="space-y-2">
-          <h3 id="pd-about" className="font-display text-lg font-semibold">
+          <h3 id="pd-about" className="font-display text-base font-semibold">
             {t.projects.about}
           </h3>
-          <p className="whitespace-pre-line text-lg leading-relaxed text-foreground/90">
+          <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-foreground/90">
             <LocalizedText value={data.description} />
           </p>
         </section>
 
         {data.features.length > 0 ? (
           <section aria-labelledby="pd-features" className="space-y-2">
-            <h3 id="pd-features" className="font-display text-lg font-semibold">
+            <h3 id="pd-features" className="font-display text-base font-semibold">
               {t.projects.features}
             </h3>
             <ul className="list-disc space-y-1 ps-6 marker:text-primary">
@@ -72,7 +72,7 @@ export function ProjectDetails({
 
         {hasText(data.role) ? (
           <section aria-labelledby="pd-role" className="space-y-2">
-            <h3 id="pd-role" className="font-display text-lg font-semibold">
+            <h3 id="pd-role" className="font-display text-base font-semibold">
               {t.projects.role}
             </h3>
             <p className="whitespace-pre-line">
@@ -83,7 +83,7 @@ export function ProjectDetails({
 
         {hasText(data.challenges) ? (
           <section aria-labelledby="pd-challenges" className="space-y-2">
-            <h3 id="pd-challenges" className="font-display text-lg font-semibold">
+            <h3 id="pd-challenges" className="font-display text-base font-semibold">
               {t.projects.challenges}
             </h3>
             <p className="whitespace-pre-line">
@@ -94,7 +94,7 @@ export function ProjectDetails({
 
         {data.technologies.length > 0 ? (
           <section className="space-y-3">
-            <h3 className="font-display text-lg font-semibold">{t.projects.technologies}</h3>
+            <h3 className="font-display text-base font-semibold">{t.projects.technologies}</h3>
             <TechChips technologies={data.technologies} />
           </section>
         ) : null}

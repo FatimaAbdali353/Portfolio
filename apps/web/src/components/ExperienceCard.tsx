@@ -18,16 +18,13 @@ function Bullets({ value, heading }: { value: { en: string; ar: string }; headin
           <LocalizedText value={value} />
         </p>
       ) : (
-        <ul className="space-y-1.5 text-lg leading-relaxed text-foreground/90">
+        <ul className="space-y-1.5 text-[0.95rem] leading-relaxed text-foreground/90">
           {text
             .split('\n')
             .filter((line) => line.trim() !== '')
             .map((line, i) => (
               <li key={i} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="mt-3 size-1.5 shrink-0 rounded-full bg-primary"
-                />
+                <span aria-hidden="true" className="fx-dot mt-2.5 size-1.5 shrink-0 rounded-full" />
                 <span>{line}</span>
               </li>
             ))}
@@ -48,19 +45,18 @@ export function ExperienceCard({ item }: { item: PublicItem<'experience'> }) {
   const chips = [data.type ? t.experience.types[data.type] : '', dates, duration].filter(Boolean);
 
   return (
-    <article className="fx-card fx-scan flex flex-col gap-5 rounded-3xl p-6 sm:p-8">
+    <article className="fx-card fx-scan flex flex-col gap-5 rounded-3xl p-5 sm:p-6">
       <header className="flex items-start gap-4">
-        <span
-          aria-hidden="true"
-          className="flex size-14 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground"
-        >
-          <Icon className="size-6" />
+        <span aria-hidden="true" className="fx-ring shrink-0">
+          <span className="flex size-11 items-center justify-center rounded-full bg-background text-foreground">
+            <Icon className="size-5" />
+          </span>
         </span>
         <div className="min-w-0">
-          <h3 className="font-display text-xl font-semibold leading-snug">
+          <h3 className="font-display text-lg font-semibold leading-snug">
             <LocalizedText value={data.role} />
           </h3>
-          <p className="mt-1 font-mono text-sm text-muted">
+          <p className="mt-1 font-mono text-[0.8125rem] text-muted">
             <LocalizedText value={data.organization} />
           </p>
         </div>
@@ -71,7 +67,7 @@ export function ExperienceCard({ item }: { item: PublicItem<'experience'> }) {
           <li
             key={chip}
             dir="auto"
-            className="inline-flex items-center rounded-full border border-border-strong px-3.5 py-1.5 font-mono text-sm"
+            className="inline-flex items-center rounded-full border border-border-strong px-3 py-1 font-mono text-[0.8125rem]"
           >
             {chip}
           </li>
@@ -79,7 +75,7 @@ export function ExperienceCard({ item }: { item: PublicItem<'experience'> }) {
       </ul>
 
       {data.description.en.trim() !== '' || data.description.ar.trim() !== '' ? (
-        <p className="whitespace-pre-line text-lg leading-relaxed text-foreground/90">
+        <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-foreground/90">
           <LocalizedText value={data.description} />
         </p>
       ) : null}

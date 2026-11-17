@@ -308,3 +308,35 @@ describe('ParticleBackground interactions', () => {
     expect(rings.length).toBeGreaterThan(0);
   });
 });
+
+describe('ParticleBackground uses both palette colors', () => {
+  it('paints data packets and half of the code symbols in the second color, not only the first', () => {
+    stubBrowser({ reducedMotion: true });
+    const fills: string[] = [];
+    const store: Record<string, unknown> = {};
+    const ctx = new Proxy(store, {
+      get: (target, key) => (key in target ? target[key as string] : () => undefined),
+      set: (target, key, value) => {
+        target[key as string] = value;
+        if (key === 'fillStyle') fills.push(String(value));
+        return true;
+      },
+    });
+    HTMLCanvasElement.prototype.getContext = (() =>
+      ctx) as unknown as HTMLCanvasElement['getContext'];
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      () =>
+        ({
+          getPropertyValue: (name: string) =>
+            name === '--primary' ? '#a78bfa' : name === '--secondary' ? '#ec78b9' : '',
+        }) as unknown as CSSStyleDeclaration,
+    );
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      vi.fn(() => 1),
+    );
+    withPrefs(<ParticleBackground />);
+    expect(fills).toContain('#a78bfa'); // particles and every other symbol
+    expect(fills).toContain('#ec78b9'); // the other symbols (and packets while running)
+  });
+});

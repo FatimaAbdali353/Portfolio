@@ -31,6 +31,18 @@ a tight glow hugging the edge, a faint inner glow and a subtle scanline texture.
 - **Readability:** accent text on its own tint (rest and hover, on background and surface, in all four combinations) is tested for 4.5:1.
   The glow colors are the accent colors as R G B triples; a test keeps them equal to `--primary` / `--secondary`.
 
+## Both palette colors, everywhere
+
+A palette is TWO colors (purple + pink, amber + orange), and the styles use both so it never reads as a single color:
+
+- **Neon buttons and card edges** have a 2px gradient border from the first to the second color (the outline button leads with the second), a glow that
+  carries both colors, and cards light their gradient edge on hover (`.fx-neon::before`, `.fx-card::before`; the second accent is `--fx-2`).
+- **Page titles** (`.fx-title`) are a gradient across the words (the box shrinks to the text so the second color is really reached; plain text in
+  Windows high-contrast mode). **Icon rings** (`.fx-ring`) and **bullets** (`.fx-dot`) are gradients too, and the timeline line fades from the first
+  color into the second.
+- **Background:** the data packets are the second color, the code symbols alternate between the two, and the network lines are the second color.
+  `theme.test.ts` guards these rules. Text sizes were reduced a notch (card titles 18px, body text 15px, buttons 14px).
+
 ## Fonts
 
 Sora (headings), Inter (body), JetBrains Mono (code), IBM Plex Sans Arabic (Arabic). Bundled with the site through `@fontsource`,

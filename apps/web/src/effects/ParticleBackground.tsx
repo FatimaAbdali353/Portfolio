@@ -159,8 +159,8 @@ export function ParticleBackground() {
       for (const packet of packets) {
         const at = packetPoint(packet, particles);
         if (!at) continue;
-        ctx.fillStyle = dot;
-        ctx.globalAlpha = strong ? 0.25 : 0.18;
+        ctx.fillStyle = line;
+        ctx.globalAlpha = strong ? 0.3 : 0.22;
         ctx.beginPath();
         ctx.arc(at.x, at.y, 6, 0, Math.PI * 2);
         ctx.fill();
@@ -177,14 +177,15 @@ export function ParticleBackground() {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.globalAlpha = strong ? 0.17 : 0.14;
-      for (const g of glyphs) {
+      glyphs.forEach((g, i) => {
+        ctx.fillStyle = i % 2 === 0 ? dot : line; // alternate the two palette colors
         ctx.save();
         ctx.translate(g.x + shiftX * g.depth, g.y + shiftY * g.depth);
         ctx.rotate(g.rotation);
         ctx.font = `${g.size}px ${font}`;
         ctx.fillText(g.text, 0, 0);
         ctx.restore();
-      }
+      });
 
       // Click shockwaves and sparks.
       ctx.strokeStyle = dot;

@@ -176,3 +176,25 @@ describe.each(COMBOS)('%s / %s neon buttons', (theme, palette) => {
     },
   );
 });
+
+describe('both palette colors are visible in the styles', () => {
+  it('neon borders and card edges are a gradient between the two accents, not a single color', () => {
+    expect(css).toMatch(
+      /\.fx-neon::before,\s*\.fx-card::before \{[^}]*linear-gradient\(135deg, var\(--fx, var\(--primary\)\), var\(--fx-2, var\(--secondary\)\)\)/,
+    );
+    expect(css).toMatch(/--fx-2: var\(--secondary\)/);
+    expect(css).toMatch(/\.fx-neon-2 \{[^}]*--fx-2: var\(--primary\)/); // the outline variant leads with the second color
+  });
+  it('the glow carries the second accent too', () => {
+    expect(css).toMatch(/rgb\(var\(--fx2-rgb\)/);
+  });
+  it('gradient titles fit the text width, otherwise the second color is never reached', () => {
+    expect(css).toMatch(/\.fx-title \{[^}]*width: fit-content/);
+  });
+  it('gradient titles go from the first to the second color and fall back to normal text in high-contrast mode', () => {
+    expect(css).toMatch(
+      /\.fx-title \{[^}]*linear-gradient\(90deg, var\(--primary\), var\(--secondary\)\)/,
+    );
+    expect(css).toMatch(/forced-colors: active\) \{\s*\.fx-title \{[^}]*color: CanvasText/);
+  });
+});

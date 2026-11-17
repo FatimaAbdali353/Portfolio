@@ -31,7 +31,9 @@ export function Modal({
           {...(description ? {} : { 'aria-describedby': undefined })}
           className="fx-dialog fx-card fixed inset-x-0 top-1/2 z-[100] mx-auto max-h-[88dvh] w-[min(92vw,56rem)] -translate-y-1/2 overflow-y-auto rounded-3xl p-5 outline-none sm:p-8"
         >
-          <Dialog.Title className="pe-12 font-display text-2xl font-bold">{title}</Dialog.Title>
+          <Dialog.Title className="pe-12 font-display text-xl font-bold sm:text-2xl">
+            {title}
+          </Dialog.Title>
           {description ? (
             <Dialog.Description className="mt-1 text-muted">{description}</Dialog.Description>
           ) : null}

@@ -17,7 +17,7 @@ export function ProjectsPage() {
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-6xl py-10">
       <PageMeta page={t.nav.projects} />
-      <h1 id="page-title" className="mb-8 font-display text-4xl font-bold">
+      <h1 id="page-title" className="fx-title mb-8 font-display text-3xl font-bold sm:text-4xl">
         {t.nav.projects}
       </h1>
       <DataState

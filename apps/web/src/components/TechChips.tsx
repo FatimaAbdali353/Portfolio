@@ -20,7 +20,7 @@ export function TechChips({
           <li
             key={tech.name}
             dir="ltr"
-            className="inline-flex items-center gap-2 rounded-full border border-border-strong px-3.5 py-1.5 font-mono text-sm"
+            className="inline-flex items-center gap-2 rounded-full border border-border-strong px-3 py-1 font-mono text-[0.8125rem]"
           >
             <Icon aria-hidden="true" className="size-4 shrink-0" />
             {tech.name}
