@@ -12,7 +12,7 @@ function tokensFor(theme: string, palette: string): Tokens {
   if (start === -1) throw new Error(`Missing block for ${theme}/${palette}`);
   const body = css.slice(start + selector.length, css.indexOf('}', start));
   return Object.fromEntries(
-    [...body.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [
+    [...body.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6}|\d{1,3} \d{1,3} \d{1,3});/gi)].map((m) => [
       m[1] as string,
       m[2] as string,
     ]),
@@ -47,6 +47,7 @@ const RULES: [string, string, number][] = [
   ['muted-foreground', 'background', 4.5],
   ['muted-foreground', 'surface', 4.5],
   ['primary-foreground', 'primary', 4.5], // button text
+  ['primary-foreground', 'secondary', 4.5], // button text at the far end of the button gradient
   ['primary', 'background', 4.5], // links / accent text
   ['primary', 'surface', 4.5],
   ['secondary', 'background', 4.5],
@@ -85,5 +86,40 @@ describe('theme tokens', () => {
       ring: '#f4c58b',
       background: '#171a20',
     });
+  });
+});
+
+const hexToRgb = (hex: string): string =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(' ');
+
+describe.each(COMBOS)('%s / %s glow', (theme, palette) => {
+  const tokens = tokensFor(theme, palette);
+  it('glow colors match the accent colors', () => {
+    expect(tokens['glow']).toBe(hexToRgb(tokens['primary'] as string));
+    expect(tokens['glow-2']).toBe(hexToRgb(tokens['secondary'] as string));
+  });
+});
+
+describe('interaction effects', () => {
+  /** Removes `@media (prefers-reduced-motion: no-preference) { ... }` blocks, leaving what always applies. */
+  const withoutMotionBlocks = css.replace(
+    /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n {2}\}\n/g,
+    '',
+  );
+
+  it('moves things (lift, shimmer sweep, card rise) only when reduced motion is NOT requested', () => {
+    expect(css).toMatch(/prefers-reduced-motion: no-preference/);
+    expect(withoutMotionBlocks).not.toMatch(/translateY\(-/);
+    expect(withoutMotionBlocks).not.toMatch(/\.fx-shimmer:hover::after/);
+  });
+
+  it('turns all remaining animation off when reduced motion is requested', () => {
+    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*transition-duration: 0\.01ms/);
+  });
+
+  it('glows are stronger in dark mode than in light mode', () => {
+    const alpha = (theme: string) =>
+      Number(new RegExp(`\\[data-theme='${theme}'\\] \\{\\s*--glow-a: ([\\d.]+);`).exec(css)?.[1]);
+    expect(alpha('dark')).toBeGreaterThan(alpha('light'));
   });
 });

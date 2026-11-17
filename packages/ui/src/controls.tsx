@@ -26,9 +26,19 @@ export function ThemeToggle({
       aria-label={label}
       title={label}
       onClick={toggleTheme}
-      className={className}
+      className={cn('group', className)}
     >
-      {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+      {theme === 'dark' ? (
+        <Sun
+          aria-hidden="true"
+          className="transition-transform duration-500 motion-safe:group-hover:rotate-90"
+        />
+      ) : (
+        <Moon
+          aria-hidden="true"
+          className="transition-transform duration-500 motion-safe:group-hover:-rotate-12"
+        />
+      )}
     </Button>
   );
 }
@@ -37,6 +47,12 @@ export interface PaletteSwitcherLabels {
   group: string;
   options: Record<Palette, string>;
 }
+
+/** R G B of each palette's main accent, used for the hover glow on its swatch. */
+const SWATCH_GLOW: Record<Palette, string> = {
+  'purple-pink': '167 139 250',
+  'amber-orange': '230 167 86',
+};
 
 const SWATCH: Record<Palette, string> = {
   'purple-pink': 'linear-gradient(135deg,#a78bfa,#ec78b9)',
@@ -70,9 +86,12 @@ export function PaletteSwitcher({
             onClick={() => {
               setPalette(option);
             }}
-            style={{ backgroundImage: SWATCH[option] }}
+            style={{
+              backgroundImage: SWATCH[option],
+              ['--swatch-glow' as string]: SWATCH_GLOW[option],
+            }}
             className={cn(
-              'size-7 rounded-full border-2 border-transparent transition-transform motion-safe:hover:scale-110',
+              'size-7 rounded-full border-2 border-transparent transition-[transform,box-shadow] duration-200 hover:shadow-[0_0_16px_2px_rgb(var(--swatch-glow)/0.7)] motion-safe:hover:scale-125',
               active && 'ring-2 ring-foreground ring-offset-2 ring-offset-background',
             )}
           />
@@ -117,7 +136,7 @@ export function LanguageSwitcher({
             setLocale(option);
           }}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+            'fx-glow-soft inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
             locale === option
               ? 'bg-primary text-primary-foreground'
               : 'text-foreground hover:bg-primary/10',

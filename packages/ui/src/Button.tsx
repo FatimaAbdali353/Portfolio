@@ -4,17 +4,17 @@ import { cva } from 'class-variance-authority';
 import type { ButtonHTMLAttributes } from 'react';
 import { cn } from './cn';
 
+/** Hover effects (glow, lift, shimmer) live in theme.css so they follow palette, theme, direction and reduced motion. */
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[transform,background-color,box-shadow] duration-200 disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[0.97]',
+  'fx-lift inline-flex items-center justify-center gap-2 rounded-full font-medium disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        primary:
-          'bg-primary text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)] motion-safe:hover:-translate-y-0.5',
+        primary: 'fx-glow fx-accent fx-shimmer bg-primary text-primary-foreground',
         secondary:
-          'bg-surface text-foreground border border-border-strong hover:border-primary hover:text-primary',
-        outline: 'border border-primary text-primary hover:bg-primary/10',
-        ghost: 'text-foreground hover:bg-primary/10',
+          'fx-glow-soft border border-border-strong bg-surface text-foreground hover:border-primary hover:text-primary',
+        outline: 'fx-glow-soft border border-primary text-primary hover:bg-primary/10',
+        ghost: 'fx-glow-soft text-foreground hover:bg-primary/10',
       },
       size: {
         sm: 'h-9 px-4 text-sm',

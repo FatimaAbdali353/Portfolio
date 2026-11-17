@@ -21,6 +21,9 @@
   --ring: #d8b4fe;
   --border: #4a3f68;
   --border-strong: #7d71a3;
+  /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
+  --glow: 167 139 250;
+  --glow-2: 236 120 185;
 }
 [data-theme='light'][data-palette='purple-pink'] {
   color-scheme: light;
@@ -34,6 +37,9 @@
   --ring: #6b46d9;
   --border: #d9d2ea;
   --border-strong: #8f83b0;
+  /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
+  --glow: 107 70 217;
+  --glow-2: 176 47 124;
 }
 [data-theme='dark'][data-palette='amber-orange'] {
   color-scheme: dark;
@@ -47,6 +53,9 @@
   --ring: #f4c58b;
   --border: #3a4049;
   --border-strong: #7f8796;
+  /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
+  --glow: 230 167 86;
+  --glow-2: 232 138 104;
 }
 [data-theme='light'][data-palette='amber-orange'] {
   color-scheme: light;
@@ -60,6 +69,29 @@
   --ring: #955409;
   --border: #e5ddcf;
   --border-strong: #968a74;
+  /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
+  --glow: 149 84 9;
+  --glow-2: 181 68 31;
+}
+
+/* Glow strength: strong in dark mode, a gentle colored shadow in light mode. */
+[data-theme='dark'] {
+  --glow-a: 0.62;
+  --glow-a-hover: 0.85;
+}
+[data-theme='light'] {
+  --glow-a: 0.16;
+  --glow-a-hover: 0.3;
+}
+:root {
+  --glow-a: 0.62;
+  --glow-a-hover: 0.85;
+  --glow-shadow:
+    0 0 22px -2px rgb(var(--glow) / var(--glow-a)),
+    0 0 48px -10px rgb(var(--glow-2) / calc(var(--glow-a) * 0.85));
+  --glow-shadow-hover:
+    0 0 30px 0 rgb(var(--glow) / var(--glow-a-hover)),
+    0 0 68px -8px rgb(var(--glow-2) / calc(var(--glow-a-hover) * 0.85));
 }
 
 /* Fonts: Latin headings Sora, body Inter, code JetBrains Mono, Arabic IBM Plex Sans Arabic. */
@@ -131,6 +163,131 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * Interaction effects. Colors come from the tokens above, so they follow palette and theme.
+ * Movement (lift, shimmer) only runs when the visitor has NOT asked for reduced motion.
+ */
+@layer components {
+  /* Soft colored light around an element; grows on hover. */
+  .fx-glow {
+    box-shadow: var(--glow-shadow);
+    transition:
+      box-shadow 0.3s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      filter 0.2s ease;
+  }
+  .fx-glow:disabled,
+  .fx-glow[aria-disabled='true'] {
+    box-shadow: none;
+  }
+  .fx-glow:hover:not(:disabled, [aria-disabled='true']) {
+    box-shadow: var(--glow-shadow-hover);
+    filter: brightness(1.06);
+  }
+  /* Smaller glow for quiet controls (ghost buttons, language pills). */
+  .fx-glow-soft {
+    transition:
+      box-shadow 0.3s ease,
+      background-color 0.2s ease;
+  }
+  .fx-glow-soft:hover:not(:disabled) {
+    box-shadow: 0 0 18px -4px rgb(var(--glow) / var(--glow-a));
+  }
+  /* A band of light sweeps across on hover. */
+  .fx-shimmer {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .fx-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 38%,
+      rgb(255 255 255 / 0.32) 50%,
+      transparent 62%
+    );
+    background-size: 260% 100%;
+    background-position: 140% 0;
+    opacity: 0;
+  }
+  [dir='rtl'] .fx-shimmer::after {
+    background-position: -40% 0;
+  }
+  .fx-lift {
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.3s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      filter 0.2s ease;
+  }
+  /* Primary buttons: a touch of the second accent color so the glow has something to match. */
+  .fx-accent {
+    background-image: linear-gradient(
+      135deg,
+      var(--primary),
+      color-mix(in oklab, var(--primary) 72%, var(--secondary))
+    );
+  }
+  /* Form fields: border warms on hover and glows while focused. */
+  .fx-field {
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.3s ease,
+      background-color 0.2s ease;
+  }
+  .fx-field:hover:not(:disabled) {
+    border-color: color-mix(in oklab, var(--primary) 70%, var(--border-strong));
+  }
+  .fx-field:focus {
+    border-color: var(--primary);
+    box-shadow:
+      0 0 0 3px rgb(var(--glow) / calc(var(--glow-a) * 0.5)),
+      0 0 24px -2px rgb(var(--glow) / var(--glow-a));
+  }
+  /* Cards: rise and glow when pointed at. */
+  .fx-card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.3s ease,
+      border-color 0.2s ease;
+  }
+  .fx-card:hover,
+  .fx-card:focus-within {
+    border-color: color-mix(in oklab, var(--primary) 70%, var(--border));
+    box-shadow: var(--glow-shadow-hover);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fx-lift:hover:not(:disabled, [aria-disabled='true']) {
+      transform: translateY(-2px);
+    }
+    .fx-lift:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+    .fx-shimmer:hover::after {
+      opacity: 1;
+      background-position: -40% 0;
+      transition:
+        background-position 0.8s ease,
+        opacity 0.2s ease;
+    }
+    [dir='rtl'] .fx-shimmer:hover::after {
+      background-position: 140% 0;
+    }
+    .fx-card:hover {
+      transform: translateY(-4px);
     }
   }
 }

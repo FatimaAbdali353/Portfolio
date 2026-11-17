@@ -1,4 +1,11 @@
-import { Button, LanguageSwitcher, PaletteSwitcher, SkipLink, ThemeToggle } from '@portfolio/ui';
+import {
+  Button,
+  Input,
+  LanguageSwitcher,
+  PaletteSwitcher,
+  SkipLink,
+  ThemeToggle,
+} from '@portfolio/ui';
 import { PALETTES, THEMES } from '@portfolio/types';
 import { PageMeta } from '../PageMeta';
 import { useDictionary } from '../i18n';
@@ -49,11 +56,12 @@ function Sample() {
       </div>
       <label className="block max-w-xs text-sm">
         <span className="mb-1 block text-muted">{s.field}</span>
-        <input
-          placeholder={s.placeholder}
-          className="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-foreground placeholder:text-muted"
-        />
+        <Input placeholder={s.placeholder} />
       </label>
+      <div className="fx-card max-w-xs rounded-2xl p-5" tabIndex={0}>
+        <h4 className="font-display text-lg font-semibold">{s.cardTitle}</h4>
+        <p className="mt-1 text-sm text-muted">{s.cardBody}</p>
+      </div>
     </div>
   );
 }

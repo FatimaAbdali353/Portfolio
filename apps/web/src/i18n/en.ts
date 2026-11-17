@@ -20,6 +20,8 @@ export const en = {
     ghost: 'Ghost',
     disabled: 'Disabled',
     field: 'Form field',
+    cardTitle: 'Hover card',
+    cardBody: 'Point at me (or tab to me): I rise and glow.',
     placeholder: 'Type here',
   },
 } as const;

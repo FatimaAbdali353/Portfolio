@@ -23,6 +23,8 @@ export const ar: Dictionary = {
     ghost: 'شفاف',
     disabled: 'معطّل',
     field: 'حقل نموذج',
+    cardTitle: 'بطاقة تفاعلية',
+    cardBody: 'مرّر المؤشر فوقي (أو تنقّل إليّ بلوحة المفاتيح): أرتفع وأتوهّج.',
     placeholder: 'اكتب هنا',
   },
 };
