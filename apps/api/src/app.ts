@@ -39,6 +39,14 @@ const loginSchema = z.object({
   password: z.string().min(1).max(256),
 });
 const resetSchema = z.object({ email: z.email().max(254) });
+// Website error reports: technical details only. `.strict()` rejects any extra field, so nothing personal can ride along.
+const errorReportSchema = z
+  .object({
+    message: z.string().min(1).max(500),
+    stack: z.string().max(4000).optional(),
+    page: z.string().max(200).optional(),
+  })
+  .strict();
 
 async function readJson<T extends z.ZodType>(
   c: Context,
@@ -142,6 +150,19 @@ export function createApp({
         media: media.get(e.id) ?? [],
       })),
     });
+  });
+
+  // Unexpected website errors (spec 14.2). Public, tightly limited, separate from visitor analytics.
+  app.post('/api/errors', rateLimit('errors', 10, 60_000), async (c) => {
+    const body = await readJson(c, errorReportSchema);
+    if (body instanceof Response) return body;
+    await ops.logError({
+      message: body.message,
+      ...(body.stack === undefined ? {} : { stack: body.stack }),
+      // Keep only the path: query strings and fragments can carry personal data.
+      ...(body.page === undefined ? {} : { page: body.page.split(/[?#]/)[0] ?? '' }),
+    });
+    return c.json({ accepted: true }, 202);
   });
 
   // ---- auth ------------------------------------------------------------------------------

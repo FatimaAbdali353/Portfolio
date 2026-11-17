@@ -16,6 +16,8 @@ export interface OpsStore {
   unreadCount(): Promise<number>;
   /** Marks read (only the first time) and returns the notification. */
   openNotification(id: string): Promise<NotificationRecord>;
+  /** Records an unexpected website error. Technical details only: no user data. */
+  logError(entry: { message: string; stack?: string; page?: string }): Promise<void>;
   /** Deletes notifications and deployments older than 30 days and MCP prompt history older than 90 days. */
   purgeExpired(): Promise<void>;
 }
@@ -88,16 +90,31 @@ export function createSupabaseOpsStore(url: string, serviceRoleKey: string): Ops
       if (!data) throw new NotFoundError();
       return toRecord(data);
     },
+    async logError({ message, stack, page }) {
+      unwrap(
+        await db.from('error_logs').insert({ message, stack: stack ?? null, page: page ?? null }),
+      );
+    },
     async purgeExpired() {
       unwrap(await db.rpc('purge_expired'));
     },
   };
 }
 
-export function createMemoryOpsStore(now: () => Date = () => new Date()) {
+export interface MemoryOpsStore extends OpsStore {
+  errorLogs: { message: string; stack?: string; page?: string }[];
+}
+
+export function createMemoryOpsStore(now: () => Date = () => new Date()): MemoryOpsStore {
   const rows: NotificationRecord[] = [];
+  const errorLogs: MemoryOpsStore['errorLogs'] = [];
   let counter = 0;
-  const store: OpsStore = {
+  const store: MemoryOpsStore = {
+    errorLogs,
+    logError(entry) {
+      errorLogs.push(entry);
+      return Promise.resolve();
+    },
     createNotification({ kind, title, body }) {
       counter += 1;
       // The counter keeps ordering stable when several notifications share one clock tick.

@@ -63,16 +63,18 @@ const SWATCH: Record<Palette, string> = {
 export function PaletteSwitcher({
   labels,
   className,
+  orientation = 'horizontal',
 }: {
   labels: PaletteSwitcherLabels;
   className?: string;
+  orientation?: 'horizontal' | 'vertical';
 }) {
   const { palette, setPalette } = usePreferences();
   return (
     <div
       role="group"
       aria-label={labels.group}
-      className={cn('flex items-center gap-2', className)}
+      className={cn('flex items-center gap-2', orientation === 'vertical' && 'flex-col', className)}
     >
       {(Object.keys(SWATCH) as Palette[]).map((option) => {
         const active = palette === option;
@@ -114,16 +116,18 @@ const LANGUAGES: { locale: Locale; flag: string; code: string; name: string }[] 
 export function LanguageSwitcher({
   labels,
   className,
+  orientation = 'horizontal',
 }: {
   labels: LanguageSwitcherLabels;
   className?: string;
+  orientation?: 'horizontal' | 'vertical';
 }) {
   const { locale, setLocale } = usePreferences();
   return (
     <div
       role="group"
       aria-label={labels.group}
-      className={cn('flex items-center gap-1', className)}
+      className={cn('flex items-center gap-1', orientation === 'vertical' && 'flex-col', className)}
     >
       {LANGUAGES.map(({ locale: option, flag, code, name }) => (
         <button
@@ -136,7 +140,10 @@ export function LanguageSwitcher({
             setLocale(option);
           }}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-medium',
+            'inline-flex items-center rounded-full border-2 font-medium',
+            orientation === 'vertical'
+              ? 'w-full flex-col gap-0 px-2 py-1 text-[11px] leading-tight'
+              : 'gap-1.5 px-3 py-1.5 text-sm',
             // The chosen language is the neon pill; the other is a quiet button that lights up on hover.
             locale === option ? 'fx-neon' : 'fx-lit text-foreground',
           )}

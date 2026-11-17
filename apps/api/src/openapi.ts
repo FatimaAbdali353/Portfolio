@@ -219,6 +219,26 @@ export function buildOpenApiSpec() {
           responses: { '200': { description: 'Draft created' }, ...errors(400, 401, 403, 404) },
         },
       },
+      '/api/errors': {
+        post: {
+          summary:
+            'Report an unexpected website error (public; 10 requests/minute/IP). Technical details only; query strings are dropped.',
+          ...body(
+            {
+              type: 'object',
+              required: ['message'],
+              additionalProperties: false,
+              properties: {
+                message: { type: 'string', maxLength: 500 },
+                stack: { type: 'string', maxLength: 4000 },
+                page: { type: 'string', maxLength: 200, description: 'Page path, e.g. /projects' },
+              },
+            },
+            { message: 'Cannot read properties of undefined', page: '/projects' },
+          ),
+          responses: { '202': { description: 'Accepted' }, ...errors(400, 429) },
+        },
+      },
       '/api/notifications': {
         get: {
           summary:

@@ -323,3 +323,52 @@
     }
   }
 }
+
+/* Gentle idle motion for illustrations. Only when the visitor has NOT asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-float {
+    animation: fx-float 6s ease-in-out infinite;
+  }
+  .fx-blink {
+    animation: fx-blink 1.6s ease-in-out infinite;
+  }
+  @keyframes fx-float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes fx-blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+}
+
+/* Custom cursor (desktop with a mouse only; the page adds the class). Text fields keep the normal text cursor. */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+html.custom-cursor
+  :is(
+    input:not([type='button'], [type='submit'], [type='checkbox'], [type='radio']),
+    textarea,
+    [contenteditable='true']
+  ) {
+  cursor: text !important;
+}
+
+/* Hide the scrollbar on the sideways-scrolling mobile navigation (it still scrolls). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Arabic buttons: no letter spacing (it breaks the joined letters) and the Arabic body font (the code font's wide space looks odd between words). */
+:lang(ar) .fx-neon,
+:lang(ar) .fx-lit {
+  letter-spacing: 0;
+  font-family: var(--font-body);
+}

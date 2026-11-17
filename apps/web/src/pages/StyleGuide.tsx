@@ -1,11 +1,4 @@
-import {
-  Button,
-  Input,
-  LanguageSwitcher,
-  PaletteSwitcher,
-  SkipLink,
-  ThemeToggle,
-} from '@portfolio/ui';
+import { Button, Input, LanguageSwitcher, PaletteSwitcher, ThemeToggle } from '@portfolio/ui';
 import { PALETTES, THEMES } from '@portfolio/types';
 import { PageMeta } from '../PageMeta';
 import { useDictionary } from '../i18n';
@@ -71,8 +64,7 @@ export function StyleGuide() {
   return (
     <>
       <PageMeta page={t.styleguide.title} />
-      <SkipLink label={t.skipToContent} />
-      <main id="main" className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-8">
+      <div className="mx-auto max-w-6xl space-y-12">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-4xl font-bold">{t.styleguide.title}</h1>
@@ -128,7 +120,7 @@ export function StyleGuide() {
           </h2>
           <p className="max-w-prose">{ar_sample}</p>
         </section>
-      </main>
+      </div>
     </>
   );
 }

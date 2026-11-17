@@ -31,13 +31,14 @@ export function setup(options: { cronSecret?: string; clock?: { now: Date } } = 
   const memory = createMemoryStorage();
   const clock = options.clock ?? { now: new Date() };
   const now = () => clock.now;
+  const ops = createMemoryOpsStore(now);
   const app = createApp({
     env,
     store: createMemoryStore(),
     auth: fakeAuth,
     uploads: createMemoryUploadStore(now),
     storage: memory.adapter,
-    ops: createMemoryOpsStore(now),
+    ops,
     now,
   });
   const call = (
@@ -56,7 +57,7 @@ export function setup(options: { cronSecret?: string; clock?: { now: Date } } = 
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-  return { app, call, files: memory.files, clock };
+  return { app, call, files: memory.files, clock, ops };
 }
 
 export const t = (en: string, ar: string) => ({ en, ar });

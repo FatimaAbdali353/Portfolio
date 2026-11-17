@@ -222,6 +222,7 @@ describe('API documentation inputs', () => {
       Record<string, { requestBody?: unknown }>
     >;
     const needBody = [
+      ['/api/errors', 'post'],
       ['/api/auth/login', 'post'],
       ['/api/auth/reset-password', 'post'],
       ['/api/drafts', 'post'],

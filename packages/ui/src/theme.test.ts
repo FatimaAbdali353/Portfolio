@@ -100,11 +100,22 @@ describe.each(COMBOS)('%s / %s glow', (theme, palette) => {
 });
 
 describe('interaction effects', () => {
-  /** Removes `@media (prefers-reduced-motion: no-preference) { ... }` blocks, leaving what always applies. */
-  const withoutMotionBlocks = css.replace(
-    /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n {2}\}\n/g,
-    '',
-  );
+  /** Removes every `@media (prefers-reduced-motion: no-preference) { ... }` block (brace-matched), leaving what always applies. */
+  function stripMotionBlocks(source: string): string {
+    const marker = '@media (prefers-reduced-motion: no-preference)';
+    let out = source;
+    for (let at = out.indexOf(marker); at !== -1; at = out.indexOf(marker)) {
+      let depth = 0;
+      let end = out.indexOf('{', at);
+      for (; end < out.length; end++) {
+        if (out[end] === '{') depth++;
+        if (out[end] === '}' && --depth === 0) break;
+      }
+      out = out.slice(0, at) + out.slice(end + 1);
+    }
+    return out;
+  }
+  const withoutMotionBlocks = stripMotionBlocks(css);
 
   it('moves things (lift, card rise, breathing glow) only when reduced motion is NOT requested', () => {
     expect(css).toMatch(/prefers-reduced-motion: no-preference/);

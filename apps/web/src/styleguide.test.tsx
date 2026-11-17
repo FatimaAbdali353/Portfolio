@@ -25,14 +25,6 @@ describe('Style guide page', () => {
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 
-  it('has a skip link and a main landmark', () => {
-    renderGuide();
-    expect(screen.getByRole('link', { name: 'Skip to main content' }).getAttribute('href')).toBe(
-      '#main',
-    );
-    expect(screen.getByRole('main').id).toBe('main');
-  });
-
   it('shows all four theme and palette combinations', () => {
     const { container } = renderGuide();
     const combos = [...container.querySelectorAll('section[data-theme]')].map(
@@ -50,7 +42,6 @@ describe('Style guide page', () => {
     renderGuide();
     fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
     expect(document.documentElement.dir).toBe('rtl');
-    expect(screen.getByRole('link', { name: 'تخطَّ إلى المحتوى الرئيسي' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('دليل الأسلوب');
   });
 
