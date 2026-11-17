@@ -1,0 +1,17 @@
+node_modules
+dist
+build
+coverage
+.vercel
+.turbo
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+legacy/**/node_modules
+legacy/backend/.env
+
+# nested repo, kept locally only (old code remains in git history)
+legacy/backend/
