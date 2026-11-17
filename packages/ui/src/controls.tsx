@@ -136,10 +136,9 @@ export function LanguageSwitcher({
             setLocale(option);
           }}
           className={cn(
-            'fx-glow-soft inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-            locale === option
-              ? 'bg-primary text-primary-foreground'
-              : 'text-foreground hover:bg-primary/10',
+            'inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-medium',
+            // The chosen language is the neon pill; the other is a quiet button that lights up on hover.
+            locale === option ? 'fx-neon' : 'fx-lit text-foreground',
           )}
         >
           <span aria-hidden="true">{flag}</span>

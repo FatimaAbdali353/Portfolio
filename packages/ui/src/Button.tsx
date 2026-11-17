@@ -4,17 +4,16 @@ import { cva } from 'class-variance-authority';
 import type { ButtonHTMLAttributes } from 'react';
 import { cn } from './cn';
 
-/** Hover effects (glow, lift, shimmer) live in theme.css so they follow palette, theme, direction and reduced motion. */
+/** The neon-outline look (glow, lift, breathing edge) lives in theme.css so it follows palette, theme, direction and reduced motion. */
 export const buttonVariants = cva(
   'fx-lift inline-flex items-center justify-center gap-2 rounded-full font-medium disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        primary: 'fx-glow fx-accent fx-shimmer bg-primary text-primary-foreground',
-        secondary:
-          'fx-glow-soft border border-border-strong bg-surface text-foreground hover:border-primary hover:text-primary',
-        outline: 'fx-glow-soft border border-primary text-primary hover:bg-primary/10',
-        ghost: 'fx-glow-soft text-foreground hover:bg-primary/10',
+        primary: 'fx-neon',
+        outline: 'fx-neon fx-neon-2',
+        secondary: 'fx-lit fx-lit-border bg-surface text-foreground',
+        ghost: 'fx-lit text-foreground',
       },
       size: {
         sm: 'h-9 px-4 text-sm',

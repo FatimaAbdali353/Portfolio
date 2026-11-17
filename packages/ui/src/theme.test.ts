@@ -47,7 +47,6 @@ const RULES: [string, string, number][] = [
   ['muted-foreground', 'background', 4.5],
   ['muted-foreground', 'surface', 4.5],
   ['primary-foreground', 'primary', 4.5], // button text
-  ['primary-foreground', 'secondary', 4.5], // button text at the far end of the button gradient
   ['primary', 'background', 4.5], // links / accent text
   ['primary', 'surface', 4.5],
   ['secondary', 'background', 4.5],
@@ -107,10 +106,10 @@ describe('interaction effects', () => {
     '',
   );
 
-  it('moves things (lift, shimmer sweep, card rise) only when reduced motion is NOT requested', () => {
+  it('moves things (lift, card rise, breathing glow) only when reduced motion is NOT requested', () => {
     expect(css).toMatch(/prefers-reduced-motion: no-preference/);
     expect(withoutMotionBlocks).not.toMatch(/translateY\(-/);
-    expect(withoutMotionBlocks).not.toMatch(/\.fx-shimmer:hover::after/);
+    expect(withoutMotionBlocks).not.toMatch(/animation: neon-breathe/);
   });
 
   it('turns all remaining animation off when reduced motion is requested', () => {
@@ -122,4 +121,47 @@ describe('interaction effects', () => {
       Number(new RegExp(`\\[data-theme='${theme}'\\] \\{\\s*--glow-a: ([\\d.]+);`).exec(css)?.[1]);
     expect(alpha('dark')).toBeGreaterThan(alpha('light'));
   });
+});
+
+/** Neon buttons draw accent text over a faint accent tint (10% at rest, 18% on hover), blended like CSS does. */
+function mix(top: string, base: string, amount: number): string {
+  const channel = (i: number) =>
+    Math.round(
+      parseInt(top.slice(i, i + 2), 16) * amount +
+        parseInt(base.slice(i, i + 2), 16) * (1 - amount),
+    )
+      .toString(16)
+      .padStart(2, '0');
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+/** Reads the tint percentages the CSS uses for a theme, e.g. `--tint: 8%` becomes 0.08. */
+function tintsFor(theme: string): { rest: number; hover: number } {
+  const block = new RegExp(`\\[data-theme='${theme}'\\] \\{[^}]*\\}`).exec(css)?.[0] ?? '';
+  const pct = (name: string) => Number(new RegExp(`--${name}: (\\d+)%`).exec(block)?.[1]) / 100;
+  return { rest: pct('tint'), hover: pct('tint-hover') };
+}
+
+describe.each(COMBOS)('%s / %s neon buttons', (theme, palette) => {
+  const tokens = tokensFor(theme, palette);
+  const tints = tintsFor(theme);
+  it('has tint values', () => {
+    expect(tints.rest).toBeGreaterThan(0);
+    expect(tints.hover).toBeGreaterThan(tints.rest);
+  });
+  it.each(['primary', 'secondary'] as const)(
+    '%s text stays readable (4.5:1) on its own tint',
+    (accent) => {
+      for (const base of ['background', 'surface'] as const) {
+        for (const amount of [tints.rest, tints.hover]) {
+          const accentHex = tokens[accent] as string;
+          const tinted = mix(accentHex, tokens[base] as string, amount);
+          expect(
+            contrast(accentHex, tinted),
+            `${accent} on ${base} at ${amount}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    },
+  );
 });

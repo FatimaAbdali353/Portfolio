@@ -14,20 +14,22 @@ Use the semantic Tailwind colors, never raw hex values: `bg-background`, `bg-sur
 `packages/ui/src/theme.test.ts` checks every combination against WCAG 2.2 AA: text at least 4.5:1, focus ring and control borders
 at least 3:1. Changing a color that breaks this fails the tests.
 
-## Glow and hover effects
+## Neon-outline effects
 
-Defined once in `packages/ui/src/theme.css` (classes `fx-glow`, `fx-glow-soft`, `fx-lift`, `fx-shimmer`, `fx-accent`, `fx-field`, `fx-card`),
-so they follow palette, theme and text direction.
+Defined once in `packages/ui/src/theme.css` (classes `fx-neon`, `fx-neon-2`, `fx-lit`, `fx-lift`, `fx-field`, `fx-card`), so they follow
+palette, theme and text direction. The look: a thin bright accent border, accent-colored code-style (monospace) text on a dark tinted body,
+a tight glow hugging the edge, a faint inner glow and a subtle scanline texture.
 
-- **Glow** is the accent color as a soft halo (two layers: main accent plus the second accent). Strong in dark mode, a gentle colored
-  shadow in light mode. Its colors are the `--glow` / `--glow-2` triples; a test keeps them equal to `--primary` / `--secondary`.
-- **Buttons:** primary has a glow, a subtle accent gradient, a lift on hover and a light sweep across it. Secondary, outline and ghost
-  get a soft glow and lift. Disabled buttons never glow.
-- **Fields** (`Input`, `Textarea`): the border warms on hover; on focus it glows next to the normal focus ring.
-- **Cards** (`fx-card`): rise and glow on hover or keyboard focus.
-- **Reduced motion:** movement (lift, sweep, card rise) exists only inside `prefers-reduced-motion: no-preference`; tests enforce this.
-  Glow color changes still work, since they do not move.
-- Button text stays readable on the gradient: contrast of the button text on both accent colors is tested.
+- **Buttons:** `primary` glows in the main accent; `outline` uses the palette's second accent; `secondary` is a neutral outline that turns
+  neon on hover; `ghost` is plain until pointed at. Hover brightens the glow and lifts the button, and the neon edge slowly "breathes".
+  Disabled buttons never glow.
+- **Fields** (`Input`, `Textarea`): the border warms on hover; on focus it glows tightly next to the normal focus ring.
+- **Cards** (`fx-card`): the edge lights up and the card rises on hover or keyboard focus.
+- **Strength:** the glow is strong in dark mode and gentle in light mode (`--glow-a`). The accent tint behind button text is lighter in
+  light mode (`--tint`).
+- **Reduced motion:** movement (lift, card rise, breathing) exists only inside `prefers-reduced-motion: no-preference`; tests enforce this.
+- **Readability:** accent text on its own tint (rest and hover, on background and surface, in all four combinations) is tested for 4.5:1.
+  The glow colors are the accent colors as R G B triples; a test keeps them equal to `--primary` / `--secondary`.
 
 ## Fonts
 
