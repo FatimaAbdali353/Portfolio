@@ -28,7 +28,7 @@ export function AboutPage() {
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-6xl py-10">
-      <PageMeta page={t.nav.about} />
+      <PageMeta page={t.nav.about} metaKey="about" />
       <h1 id="page-title" className="fx-title mb-8 font-display text-3xl font-bold sm:text-4xl">
         {t.nav.about}
       </h1>

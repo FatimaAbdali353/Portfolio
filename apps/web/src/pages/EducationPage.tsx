@@ -14,7 +14,7 @@ export function EducationPage() {
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-4xl py-10">
-      <PageMeta page={t.nav.education} />
+      <PageMeta page={t.nav.education} metaKey="education" />
       <h1 id="page-title" className="fx-title mb-10 font-display text-3xl font-bold sm:text-4xl">
         {t.nav.education}
       </h1>

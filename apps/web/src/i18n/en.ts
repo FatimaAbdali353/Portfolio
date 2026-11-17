@@ -28,6 +28,16 @@ export const en = {
   settings: 'Display settings',
   backToTop: 'Back to top',
   placeholder: 'This page is coming soon.',
+  meta: {
+    about: 'About {name}: background, focus and CV download.',
+    education: 'Education of {name}: degrees, institutions and achievements.',
+    experience: 'Work and internship experience of {name}.',
+    certificates: 'Professional certificates earned by {name}, with verification links.',
+    skills: 'Programming languages, frameworks, databases and tools used by {name}.',
+    projects:
+      'Software projects built by {name}: web, desktop and mobile applications with screenshots and technologies.',
+    contact: 'Contact {name}: email, LinkedIn, GitHub and phone.',
+  },
   maintenance: {
     title: 'We will be back soon',
     body: 'The website is being updated. Please check again in a little while.',

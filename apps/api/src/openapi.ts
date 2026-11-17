@@ -313,6 +313,43 @@ export function buildOpenApiSpec() {
           },
         },
       },
+      '/api/analytics/pageview': {
+        post: {
+          summary:
+            'Count one page view (public; 120/minute/IP). Anonymous: only the page, language, device kind and the referring site name are kept. Ignored for Do Not Track / Global Privacy Control and robots. Always answers 204.',
+          ...body(
+            {
+              type: 'object',
+              required: ['path', 'locale', 'device'],
+              additionalProperties: false,
+              properties: {
+                path: { type: 'string', example: '/projects' },
+                locale: { type: 'string', enum: ['en', 'ar'] },
+                device: { type: 'string', enum: ['mobile', 'tablet', 'desktop'] },
+                referrer: { type: 'string', maxLength: 500 },
+              },
+            },
+            { path: '/projects', locale: 'en', device: 'desktop' },
+          ),
+          responses: { '204': { description: 'Accepted (or ignored)' }, ...errors(400, 429) },
+        },
+      },
+      '/api/analytics': {
+        get: {
+          summary:
+            'Visitor summary for the last N days (default 30): total, per day, top pages, referrers, languages, devices (administrator only)',
+          security: bearer,
+          parameters: [
+            {
+              name: 'days',
+              in: 'query',
+              required: false,
+              schema: { type: 'integer', minimum: 1, maximum: 400, default: 30 },
+            },
+          ],
+          responses: { '200': { description: 'The summary' }, ...errors(400, 401, 403) },
+        },
+      },
       '/api/auth/me': {
         get: {
           summary: 'Current administrator',

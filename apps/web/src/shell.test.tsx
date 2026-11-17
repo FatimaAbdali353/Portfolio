@@ -19,16 +19,19 @@ afterEach(() => {
 const shell = () => <AppShell />;
 
 describe('routes', () => {
-  it.each(APP_ROUTES)('$path shows its own page with its own browser title', ({ key, path }) => {
-    renderAt(path, shell());
-    // The Home page's heading is the owner's name, not the word "Home".
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      key === 'home' ? 'Fatima Hasan' : en.nav[key],
-    );
-    expect(document.title).toBe(
-      key === 'home' ? 'Fatima Hasan | Portfolio' : `${en.nav[key]} · Fatima Hasan | Portfolio`,
-    );
-  });
+  it.each(APP_ROUTES)(
+    '$path shows its own page with its own browser title',
+    async ({ key, path }) => {
+      renderAt(path, shell());
+      // Pages load on demand, so wait for the page. The Home page's heading is the owner's name, not the word "Home".
+      expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(
+        key === 'home' ? 'Fatima Hasan' : en.nav[key],
+      );
+      expect(document.title).toBe(
+        key === 'home' ? 'Fatima Hasan | Portfolio' : `${en.nav[key]} · Fatima Hasan | Portfolio`,
+      );
+    },
+  );
 
   it('has exactly the eight public pages', () => {
     expect(APP_ROUTES.map((r) => r.path)).toEqual([
@@ -57,9 +60,9 @@ describe('routes', () => {
     expect(screen.getByRole('link', { name: 'العودة إلى الرئيسية' })).toBeTruthy();
   });
 
-  it('loads any page directly (a refresh on /projects stays on /projects)', () => {
+  it('loads any page directly (a refresh on /projects stays on /projects)', async () => {
     renderAt('/projects', shell());
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projects');
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Projects');
   });
 });
 

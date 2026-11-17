@@ -617,3 +617,85 @@ describe('approving a new AI application', () => {
     expect(await screen.findByRole('heading', { name: 'Connect Claude?' })).toBeTruthy();
   });
 });
+
+describe('analytics', () => {
+  const summary = {
+    total: 120,
+    perDay: [
+      { date: '2026-03-08', count: 20 },
+      { date: '2026-03-09', count: 0 },
+      { date: '2026-03-10', count: 100 },
+    ],
+    topPages: [
+      { path: '/projects', count: 70 },
+      { path: '/about', count: 50 },
+    ],
+    referrers: [{ host: 'google.com', count: 60 }],
+    locales: [
+      { locale: 'en', count: 80 },
+      { locale: 'ar', count: 40 },
+    ],
+    devices: [
+      { device: 'mobile', count: 90 },
+      { device: 'desktop', count: 30 },
+    ],
+  };
+
+  it('shows totals, the busiest page, and breakdowns with percentages, in plain words', async () => {
+    api.analyticsData.current = summary;
+    renderAdmin('/analytics');
+    expect(await screen.findByText('120')).toBeTruthy();
+    expect(screen.getByText('Most viewed page').nextElementSibling?.textContent).toBe('Projects');
+    const pages = screen.getByRole('region', { name: 'Top pages' });
+    expect(within(pages).getByText('Projects')).toBeTruthy();
+    expect(within(pages).getByText('70 · 58%')).toBeTruthy();
+    expect(
+      within(screen.getByRole('region', { name: 'Language' })).getByText('Arabic'),
+    ).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Device' })).getByText('Phone')).toBeTruthy();
+    expect(
+      within(screen.getByRole('region', { name: 'Where visitors come from' })).getByText(
+        'google.com',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/no cookies, no IP addresses/)).toBeTruthy();
+  });
+
+  it('describes the chart for screen readers and offers the same numbers as a table', async () => {
+    api.analyticsData.current = summary;
+    renderAdmin('/analytics');
+    const chart = await screen.findByRole('img', {
+      name: /Views per day over 30 days: 120 in total, up to 100 on the busiest day/,
+    });
+    expect(chart).toBeTruthy();
+    fireEvent.click(screen.getByText('Show the numbers as a table'));
+    const table = screen.getByRole('table', { name: 'Views per day' });
+    expect(within(table).getAllByRole('row')).toHaveLength(4);
+  });
+
+  it('changes the time range', async () => {
+    api.analyticsData.current = summary;
+    renderAdmin('/analytics');
+    await screen.findByText('120');
+    fireEvent.click(screen.getByRole('button', { name: '7 days' }));
+    await waitFor(() => {
+      expect(api.calls.some((c) => c.path === '/api/analytics' && c.body === undefined)).toBe(true);
+    });
+    expect(screen.getByRole('button', { name: '7 days' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+  });
+
+  it('says plainly when there are no visits yet', async () => {
+    renderAdmin('/analytics');
+    expect(await screen.findByText(/No visits in this time range yet/)).toBeTruthy();
+  });
+
+  it('has no automated accessibility violations', async () => {
+    api.analyticsData.current = summary;
+    const { container } = renderAdmin('/analytics');
+    await screen.findByText('120');
+    const results = await axe(container, { rules: { 'color-contrast': { enabled: false } } });
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+});

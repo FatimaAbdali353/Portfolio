@@ -21,7 +21,7 @@ export function CertificatesPage() {
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-6xl py-10">
-      <PageMeta page={t.nav.certificates} />
+      <PageMeta page={t.nav.certificates} metaKey="certificates" />
       <h1 id="page-title" className="fx-title mb-8 font-display text-3xl font-bold sm:text-4xl">
         {t.nav.certificates}
       </h1>

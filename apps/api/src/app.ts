@@ -11,6 +11,7 @@ import type { ContentEntry, HealthResponse, NotificationKind } from '@portfolio/
 import {
   DEPLOYMENT_ENVIRONMENTS,
   ROLLBACK_CONFIRMATION,
+  pageViewSchema,
   contentTypeSchema,
   draftShape,
   entryState,
@@ -31,6 +32,8 @@ import { buildOpenApiSpec } from './openapi';
 import { rateLimit } from './rate-limit';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { loadPublicMedia } from './media';
+import type { AnalyticsStore } from './analytics';
+import { looksLikeBot, normalizePath, referrerHostOf } from './analytics';
 import type { DeploymentStore } from './deployments-store';
 import type { OpsStore } from './ops-store';
 import type { StorageAdapter } from './storage';
@@ -51,6 +54,8 @@ export interface Deps {
   oauth: OAuthStore;
   /** Changes the AI assistant suggested, waiting for the owner. */
   proposals: ProposalStore;
+  /** Anonymous page-view counting. */
+  analytics: AnalyticsStore;
   deployments: DeploymentStore;
   /** The Vercel connection, or null while it is not set up (deployment features then answer 503). */
   vercel: VercelClient | null;
@@ -118,6 +123,7 @@ export function createApp({
   ops,
   oauth,
   proposals,
+  analytics,
   deployments,
   vercel,
   now = () => new Date(),
@@ -197,6 +203,41 @@ export function createApp({
       ...(body.page === undefined ? {} : { page: body.page.split(/[?#]/)[0] ?? '' }),
     });
     return c.json({ accepted: true }, 202);
+  });
+
+  // Anonymous page-view counting (spec: privacy first). Public and tightly limited. It never stores an IP address,
+  // a cookie or any visitor id, honours Do Not Track and Global Privacy Control, and ignores obvious robots.
+  // The answer is always the same 204, so it reveals nothing about what was counted.
+  const ownHosts = env.corsOrigins.flatMap((origin) => {
+    try {
+      return [new URL(origin).hostname.toLowerCase().replace(/^www\./, '')];
+    } catch {
+      return [];
+    }
+  });
+  app.post('/api/analytics/pageview', rateLimit('pageview', 120, 60_000), async (c) => {
+    const body = await readJson(c, pageViewSchema);
+    if (body instanceof Response) return body;
+    const optedOut = c.req.header('dnt') === '1' || c.req.header('sec-gpc') === '1';
+    if (!optedOut && !looksLikeBot(c.req.header('user-agent'))) {
+      try {
+        await analytics.record(
+          {
+            path: normalizePath(body.path),
+            locale: body.locale,
+            device: body.device,
+            referrerHost: referrerHostOf(body.referrer, ownHosts),
+          },
+          now(),
+        );
+      } catch (error) {
+        console.error(
+          'Could not record a page view:',
+          error instanceof Error ? error.message : error,
+        );
+      }
+    }
+    return c.body(null, 204);
   });
 
   // Vercel tells us when a deployment starts, succeeds or fails. Public, but only accepted with a valid signature.
@@ -296,6 +337,7 @@ export function createApp({
     '/oauth/*',
     '/proposals',
     '/proposals/*',
+    '/analytics',
   ]) {
     admin.use(path, limiter, requireAdmin);
   }
@@ -630,6 +672,18 @@ export function createApp({
       target.commitMessage,
     );
     return c.json({ ok: true });
+  });
+
+  admin.get('/analytics', async (c) => {
+    const days = z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(400)
+      .default(30)
+      .safeParse(c.req.query('days') ?? undefined);
+    if (!days.success) return fail(c, 400, 'invalid_request', 'days must be between 1 and 400');
+    return c.json(await analytics.summary(days.data, now()));
   });
 
   admin.get('/history', async (c) => c.json({ items: await store.recentActivity(20) }));

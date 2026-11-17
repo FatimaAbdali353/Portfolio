@@ -68,6 +68,11 @@ development proxy, so no CORS settings are needed locally).
   do. If you are signed out you sign in first and come back to the same request.
 - The dashboard home shows how many suggestions are waiting. Full details: `docs/mcp.md`.
 
+## Phase 8 (built): analytics
+
+- **Analytics page:** page views over 7, 30, 90 or 365 days: totals, average per day, a bar chart (plus the same numbers as a table), top pages, referring
+  sites, languages and devices. Anonymous counting only; see `docs/analytics.md`.
+
 ## Not built yet
 
 - Live "preview as visitors see it" (needs the website's cards moved into a shared package).

@@ -128,3 +128,8 @@ Deployments (Vercel history and rollback), MCP and analytics endpoints.
 Administrator endpoints: `GET /api/oauth/clients/:id`, `POST /api/oauth/authorize` (approve or deny a new application; returns `redirectTo`),
 `GET /api/oauth/connections`, `DELETE /api/oauth/connections/:id`, `GET /api/proposals?decision=`, `POST /api/proposals/:id/approve` (saves the changes as
 drafts only) and `POST /api/proposals/:id/reject`. The assistant's own addresses (`/mcp`, `/oauth/*`, `/.well-known/*`) are described in `docs/mcp.md`.
+
+## Analytics (Phase 8)
+
+`POST /api/analytics/pageview` (public, 120 per minute per IP, always `204`; see `docs/analytics.md` for what is and is not counted) and
+`GET /api/analytics?days=` (administrator: total, one entry per day, top pages, referrers, languages, devices).

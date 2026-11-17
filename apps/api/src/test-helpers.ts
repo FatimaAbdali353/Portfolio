@@ -3,6 +3,7 @@ import type { Auth } from './auth';
 import { createApp } from './app';
 import { loadEnv } from './env';
 import { createMemoryStore } from './memory-store';
+import { createMemoryAnalyticsStore } from './analytics';
 import { createMemoryDeploymentStore } from './deployments-store';
 import { createMemoryOpsStore } from './ops-store';
 import { createMemoryStorage } from './storage';
@@ -72,6 +73,7 @@ export function setup(
   const now = () => clock.now;
   const ops = createMemoryOpsStore(now);
   const oauth = createMemoryOAuthStore(now);
+  const analytics = createMemoryAnalyticsStore();
   const proposals = createMemoryProposalStore(now);
   const app = createApp({
     env,
@@ -82,6 +84,7 @@ export function setup(
     ops,
     oauth,
     proposals,
+    analytics,
     deployments: createMemoryDeploymentStore(),
     vercel: options.vercel ?? null,
     now,
@@ -102,7 +105,7 @@ export function setup(
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-  return { app, call, files: memory.files, clock, ops, oauth, proposals };
+  return { app, call, files: memory.files, clock, ops, oauth, proposals, analytics };
 }
 
 export const t = (en: string, ar: string) => ({ en, ar });

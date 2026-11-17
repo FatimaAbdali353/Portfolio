@@ -48,7 +48,7 @@ export function SkillsPage() {
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-6xl py-10">
-      <PageMeta page={t.nav.skills} />
+      <PageMeta page={t.nav.skills} metaKey="skills" />
       <h1 id="page-title" className="fx-title mb-8 font-display text-3xl font-bold sm:text-4xl">
         {t.nav.skills}
       </h1>

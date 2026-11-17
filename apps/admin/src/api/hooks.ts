@@ -1,4 +1,5 @@
 import type {
+  AnalyticsSummary,
   ContentType,
   ContentVersion,
   DeploymentEnvironment,
@@ -319,5 +320,12 @@ export function useOAuthClient(clientId: string | null) {
       ),
     enabled: clientId !== null,
     retry: false,
+  });
+}
+
+export function useAnalytics(days: number) {
+  return useQuery({
+    queryKey: ['analytics', days],
+    queryFn: () => adminFetch<AnalyticsSummary>(`/api/analytics?days=${String(days)}`),
   });
 }

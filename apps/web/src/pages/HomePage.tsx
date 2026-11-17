@@ -9,6 +9,7 @@ import { useDictionary } from '../i18n';
 import { format } from '../i18n/format';
 import { LocalizedText, resolveLocalized } from '../i18n/localized';
 import { PageMeta } from '../PageMeta';
+import { PersonJsonLd } from '../seo/PersonJsonLd';
 
 /** The first page: name, rotating job titles, a short intro, two buttons, and the portrait blended into the background. */
 export function HomePage() {
@@ -32,6 +33,12 @@ export function HomePage() {
           resolveLocalized(intro, locale).text ||
           resolveLocalized(settings.value('tagline'), locale).text
         }
+      />
+
+      <PersonJsonLd
+        name={name}
+        jobTitle={titles[0]}
+        description={resolveLocalized(intro, locale).text || undefined}
       />
 
       <div className="pointer-events-none absolute inset-y-0 end-0 w-[85%] opacity-35 sm:w-[62%] lg:w-[54%] lg:opacity-100">

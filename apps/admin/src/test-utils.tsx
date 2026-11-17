@@ -34,6 +34,7 @@ export function fakeApi() {
   const proposalList: ProposalRecord[] = [];
   const connectionList: ConnectionRecord[] = [];
   const oauthClients = new Map<string, { clientName: string; redirectHosts: string[] }>();
+  const analyticsData = { current: null as unknown };
   const assistant = { failApprove: false, lastAuthorize: null as unknown };
   const vercel = {
     configured: true,
@@ -337,6 +338,21 @@ export function fakeApi() {
       vercel.production = target.vercelDeploymentId;
       return json({ ok: true });
     }
+    if (path === '/api/analytics' && method === 'GET') {
+      const days = Number(url.searchParams.get('days') ?? 30);
+      const base = (analyticsData.current ?? {
+        total: 0,
+        topPages: [],
+        referrers: [],
+        locales: [],
+        devices: [],
+        perDay: Array.from({ length: days }, (_, i) => ({
+          date: `2026-01-${String(i + 1).padStart(2, '0')}`,
+          count: 0,
+        })),
+      }) as Record<string, unknown>;
+      return json({ days, ...base });
+    }
     if (path === '/api/proposals' && method === 'GET') {
       const decision = url.searchParams.get('decision');
       return json({ items: proposalList.filter((p) => !decision || p.decision === decision) });
@@ -491,6 +507,7 @@ export function fakeApi() {
     addConnection,
     oauthClients,
     assistant,
+    analyticsData,
   };
 }
 

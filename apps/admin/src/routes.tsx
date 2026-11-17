@@ -3,6 +3,7 @@ import { LoginPage } from './auth/LoginPage';
 import { ResetPasswordPage } from './auth/ResetPasswordPage';
 import { AdminShell } from './layout/AdminShell';
 import { ContentListPage } from './pages/ContentListPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 import { AssistantPage } from './pages/AssistantPage';
 import { AuthorizePage } from './pages/AuthorizePage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
       { path: 'content/:slug/:id', element: <EditorPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'settings/:key', element: <EditorPage /> },
+      { path: 'analytics', element: <AnalyticsPage /> },
       { path: 'assistant', element: <AssistantPage /> },
       { path: 'authorize', element: <AuthorizePage /> },
       { path: 'deployments', element: <DeploymentsPage /> },
