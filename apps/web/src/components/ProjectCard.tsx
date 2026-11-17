@@ -4,7 +4,7 @@ import { useDictionary } from '../i18n';
 import { LocalizedText, resolveLocalized, useLocalizedString } from '../i18n/localized';
 import { StatusBadge } from './StatusBadge';
 import { TechChips } from './TechChips';
-import { projectIcon, projectYear } from './projectMeta';
+import { categoriesLabel, projectIcon, projectYear } from './projectMeta';
 
 /**
  * A project card: icon badge, title, a code-style line (kind, year), the short description, technology chips with
@@ -18,7 +18,12 @@ export function ProjectCard({ item, onOpen }: { item: PublicItem<'project'>; onO
   const Icon = projectIcon(data.categories);
   const year = projectYear(data.date);
   const kind = resolveLocalized(data.kind, locale);
-  const meta = [kind.missing ? data.categories.join(', ') : kind.text, year]
+  const meta = [
+    kind.missing
+      ? categoriesLabel(data.categories, t.projects.categoryNames, t.projects.separator)
+      : kind.text,
+    year,
+  ]
     .filter(Boolean)
     .join(' · ');
   const title = text(data.title);

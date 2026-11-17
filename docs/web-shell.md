@@ -69,3 +69,12 @@ loading placeholder for direct page loads.
   copied from the old site; the dashboard will manage it later), and up to four info cards (`about_card`: technologies, interests, goals, fun
   facts) shown in that fixed order. A card that is not published simply does not appear, and there is no empty area or "Nothing here yet."
   The cards' own text comes from the owner, so there is no built-in wording for them.
+
+## Arabic
+
+- **Content** (names, intro, titles, story, projects, experience, skill categories, contact labels) is stored with both languages. The Arabic text was
+  added to the development database on 17 November 2026 and should be reviewed by the owner (names of projects stay in Latin script as product
+  names; job titles use the feminine form). Anything without Arabic still shows the single "not available in Arabic yet" note, never English.
+- **Built-in words** (buttons, labels, the "Portfolio" word in the browser tab, category names such as Web / Mobile / Desktop / Software) come from
+  the dictionary in `apps/web/src/i18n`. Categories not in the dictionary are shown exactly as the owner wrote them.
+- Text in the code font gets odd word gaps in Arabic, so Arabic uses the body font there (`:lang(ar) .font-mono`), except Latin-only items such as technology names.

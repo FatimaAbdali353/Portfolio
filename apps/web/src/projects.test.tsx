@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PublicItem } from './api/client';
 import { ProjectCard } from './components/ProjectCard';
 import { filterByCategory, projectCategories, sortProjects } from './components/projectList';
-import { projectIcon, projectYear } from './components/projectMeta';
+import { categoriesLabel, categoryLabel, projectIcon, projectYear } from './components/projectMeta';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { techIcon } from './components/techIcons';
 import { stubBrowser, withProviders } from './test-utils';
@@ -305,5 +305,45 @@ describe('ProjectsPage filters, sorting and Load more', () => {
     expect(await screen.findByRole('button', { name: 'عرض المزيد' })).toBeTruthy();
     expect(screen.getByRole('combobox', { name: 'ترتيب حسب' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'الكل' })).toBeTruthy();
+  });
+});
+
+describe('category names in Arabic', () => {
+  const names = { web: 'ويب', erp: 'ERP' };
+  it('translates known categories (ignoring capitals) and leaves others as written', () => {
+    expect(categoryLabel('Web', names)).toBe('ويب');
+    expect(categoryLabel('Quantum', names)).toBe('Quantum');
+    expect(categoriesLabel(['Web', 'ERP'], names, '، ')).toBe('ويب، ERP');
+  });
+
+  it('shows translated category buttons and card meta in Arabic', async () => {
+    localStorage.setItem(
+      'portfolio:prefs',
+      JSON.stringify({ theme: 'dark', palette: 'purple-pink', locale: 'ar' }),
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              items: [
+                {
+                  id: 'p1',
+                  sortOrder: 0,
+                  media: [],
+                  data: item({ categories: ['Web', 'Mobile'] }).data,
+                },
+              ],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        ),
+      ),
+    );
+    render(withProviders(<ProjectsPage />));
+    expect(await screen.findByRole('button', { name: 'ويب' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'جوّال' })).toBeTruthy();
+    expect(screen.getByText('ويب، جوّال')).toBeTruthy();
   });
 });

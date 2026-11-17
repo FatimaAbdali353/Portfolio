@@ -3,6 +3,7 @@ import { useId } from 'react';
 import { useDictionary } from '../i18n';
 import type { SortMode } from './projectList';
 import { SORT_MODES } from './projectList';
+import { categoryLabel } from './projectMeta';
 
 /** Category chips (one can be chosen, or All) and the sort menu. State lives in the page. */
 export function ProjectFilters({
@@ -43,7 +44,7 @@ export function ProjectFilters({
             onCategory(null);
           })}
           {categories.map((name) =>
-            chip(name, category === name, () => {
+            chip(categoryLabel(name, t.projects.categoryNames), category === name, () => {
               onCategory(name);
             }),
           )}

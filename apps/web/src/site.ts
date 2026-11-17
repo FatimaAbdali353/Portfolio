@@ -7,7 +7,7 @@ export const SITE = {
 };
 
 /** Browser title: the site title alone on Home, `Page · Site title` elsewhere. */
-export function pageTitle(page?: string, name: string = SITE.name): string {
-  const title = `${name} | Portfolio`;
+export function pageTitle(page?: string, name: string = SITE.name, word = 'Portfolio'): string {
+  const title = `${name} | ${word}`;
   return page ? `${page} · ${title}` : title;
 }

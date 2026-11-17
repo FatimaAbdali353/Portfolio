@@ -24,6 +24,7 @@ export const en = {
     contactMe: 'Contact me',
     portraitAlt: 'Portrait of {name}',
   },
+  siteWord: 'Portfolio',
   settings: 'Display settings',
   backToTop: 'Back to top',
   placeholder: 'This page is coming soon.',
@@ -49,7 +50,15 @@ export const en = {
   },
   projects: {
     viewDetails: 'View details',
+    separator: ', ',
     filterBy: 'Filter by category',
+    categoryNames: {
+      web: 'Web',
+      mobile: 'Mobile',
+      desktop: 'Desktop',
+      software: 'Software',
+      erp: 'ERP',
+    },
     all: 'All',
     sortBy: 'Sort by',
     sort: { featured: 'Featured first', newest: 'Newest first', oldest: 'Oldest first' },

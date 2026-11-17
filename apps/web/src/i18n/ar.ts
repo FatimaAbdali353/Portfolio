@@ -27,6 +27,7 @@ export const ar: Dictionary = {
     contactMe: 'تواصل معي',
     portraitAlt: 'صورة {name}',
   },
+  siteWord: 'معرض الأعمال',
   settings: 'إعدادات العرض',
   backToTop: 'العودة إلى الأعلى',
   placeholder: 'هذه الصفحة قيد الإعداد.',
@@ -52,7 +53,15 @@ export const ar: Dictionary = {
   },
   projects: {
     viewDetails: 'عرض التفاصيل',
+    separator: '، ',
     filterBy: 'تصفية حسب الفئة',
+    categoryNames: {
+      web: 'ويب',
+      mobile: 'جوّال',
+      desktop: 'سطح المكتب',
+      software: 'برمجيات',
+      erp: 'ERP',
+    },
     all: 'الكل',
     sortBy: 'ترتيب حسب',
     sort: { featured: 'المميزة أولًا', newest: 'الأحدث أولًا', oldest: 'الأقدم أولًا' },

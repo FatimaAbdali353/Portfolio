@@ -465,6 +465,11 @@ html.custom-cursor
   }
 }
 
+/* Arabic text set in the code font gets odd gaps between words, so it uses the Arabic body font instead (Latin-only items such as technology names are marked dir="ltr" and keep the code font). */
+:lang(ar) .font-mono:not([dir='ltr']) {
+  font-family: var(--font-body);
+}
+
 /* Arabic buttons: no letter spacing (it breaks the joined letters) and the Arabic body font (the code font's wide space looks odd between words). */
 :lang(ar) .fx-neon,
 :lang(ar) .fx-lit {

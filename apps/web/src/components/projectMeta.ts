@@ -11,6 +11,20 @@ export function projectIcon(categories: readonly string[]): LucideIcon {
   return Terminal;
 }
 
+/** A category as the visitor should read it: known ones (Web, Mobile...) are translated, anything else is shown as the owner wrote it. */
+export function categoryLabel(name: string, names: Readonly<Record<string, string>>): string {
+  return names[name.trim().toLowerCase()] ?? name;
+}
+
+/** "Web, Mobile" in the visitor's language (the separator is a comma in English and an Arabic comma in Arabic). */
+export function categoriesLabel(
+  categories: readonly string[],
+  names: Readonly<Record<string, string>>,
+  separator: string,
+): string {
+  return categories.map((c) => categoryLabel(c, names)).join(separator);
+}
+
 /** "2026-03" becomes "2026". Projects without a date have no year. */
 export function projectYear(date: string | undefined): string | undefined {
   return date && /^\d{4}/.test(date) ? date.slice(0, 4) : undefined;

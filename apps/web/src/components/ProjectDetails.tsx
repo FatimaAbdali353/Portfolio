@@ -8,7 +8,7 @@ import { Modal } from './Modal';
 import { ProjectGallery } from './ProjectGallery';
 import { StatusBadge } from './StatusBadge';
 import { TechChips } from './TechChips';
-import { projectYear } from './projectMeta';
+import { categoriesLabel, projectYear } from './projectMeta';
 import { usePreferences } from '@portfolio/ui';
 
 const hasText = (value: { en: string; ar: string }) =>
@@ -31,7 +31,12 @@ export function ProjectDetails({
   const { data } = item;
   const title = text(data.title) || t.content.notTranslated;
   const kind = resolveLocalized(data.kind, locale);
-  const meta = [kind.missing ? data.categories.join(', ') : kind.text, projectYear(data.date)]
+  const meta = [
+    kind.missing
+      ? categoriesLabel(data.categories, t.projects.categoryNames, t.projects.separator)
+      : kind.text,
+    projectYear(data.date),
+  ]
     .filter(Boolean)
     .join(' · ');
 
