@@ -1,5 +1,6 @@
 import { Button, Input, LanguageSwitcher, PaletteSwitcher, ThemeToggle } from '@portfolio/ui';
 import { PALETTES, THEMES } from '@portfolio/types';
+import { CursorDiagnostics } from '../effects/CursorDiagnostics';
 import { PageMeta } from '../PageMeta';
 import { useDictionary } from '../i18n';
 
@@ -82,6 +83,13 @@ export function StyleGuide() {
             {t.styleguide.typography}
           </h2>
           <Sample />
+        </section>
+
+        <section aria-labelledby="cursor" className="space-y-3">
+          <h2 id="cursor" className="font-display text-xl font-semibold">
+            Cursor check
+          </h2>
+          <CursorDiagnostics />
         </section>
 
         <section aria-labelledby="combos" className="space-y-6">

@@ -28,6 +28,10 @@ in `src/site.ts`, to be made editable from the dashboard).
 - **Custom cursor:** dot plus trailing ring that grows over clickable things. Only for a mouse that can hover; never on touch screens. With
   reduced motion it stays visible but does not trail or animate (the ring sticks to the mouse). It cannot receive pointer events, so it
   cannot block clicks, selection or keyboard use. Text fields keep the normal text cursor.
+  The normal arrow is hidden only after the custom cursor has actually appeared (first mouse movement), so a visitor can never be left with
+  no cursor. It is anchored to the physical top-left corner (`left: 0`), not a "start" inset: mouse positions must not flip with text
+  direction (a past bug put it off-screen in Arabic; a test guards it). The style guide page has a "Cursor check" box that shows what the
+  browser reports.
 
 ## Error pages
 

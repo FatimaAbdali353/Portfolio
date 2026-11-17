@@ -13,13 +13,22 @@ export function supportsCustomCursor(): boolean {
   );
 }
 
+/** `closest` that can never throw (an odd browser rejecting a selector must not break the page). */
+function closestMatch(element: Element | null, selector: string): Element | null {
+  try {
+    return element?.closest(selector) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Where the trailing ring goes next: it eases toward the mouse, or sticks to it exactly when motion should be reduced. */
 export function followStep(current: number, target: number, reduced: boolean): number {
   return reduced ? target : current + (target - current) * 0.18;
 }
 
 /**
- * A small dot with a trailing ring that changes over clickable things. It never receives pointer events, so it cannot
+ * A small dot with a trailing ring (anchored to the physical top-left corner on purpose: mouse positions do not flip with text direction) that changes over clickable things. It never receives pointer events, so it cannot
  * block clicks, text selection or keyboard use. Off for touch screens. With reduced motion it stays visible but
  * stops trailing and animating: the ring sticks to the mouse and changes instantly.
  */
@@ -48,7 +57,7 @@ export function CustomCursor() {
     const ringEl = ring.current;
     if (!active || !dotEl || !ringEl) return;
 
-    document.documentElement.classList.add('custom-cursor');
+    let hidingNative = false;
     let x = -100;
     let y = -100;
     let rx = x;
@@ -61,12 +70,22 @@ export function CustomCursor() {
       ringEl.style.opacity = value ? '1' : '0';
     };
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
+      if (event.pointerType === 'touch') return;
       x = event.clientX;
       y = event.clientY;
       const target = event.target instanceof Element ? event.target : null;
-      show(!target?.closest(TEXT_FIELD)); // over a text field the normal text cursor is used instead
-      scale = target?.closest(INTERACTIVE) ? 1.9 : 1;
+      const overText = closestMatch(target, TEXT_FIELD) !== null; // there the normal text cursor is used instead
+      scale = closestMatch(target, INTERACTIVE) ? 1.9 : 1;
+      if (!hidingNative && !overText) {
+        // The normal arrow is hidden only once the custom cursor is really on screen, so a visitor can never end up
+        // with no cursor at all.
+        rx = x;
+        ry = y;
+        paint();
+        hidingNative = true;
+        document.documentElement.classList.add('custom-cursor');
+      }
+      show(!overText);
       if (reduced) paint(); // no animation loop with reduced motion: just follow the mouse
     };
     const onDown = () => {
@@ -106,21 +125,23 @@ export function CustomCursor() {
     <>
       <div
         ref={ring}
+        data-custom-cursor="ring"
         aria-hidden="true"
         className={cn(
-          'pointer-events-none fixed start-0 top-0 z-[1000] size-9 rounded-full border-2 border-primary opacity-0',
+          'pointer-events-none fixed z-[1000] size-9 rounded-full border-2 border-primary opacity-0',
           reduced ? 'transition-none' : 'transition-[opacity,scale] duration-200',
         )}
-        style={{ boxShadow: '0 0 12px rgb(var(--glow) / var(--glow-a))' }}
+        style={{ left: 0, top: 0, boxShadow: '0 0 12px rgb(var(--glow) / var(--glow-a))' }}
       />
       <div
         ref={dot}
+        data-custom-cursor="dot"
         aria-hidden="true"
         className={cn(
-          'pointer-events-none fixed start-0 top-0 z-[1000] size-2 rounded-full bg-primary opacity-0',
+          'pointer-events-none fixed z-[1000] size-2 rounded-full bg-primary opacity-0',
           reduced ? 'transition-none' : 'transition-opacity duration-200',
         )}
-        style={{ boxShadow: '0 0 8px rgb(var(--glow) / var(--glow-a-hover))' }}
+        style={{ left: 0, top: 0, boxShadow: '0 0 8px rgb(var(--glow) / var(--glow-a-hover))' }}
       />
     </>
   );

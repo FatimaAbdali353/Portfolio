@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { PreferencesProvider } from '@portfolio/ui';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CustomCursor, followStep } from './effects/CustomCursor';
 import { ParticleBackground } from './effects/ParticleBackground';
@@ -24,7 +24,6 @@ describe('CustomCursor', () => {
     stubBrowser({ desktop: true, reducedMotion: false });
     const { container } = withPrefs(<CustomCursor />);
     expect(container.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
-    expect(document.documentElement.classList.contains('custom-cursor')).toBe(true);
   });
 
   it('never blocks clicks, text selection or keyboard use: it cannot receive pointer events', () => {
@@ -48,7 +47,6 @@ describe('CustomCursor', () => {
     const parts = container.querySelectorAll('[aria-hidden="true"]');
     expect(parts).toHaveLength(2);
     for (const el of parts) expect(el.className).toContain('transition-none');
-    expect(document.documentElement.classList.contains('custom-cursor')).toBe(true);
   });
 
   it('does not run an animation loop with reduced motion', () => {
@@ -66,9 +64,60 @@ describe('CustomCursor', () => {
     expect(followStep(0, 100, true)).toBe(100);
   });
 
+  it('keeps the normal arrow until the custom cursor has really appeared, then hides it', () => {
+    stubBrowser({ desktop: true, reducedMotion: false });
+    const { container } = withPrefs(<CustomCursor />);
+    const hidden = () => document.documentElement.classList.contains('custom-cursor');
+    expect(hidden()).toBe(false); // nothing has moved yet: the visitor still has a cursor
+    fireEvent.pointerMove(window, { clientX: 40, clientY: 60, pointerType: 'mouse' });
+    expect(hidden()).toBe(true);
+    const dot = container.querySelector<HTMLElement>('[data-custom-cursor="dot"]');
+    expect(dot?.style.opacity).toBe('1');
+    expect(dot?.style.transform).toContain('40px, 60px');
+  });
+
+  it('is anchored to the physical top-left corner, so it is not pushed off-screen in right-to-left languages', () => {
+    stubBrowser({ desktop: true, reducedMotion: false });
+    document.documentElement.dir = 'rtl';
+    const { container } = withPrefs(<CustomCursor />);
+    for (const el of container.querySelectorAll<HTMLElement>('[data-custom-cursor]')) {
+      expect(el.style.left).toBe('0px');
+      expect(el.style.top).toBe('0px');
+      expect(el.className).not.toMatch(/(^|\s)(start|end)-/); // logical insets would flip in Arabic
+    }
+    document.documentElement.dir = 'ltr';
+  });
+
+  it('never hides the normal arrow for touch input', () => {
+    stubBrowser({ desktop: true, reducedMotion: false });
+    withPrefs(<CustomCursor />);
+    fireEvent.pointerMove(window, { clientX: 5, clientY: 5, pointerType: 'touch' });
+    expect(document.documentElement.classList.contains('custom-cursor')).toBe(false);
+  });
+
+  it('keeps the normal text cursor over a text field', () => {
+    stubBrowser({ desktop: true, reducedMotion: false });
+    const { container } = withPrefs(
+      <>
+        <CustomCursor />
+        <input aria-label="name" />
+      </>,
+    );
+    fireEvent.pointerMove(container.querySelector('input') as HTMLElement, {
+      clientX: 5,
+      clientY: 5,
+      pointerType: 'mouse',
+    });
+    expect(document.documentElement.classList.contains('custom-cursor')).toBe(false);
+    expect(container.querySelector<HTMLElement>('[data-custom-cursor="dot"]')?.style.opacity).toBe(
+      '0',
+    );
+  });
+
   it('restores the normal cursor when it goes away', () => {
     stubBrowser({ desktop: true, reducedMotion: false });
     const view = withPrefs(<CustomCursor />);
+    fireEvent.pointerMove(window, { clientX: 1, clientY: 1, pointerType: 'mouse' });
     expect(document.documentElement.classList.contains('custom-cursor')).toBe(true);
     view.unmount();
     expect(document.documentElement.classList.contains('custom-cursor')).toBe(false);
