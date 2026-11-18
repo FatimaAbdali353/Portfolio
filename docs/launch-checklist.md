@@ -36,11 +36,23 @@ Create **three new projects** from the GitHub repository (today's single project
 | Dashboard | `fatima-hasan-admin`                    | `apps/admin`   | `VITE_API_URL`                                                                                                                                               |
 | API       | `fatima-hasan-api`                      | `apps/api`     | Supabase keys, `ADMIN_EMAIL`, `CORS_ORIGINS`, `API_PUBLIC_URL`, `ADMIN_APP_URL`, `PASSWORD_RESET_REDIRECT_URL`, `CRON_SECRET`, and (after step 5) `VERCEL_*` |
 
+**Status (18 November 2026): the three projects exist on the free Hobby plan, nothing is deployed yet.** Settings made so far (none of them secret):
+
+| Project   | Address                                 | Project id                         | Already set                                                                                                                                                                                               |
+| --------- | --------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Website   | `https://fatima-hasan.vercel.app`       | `prj_CsbN8v62QcyHpliJ9vIfAAU3ynAB` | `VITE_API_URL`, `VITE_SITE_URL` (production only), `VITE_APP_ENV` (`production` / `uat` for testing builds)                                                                                               |
+| Dashboard | `https://fatima-hasan-admin.vercel.app` | `prj_5s14L6dIE4Lyq9vY0M01GfviGAVJ` | `VITE_API_URL`, `VITE_APP_ENV` (`production` / `uat`)                                                                                                                                                     |
+| API       | `https://fatima-hasan-api.vercel.app`   | `prj_3NmevW77R5RxalGlozgZYLsBSWzH` | `APP_ENV`, `ADMIN_EMAIL`, `SUPABASE_URL`, `CORS_ORIGINS`, `API_PUBLIC_URL`, `ADMIN_APP_URL`, `PASSWORD_RESET_REDIRECT_URL`, `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID` (the **website** project, for rollback) |
+
+All three use Node 22, root directories as in the table above, and the "Standard" protection: production addresses are public, every testing deployment asks for your Vercel login.
+Still to be typed by you into the **API** project (tick Production **and** Preview): `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`; later `VERCEL_TOKEN` and `VERCEL_WEBHOOK_SECRET` (step 5 of `docs/setup-guide.md`).
+
 - The **secret** values (Supabase service key, `CRON_SECRET`, `VERCEL_TOKEN`, `VERCEL_WEBHOOK_SECRET`) are typed by you into Vercel's settings page, never into a chat. Non-secret values can be set by Claude with your approval.
 - Production branch is `main`. Testing (`dev` and `uat`) website and dashboard deployments call the **same production API** (one database); the API's `CORS_ORIGINS` must therefore list the stable testing addresses
   (the `-git-uat-` addresses Vercel gives the `uat` branch). Vercel keeps those test deployments login-protected, so only you can open them. `VITE_APP_ENV` is **not** `production` there (no counting, hidden from search engines).
 - Never put a secret in a `VITE_` setting: every visitor could read it (a test enforces the naming).
 - **First deployment of the API as a test deployment**, then check `https://<address>/api/health` and `/api/docs`. _Why: the API's Vercel setup was checked locally in Node but never on Vercel._
+- **Open question for the testing walkthrough (step 5):** the testing website and dashboard call the API's production address, which only answers once the API has had a production deployment. A test deployment of the API is login-protected, so a browser cannot use it from the website. Either deploy the **API only** to production first (nothing is public: the website is still not live) or switch the protection off for the API's test deployments. This needs your decision and approval.
 
 ## 4. Addresses to update after the projects exist
 
