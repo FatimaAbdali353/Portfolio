@@ -72,6 +72,12 @@ Look at the Website errors page: it should stay empty.
 
 ## 6. Production (needs your explicit yes)
 
+**Done on 18 November 2026** (`uat` merged into `main`, commit `5c6f929`; all three production builds succeeded and the live sites were checked):
+website https://fatima-hasan.vercel.app (every page answers; `robots.txt` allows indexing and lists the sitemap; sitemap, social card, portrait and CV file load; content comes from the API; English and Arabic both work and Arabic is remembered after a reload),
+dashboard https://fatima-hasan-admin.vercel.app (sign-in page, hidden from search engines), API https://fatima-hasan-api.vercel.app (health, database, CORS limited to the two sites, sign-in required, cron secret required).
+The website's "Ignored Build Step" was removed at launch. Still open after launch: `VERCEL_TOKEN` is only in the local `.env`, not on the API project in Vercel, so the live Deployments page cannot list or roll back yet (add it under Vercel > `fatima-hasan-api` > Settings > Environment Variables, Production, then redeploy the API); the optional webhook needs a paid Vercel plan.
+Note: automated test visits made on launch day were counted in Analytics (the numbers are small and drown in real traffic; they can be deleted on request).
+
 1. Make sure `uat` is green in CI and you are happy with it.
 2. Merge `uat` into `main` through a pull request (GitHub branch protection was left off by your choice, so **the approval is yours**: nobody else will stop a bad merge).
 3. Watch the production deployments on the Deployments page; if something is wrong, roll back (`docs/operations.md`).
