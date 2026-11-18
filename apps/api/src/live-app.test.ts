@@ -60,6 +60,11 @@ describe('Vercel settings of the API', () => {
     expect(script).toContain('${root}bundle/server.mjs');
   });
 
+  it('leaves the folder Vercel expects after a build, with a rule that keeps search engines out of the API', () => {
+    const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
+    expect(robots).toContain('Disallow: /');
+  });
+
   it('runs the daily clean-up on a route that exists', () => {
     const { app } = createLiveApp(FAKE_ENV);
     expect(config.crons).toHaveLength(1);
