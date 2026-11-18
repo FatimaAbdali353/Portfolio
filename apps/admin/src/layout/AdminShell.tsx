@@ -161,11 +161,13 @@ export function AdminShell() {
           <Button
             variant="secondary"
             size="sm"
+            className="whitespace-nowrap"
             onClick={() => {
               logout('manual');
             }}
           >
-            <LogOut aria-hidden="true" className="size-4" /> Sign out
+            <LogOut aria-hidden="true" className="size-4" />
+            <span className="max-sm:sr-only">Sign out</span>
           </Button>
         </div>
       </header>

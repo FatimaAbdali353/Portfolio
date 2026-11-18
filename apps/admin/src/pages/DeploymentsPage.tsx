@@ -151,9 +151,9 @@ export function DeploymentsPage() {
 
       {data && data.items.length > 0 ? (
         <div className="overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full text-start text-sm">
+          <table role="table" className="w-full text-start text-sm max-md:block">
             <caption className="sr-only">{NAMES[environment]} versions</caption>
-            <thead className="bg-surface text-muted">
+            <thead role="rowgroup" className="bg-surface text-muted max-md:sr-only">
               <tr>
                 <th scope="col" className="px-4 py-3 text-start font-medium">
                   Version
@@ -169,21 +169,29 @@ export function DeploymentsPage() {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup" className="max-md:block">
               {data.items.map((item) => {
                 const look = statusLook(item.status);
                 const live = item.vercelDeploymentId === data.currentProductionId;
                 const canRollback =
                   environment === 'main' && item.status === 'READY' && !live && data.configured;
                 return (
-                  <tr key={item.id} className="border-t border-border">
-                    <th scope="row" className="px-4 py-3 text-start font-normal">
+                  <tr
+                    key={item.id}
+                    role="row"
+                    className="border-t border-border max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:px-4 max-md:py-3"
+                  >
+                    <th
+                      scope="row"
+                      role="rowheader"
+                      className="px-4 py-3 text-start font-normal max-md:col-span-2 max-md:p-0"
+                    >
                       <span className="font-medium">{item.commitMessage || '(no message)'}</span>
                       <span className="block font-mono text-xs text-muted">
                         {item.commitSha.slice(0, 7)} · {item.branch}
                       </span>
                     </th>
-                    <td className="px-4 py-3">
+                    <td role="cell" className="px-4 py-3 max-md:p-0">
                       <span className="status-pill" data-status={look.status}>
                         {look.label}
                       </span>
@@ -193,12 +201,21 @@ export function DeploymentsPage() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-muted">{when(item.deployedAt)}</td>
-                    <td className="px-4 py-3 text-end">
+                    <td
+                      role="cell"
+                      className="whitespace-nowrap px-4 py-3 text-muted max-md:p-0 max-md:text-end"
+                    >
+                      {when(item.deployedAt)}
+                    </td>
+                    <td
+                      role="cell"
+                      className="whitespace-nowrap px-4 py-3 text-end max-md:col-span-2 max-md:p-0 max-md:text-start max-md:empty:hidden"
+                    >
                       {canRollback ? (
                         <Button
                           variant="secondary"
                           size="sm"
+                          className="whitespace-nowrap"
                           onClick={() => {
                             setTarget(item);
                           }}

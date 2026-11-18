@@ -23,6 +23,7 @@ a tight glow hugging the edge, a faint inner glow and a subtle scanline texture.
 - **Buttons:** `primary` glows in the main accent; `outline` uses the palette's second accent; `secondary` is a neutral outline that turns
   neon on hover; `ghost` is plain until pointed at. Hover brightens the glow and lifts the button, and the neon edge slowly "breathes".
   Disabled buttons never glow.
+  **Sizes have a minimum height, not a fixed one** (`min-h-9/11/12`): one line looks the same as before, but a label that has to wrap grows the button instead of spilling out of it (`button.test.ts`). Labels that must stay on one line, such as "Roll back to this" and the top bar's "Sign out", also say `whitespace-nowrap`; on a phone the top bar shows only the Sign out icon (its name stays for screen readers).
 - **Fields** (`Input`, `Textarea`): the border warms on hover; on focus it glows tightly next to the normal focus ring.
 - **Cards** (`fx-card`): the edge lights up and the card rises on hover or keyboard focus.
 - **Strength:** the glow is strong in dark mode and gentle in light mode (`--glow-a`). The accent tint behind button text is lighter in

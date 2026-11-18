@@ -16,9 +16,10 @@ export const buttonVariants = cva(
         ghost: 'fx-lit text-foreground',
       },
       size: {
-        sm: 'h-9 px-4 text-[0.8125rem]',
-        md: 'h-11 px-6 text-sm',
-        lg: 'h-12 px-8 text-base',
+        // min-h (not h): one line looks exactly as before, but a label that has to wrap grows the button instead of spilling out of it.
+        sm: 'min-h-9 px-4 py-1.5 text-[0.8125rem]',
+        md: 'min-h-11 px-6 py-2 text-sm',
+        lg: 'min-h-12 px-8 py-2.5 text-base',
         icon: 'size-11',
       },
     },

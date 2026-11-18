@@ -56,6 +56,7 @@ development proxy, so no CORS settings are needed locally).
 
 - **Deployments page:** the website versions Vercel built, per environment (Development, Testing, Production), with status (Live build, Failed,
   Building...), the commit message and time, and a marker on the version serving visitors now. "Refresh from Vercel" copies the latest versions.
+  On wide screens it is a table; on narrow screens (below 768px) every version becomes its own card (version, status, date, then the Roll back button), so nothing is squeezed or cut off.
 - **Rollback:** only on Production versions that built successfully (never the live one). The pop-up explains that visitors get the older website
   immediately and that content is not changed, and the button works only after the word `ROLLBACK` is typed. See `docs/api.md` for the setup that
   has to be done once (token, team and project ids, webhook). Until then the page explains that the connection is not set up.
