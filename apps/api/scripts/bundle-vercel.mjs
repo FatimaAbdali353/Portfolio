@@ -1,5 +1,6 @@
 /**
- * Bundles the API into one file for Vercel: api/index.mjs (generated, not kept in git).
+ * Bundles the API into one file for Vercel: bundle/server.mjs (generated, not kept in git).
+ * Vercel looks for a real file in api/ before the build runs, so api/index.mjs (kept in git) only points here.
  * The shared TypeScript packages are included; `sharp` (a native image library) stays outside and is installed by Vercel.
  */
 import { build } from 'esbuild';
@@ -8,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 await build({
   entryPoints: [`${root}src/vercel-entry.ts`],
-  outfile: `${root}api/index.mjs`,
+  outfile: `${root}bundle/server.mjs`,
   bundle: true,
   platform: 'node',
   format: 'esm',

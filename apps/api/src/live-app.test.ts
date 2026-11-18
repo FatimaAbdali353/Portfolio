@@ -53,6 +53,13 @@ describe('Vercel settings of the API', () => {
     expect(config.functions['api/index.mjs']?.maxDuration).toBeGreaterThanOrEqual(10);
   });
 
+  it('has the function file in git (Vercel checks for it before the build) and it points to where the build writes the bundle', () => {
+    const pointer = readFileSync(new URL('../api/index.mjs', import.meta.url), 'utf8');
+    const script = readFileSync(new URL('../scripts/bundle-vercel.mjs', import.meta.url), 'utf8');
+    expect(pointer).toContain("export { default } from '../bundle/server.mjs'");
+    expect(script).toContain('${root}bundle/server.mjs');
+  });
+
   it('runs the daily clean-up on a route that exists', () => {
     const { app } = createLiveApp(FAKE_ENV);
     expect(config.crons).toHaveLength(1);

@@ -5,7 +5,13 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/coverage/**', 'legacy/**', '**/node_modules/**', 'apps/api/api/**'],
+    ignores: [
+      '**/dist/**',
+      '**/coverage/**',
+      'legacy/**',
+      '**/node_modules/**',
+      'apps/api/bundle/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
