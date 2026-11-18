@@ -54,7 +54,7 @@ export function DeploymentsPage() {
   const explain = (error: unknown) =>
     error instanceof ApiError
       ? error.code === 'deployments_disabled'
-        ? 'The Vercel connection is not set up yet. Add VERCEL_TOKEN, VERCEL_TEAM_ID and VERCEL_PROJECT_ID to the API settings (see the deployments section of docs/admin.md).'
+        ? 'The Vercel connection is not set up yet. Add VERCEL_TOKEN, VERCEL_TEAM_ID and WEBSITE_PROJECT_ID to the API settings (see the deployments section of docs/admin.md).'
         : error.message
       : 'Something went wrong. Please try again.';
 

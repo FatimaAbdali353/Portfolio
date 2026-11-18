@@ -113,14 +113,14 @@ Deployments (Vercel history and rollback), MCP and analytics endpoints.
 - `GET /api/deployments?environment=dev|uat|main&limit=` (administrator): the website versions Vercel built (kept 30 days in the `deployments` table),
   newest first, plus `configured` (is the Vercel connection set up) and `currentProductionId` (best effort).
 - `POST /api/deployments/sync`: copies the latest 50 versions from Vercel (only `dev`, `uat` and `main` branches are tracked). `503 deployments_disabled`
-  until `VERCEL_TOKEN`, `VERCEL_TEAM_ID` and `VERCEL_PROJECT_ID` are set; `502 vercel_error` if Vercel refuses.
+  until `VERCEL_TOKEN`, `VERCEL_TEAM_ID` and `WEBSITE_PROJECT_ID` are set; `502 vercel_error` if Vercel refuses.
 - `POST /api/deployments/:id/rollback` `{ "confirm": "ROLLBACK" }`: points **production** traffic at an earlier version
   (`POST /v1/projects/{projectId}/rollback/{deploymentId}` at Vercel). Only `main` versions that built successfully, never the one already live
   (`409`). It changes the website's code only, not content. Limited to 3 per minute; a notification is recorded.
 - `POST /api/webhooks/vercel` (public, `x-vercel-signature` = HMAC-SHA1 of the body with `VERCEL_WEBHOOK_SECRET`): keeps the list up to date as Vercel
   builds, and adds a notification when a version goes live or fails to build.
 - Setup (nothing here has been done for you): create a Vercel access token, copy the team id and project id, set `VERCEL_TOKEN`, `VERCEL_TEAM_ID`,
-  `VERCEL_PROJECT_ID`; add a webhook in the Vercel project (Settings > Webhooks) for the `deployment.*` events pointing at
+  `WEBSITE_PROJECT_ID` (the website project; never `VERCEL_PROJECT_ID`, which Vercel fills with the API's own project); add a webhook in the Vercel project (Settings > Webhooks) for the `deployment.*` events pointing at
   `https://<your api>/api/webhooks/vercel` with the same secret as `VERCEL_WEBHOOK_SECRET`. The token is a secret: only ever in the API's environment.
 
 ## AI assistant endpoints (Phase 7)

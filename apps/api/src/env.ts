@@ -14,7 +14,9 @@ const schema = z.object({
   CRON_SECRET: z.string().min(32).optional(),
   VERCEL_TOKEN: z.string().min(1).optional(),
   VERCEL_TEAM_ID: z.string().min(1).optional(),
-  VERCEL_PROJECT_ID: z.string().min(1).optional(),
+  // Deliberately NOT called VERCEL_PROJECT_ID: Vercel fills that name itself with the ID of the project the code runs in
+  // (the API), which would silently point the Deployments page at the wrong project.
+  WEBSITE_PROJECT_ID: z.string().min(1).optional(),
   VERCEL_WEBHOOK_SECRET: z.string().min(16).optional(),
   API_PUBLIC_URL: z.url().optional(),
   ADMIN_APP_URL: z.url().optional(),
@@ -36,7 +38,8 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     cronSecret: parsed.CRON_SECRET,
     vercelToken: parsed.VERCEL_TOKEN,
     vercelTeamId: parsed.VERCEL_TEAM_ID,
-    vercelProjectId: parsed.VERCEL_PROJECT_ID,
+    /** The Vercel project of the WEBSITE (its versions are listed and rolled back), not the API's own project. */
+    vercelProjectId: parsed.WEBSITE_PROJECT_ID,
     vercelWebhookSecret: parsed.VERCEL_WEBHOOK_SECRET,
     /** Public address of this API, used in the AI assistant's sign-in metadata. Taken from the request when not set. */
     apiPublicUrl: parsed.API_PUBLIC_URL,

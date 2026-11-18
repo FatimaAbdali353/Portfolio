@@ -215,6 +215,19 @@ describe('environment', () => {
   });
 });
 
+describe('the Vercel project of the website', () => {
+  it('is read from WEBSITE_PROJECT_ID and never from the VERCEL_PROJECT_ID that Vercel fills with the API itself', async () => {
+    const { loadEnv: load } = await import('./env');
+    expect(load({ WEBSITE_PROJECT_ID: 'prj_website' }).vercelProjectId).toBe('prj_website');
+    // On Vercel this variable always exists and holds the API's own project: it must not be used.
+    expect(load({ VERCEL_PROJECT_ID: 'prj_the_api_itself' }).vercelProjectId).toBeUndefined();
+    expect(
+      load({ VERCEL_PROJECT_ID: 'prj_the_api_itself', WEBSITE_PROJECT_ID: 'prj_website' })
+        .vercelProjectId,
+    ).toBe('prj_website');
+  });
+});
+
 describe('API documentation inputs', () => {
   it('describes a request body for every endpoint that reads one', () => {
     const paths = buildOpenApiSpec().paths as Record<
