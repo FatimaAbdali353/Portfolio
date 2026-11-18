@@ -43,9 +43,9 @@ export function CertificateCard({
         </div>
       )}
       <div className="min-w-0 space-y-1">
-        <h3 className="font-display text-lg font-semibold leading-snug">
+        <h2 className="font-display text-lg font-semibold leading-snug">
           <LocalizedText value={data.title} />
-        </h3>
+        </h2>
         <p className="text-[0.9rem] text-muted">
           <LocalizedText value={data.issuer} />
         </p>

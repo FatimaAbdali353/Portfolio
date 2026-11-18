@@ -63,7 +63,7 @@ const show = (data: PublicItem<'project'>, onOpen = vi.fn()) => {
 describe('ProjectCard', () => {
   it('shows the title, a short description, the status and a View details button', () => {
     show(item());
-    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Portfolio');
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Portfolio');
     expect(screen.getByText('A full-stack portfolio.')).toBeTruthy();
     const status = screen.getByText('Completed'); // the status is written out, never only a color
     expect(status.className).toBe('status-pill');
@@ -253,7 +253,7 @@ describe('ProjectsPage filters, sorting and Load more', () => {
     );
     render(withProviders(<ProjectsPage />));
   };
-  const titles = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+  const titles = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
 
   it('shows six at first, then six more each time Load more is used, until none are left', async () => {
     load(make(8));

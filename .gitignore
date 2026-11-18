@@ -21,4 +21,6 @@ legacy/backend/
 
 # visual-check artifacts
 shots/
+backups/
+apps/api/api/
 .playwright-mcp/

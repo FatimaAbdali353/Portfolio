@@ -54,17 +54,6 @@ is deployed. Set `API_PUBLIC_URL` (the API's public address) and `ADMIN_APP_URL`
 - It starts counting when the website is live. Visitors who send "Do Not Track" are not counted. See `docs/analytics.md`.
 - The database part is already in place (`oauth_mcp` and `analytics` scripts were applied to the development database).
 
-## 4. Going live (needs your decisions and approval, nothing here has been done)
+## 4. Going live
 
-This is the launch checklist that Phase 9 will walk through, step by step, asking before anything touches production:
-
-1. **Decide the data setup:** one Supabase project for everything, or a separate production project (recommended, so testing never touches real content). Production would need
-   the migrations in `supabase/migrations` applied and the admin user created.
-2. **Create three Vercel projects** from this repository: website (`apps/web`), dashboard (`apps/admin`) and API (`apps/api`), each with its own environment variables.
-   Today's single Vercel project is still set up for the old layout, which is why its builds fail.
-3. **Choose your domain names** (website, dashboard, API) and point them at Vercel.
-4. **Set the settings** from `.env.example` in each project (never put secrets in the website's `VITE_` settings). For the website's production build only:
-   `VITE_APP_ENV=production` and `VITE_SITE_URL=https://your-domain` (this is what lets search engines in and creates the sitemap).
-5. **Supabase:** add the dashboard's `/reset-password` address to the allowed redirect list, switch "Allow new users to sign up" off, and (if your plan offers it) turn on leaked-password protection.
-6. **Vercel webhook and token** as in section 1, and the daily clean-up (cron) with `CRON_SECRET`.
-7. **Merge `uat` into `main`** (production) only after you have looked at the testing site and said yes.
+Going live is a separate, approved process with its own checklist: **`docs/launch-checklist.md`**. Nothing there has been done, and nothing touching production happens without your explicit yes.

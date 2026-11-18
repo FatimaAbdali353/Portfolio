@@ -63,7 +63,7 @@ describe('AboutPage', () => {
       ],
     );
     await screen.findByText('Technologies I use');
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Technologies I use',
       'My goals',
       'Fun facts',

@@ -1,7 +1,7 @@
 # Portfolio
 
-Personal portfolio: public site, admin dashboard, REST API and remote MCP server in one pnpm monorepo.
-The product specification is `portfolio-redesign-specification.md`.
+Personal portfolio: public site (English and Arabic), admin dashboard, REST API and an AI assistant (MCP) server in one pnpm monorepo.
+Status: everything is built and tested; going live is a separate approved step (`docs/launch-checklist.md`).
 
 ## Requirements
 
@@ -23,6 +23,9 @@ pnpm check               # format, lint, typecheck, test, build
 | Script                                           | Purpose                                  |
 | ------------------------------------------------ | ---------------------------------------- |
 | `pnpm dev` / `dev:web` / `dev:admin` / `dev:api` | Run dev servers                          |
+| `pnpm dev:stop`                                  | Stop leftover or frozen dev servers      |
+| `pnpm backup`                                    | Save a readable copy of all content      |
+| `pnpm test:db`                                   | Database checks in a throwaway Postgres  |
 | `pnpm build`                                     | Build every workspace                    |
 | `pnpm lint` / `format` / `format:check`          | ESLint (strict, type-aware) and Prettier |
 | `pnpm typecheck`                                 | `tsc` in strict mode for all workspaces  |
@@ -35,11 +38,11 @@ pnpm check               # format, lint, typecheck, test, build
 apps/web          public portfolio (Vite + React)
 apps/admin        admin dashboard (Vite + React)
 apps/api          Hono REST API
-apps/mcp-server   remote MCP server (placeholder)
+apps/mcp-server   AI assistant (MCP tools and OAuth), mounted by the API
 packages/types    shared types and Zod schemas
 packages/utils    shared utilities
 packages/ui       shared UI components
-supabase/         migrations and config (Phase 2)
+supabase/         database migrations
 tests/  docs/     cross-cutting tests and documentation
 legacy/           previous portfolio, kept for reference only; not part of the workspace
 ```
@@ -47,6 +50,8 @@ legacy/           previous portfolio, kept for reference only; not part of the w
 ## Docs
 
 - [Architecture and environments](docs/architecture.md)
+- [Security overview](docs/security.md) and [launch checklist](docs/launch-checklist.md)
+- [Running the site (backups, rollback, secrets)](docs/operations.md)
 - [Branching and deployment workflow](docs/workflow.md)
 - [Content pipeline and importing old content](docs/content-pipeline.md)
 - [Database](docs/database.md) and [API](docs/api.md)

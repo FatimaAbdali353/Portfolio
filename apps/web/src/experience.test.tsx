@@ -102,8 +102,8 @@ describe('ExperiencePage', () => {
       ),
     );
     render(withProviders(<ExperiencePage />));
-    expect(await screen.findByRole('heading', { level: 3, name: 'Newest role' })).toBeTruthy();
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    expect(await screen.findByRole('heading', { level: 2, name: 'Newest role' })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Newest role',
       'Older role',
     ]);
@@ -177,7 +177,7 @@ describe('ExperiencePage', () => {
       vi.fn(() => respond([entry('a', {})])),
     );
     render(withProviders(<ExperiencePage />));
-    await screen.findByRole('heading', { level: 3 });
+    await screen.findByRole('heading', { level: 2 });
     expect(document.querySelector('ol > span')?.className).toContain('start-');
     expect(document.querySelector('ol > li')?.className).toContain('ps-');
   });

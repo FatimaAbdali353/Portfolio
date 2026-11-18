@@ -142,7 +142,22 @@ export function createApp({
     }
   };
 
-  app.use('*', secureHeaders());
+  // Every answer of the API is data, never a page: it may not load or run anything, and may not be shown in a frame.
+  // (The documentation page at /api/docs is the exception: it needs to load its viewer.)
+  const dataHeaders = secureHeaders({
+    contentSecurityPolicy: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+      baseUri: ["'none'"],
+      formAction: ["'none'"],
+    },
+    xFrameOptions: 'DENY',
+    permissionsPolicy: { camera: [], microphone: [], geolocation: [], payment: [] },
+  });
+  const docsHeaders = secureHeaders();
+  const headersFor: MiddlewareHandler = (c, next) =>
+    c.req.path.startsWith('/api/docs') ? docsHeaders(c, next) : dataHeaders(c, next);
+  app.use('*', headersFor);
   // Explicit allow-list only; never a wildcard.
   app.use(
     '/api/*',

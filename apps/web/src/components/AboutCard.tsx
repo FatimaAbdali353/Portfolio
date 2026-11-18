@@ -35,9 +35,9 @@ export function AboutCard({
             <Icon className="size-[1.125rem]" />
           </span>
         </span>
-        <h3 className="font-display text-lg font-semibold leading-snug">
+        <h2 className="font-display text-lg font-semibold leading-snug">
           <LocalizedText value={item.data.title} />
-        </h3>
+        </h2>
       </header>
       <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-foreground/90">
         <LocalizedText value={item.data.body} />

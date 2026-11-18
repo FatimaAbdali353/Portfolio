@@ -25,9 +25,9 @@ export function ExperienceCard({ item }: { item: PublicItem<'experience'> }) {
           </span>
         </span>
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-semibold leading-snug">
+          <h2 className="font-display text-lg font-semibold leading-snug">
             <LocalizedText value={data.role} />
-          </h3>
+          </h2>
           <p className="mt-1 font-mono text-[0.8125rem] text-muted">
             <LocalizedText value={data.organization} />
           </p>

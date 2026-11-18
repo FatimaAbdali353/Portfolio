@@ -15,6 +15,13 @@
 - **Social preview:** `apps/web/public/og-image.png` (1200 x 630, the portrait with the name) and `favicon.svg`.
 - Language is switched by a button, not by address, so there are no per-language addresses to declare (`hreflang`).
 
+## Browser security rules (CSP)
+
+Every built page of the website and the dashboard carries a Content-Security-Policy (a `<meta>` tag added at build time by `packages/utils/src/csp.ts`; not used while developing).
+Scripts may only come from the page itself plus its one inline theme script (allowed by its hash, recomputed on every build); data may only go to the page itself, the API
+(`VITE_API_URL`) and, for the dashboard's file uploads, Supabase storage (`https://*.supabase.co`); pictures may come from Supabase storage. Use `VITE_CSP_EXTRA_HOSTS`
+(comma separated) if storage ever gets a custom domain. The built sites were loaded in a real browser (every public page, the pop-up with pictures, the language switch, all dashboard pages) with **no** violations.
+
 ## Speed
 
 - **Pages load on demand.** Only Home is in the first download; About, Education, Experience, Certificates, Skills, Projects and Contact (and the

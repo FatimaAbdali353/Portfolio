@@ -14,7 +14,7 @@ export function Bullets({
   if (value.en.trim() === '' && value.ar.trim() === '') return null; // nothing written in either language: no heading
   return (
     <section className="space-y-2">
-      <h4 className="font-display text-base font-semibold">{heading}</h4>
+      <h3 className="font-display text-base font-semibold">{heading}</h3>
       {missing ? (
         <p>
           <LocalizedText value={value} />

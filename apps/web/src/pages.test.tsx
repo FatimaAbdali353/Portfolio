@@ -73,8 +73,8 @@ describe('EducationPage', () => {
       ],
     });
     show(<EducationPage />);
-    await screen.findByRole('heading', { level: 3, name: 'Bachelor of ICT' });
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    await screen.findByRole('heading', { level: 2, name: 'Bachelor of ICT' });
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Bachelor of ICT',
       'Diploma',
     ]);
@@ -182,8 +182,8 @@ describe('CertificatesPage', () => {
   it('lists certificates newest first with issuer and date', async () => {
     serve({ certificate: certs });
     show(<CertificatesPage />);
-    await screen.findByRole('heading', { level: 3, name: 'New cert' });
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    await screen.findByRole('heading', { level: 2, name: 'New cert' });
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'New cert',
       'Old cert',
     ]);

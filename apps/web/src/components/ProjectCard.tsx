@@ -37,9 +37,9 @@ export function ProjectCard({ item, onOpen }: { item: PublicItem<'project'>; onO
           </span>
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-lg font-semibold leading-snug">
+          <h2 className="font-display text-lg font-semibold leading-snug">
             <LocalizedText value={data.title} />
-          </h3>
+          </h2>
           {meta ? <p className="mt-1 font-mono text-[0.8125rem] text-muted">{meta}</p> : null}
         </div>
         <StatusBadge status={data.status} />

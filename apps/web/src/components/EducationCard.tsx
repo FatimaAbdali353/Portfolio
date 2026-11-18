@@ -24,9 +24,9 @@ export function EducationCard({ item }: { item: PublicItem<'education'> }) {
           </span>
         </span>
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-semibold leading-snug">
+          <h2 className="font-display text-lg font-semibold leading-snug">
             <LocalizedText value={data.qualification} />
-          </h3>
+          </h2>
           <p className="mt-1 text-[0.9rem] text-muted">
             <LocalizedText value={data.institution} />
           </p>
