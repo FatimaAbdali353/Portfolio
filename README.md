@@ -13,7 +13,8 @@ The product specification is `portfolio-redesign-specification.md`.
 ```bash
 pnpm install
 cp .env.example .env     # fill in values; never commit .env
-pnpm dev                 # web :5173, admin :5174, api :8787
+pnpm dev                 # web :5173, admin :5174, api :8787 (stop with Ctrl+C, never Ctrl+Z)
+pnpm dev:stop            # stops leftover or frozen dev servers, then run pnpm dev again
 pnpm check               # format, lint, typecheck, test, build
 ```
 

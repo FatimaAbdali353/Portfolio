@@ -23,5 +23,8 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
-  { files: ['*.js', '**/*.config.{js,ts}'], extends: [tseslint.configs.disableTypeChecked] },
+  {
+    files: ['*.js', '**/*.mjs', '**/*.config.{js,ts}'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
 );

@@ -6,6 +6,15 @@ yourself. They are never pasted into a chat, and `.env` is never uploaded (it is
 Start the project first: `pnpm dev` (website :5173, dashboard :5174, API :8787). Sign in to the dashboard at http://localhost:5174.
 After changing `.env`, stop `pnpm dev` (Ctrl+C) and start it again.
 
+## If a page keeps spinning or says "could not reach the server"
+
+Almost always an old copy of `pnpm dev` is still holding the ports, or a copy was **frozen**. Pressing **Ctrl+Z** does not stop `pnpm dev`: it freezes it, and a frozen
+server keeps its port but answers nothing. Stop `pnpm dev` with **Ctrl+C**, never Ctrl+Z.
+
+When it has already happened, run **`pnpm dev:stop`** (it finds every leftover website, dashboard and API server of this project, wakes frozen ones and stops them),
+then start again with `pnpm dev` and check that it uses the normal addresses: website 5173, dashboard 5174, API 8787.
+`pnpm dev:stop --list` only shows what it would stop. (If a terminal says `suspended`, typing `fg` and Enter brings it back.)
+
 ## 1. Deployments page (see and roll back website versions)
 
 1. Open https://vercel.com/account/tokens, click **Create Token**, name it `portfolio-dashboard`, choose your team (**fatima353**) as the scope, and an expiry (90 days is fine).

@@ -13,6 +13,7 @@
     "dev:web": "pnpm --filter @portfolio/web dev",
     "dev:admin": "pnpm --filter @portfolio/admin dev",
     "dev:api": "pnpm --filter @portfolio/api dev",
+    "dev:stop": "node scripts/dev-stop.mjs",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
