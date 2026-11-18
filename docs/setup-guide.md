@@ -18,10 +18,15 @@ then start again with `pnpm dev` and check that it uses the normal addresses: we
 ## 1. Deployments page (see and roll back website versions)
 
 1. Open https://vercel.com/account/tokens, click **Create Token**, name it `portfolio-dashboard`, choose your team (**fatima353**) as the scope, and an expiry (90 days is fine).
-2. Copy the token (it is shown once). Open `.env` and paste it after `VERCEL_TOKEN=` (no quotes, no spaces). `VERCEL_TEAM_ID` and `VERCEL_PROJECT_ID` are already filled in.
+   **The token must be allowed to see the website project `fatima-hasan`.** If Vercel lets you limit the token to projects, pick `fatima-hasan` (or all projects). A token limited to the old `portfolio` project
+   cannot see the new projects and the Deployments page then shows an error (Vercel answers "forbidden" or "Project not found").
+2. Copy the token (it is shown once). Open `.env` and paste it after `VERCEL_TOKEN=` (no quotes, no spaces). `VERCEL_TEAM_ID` and `VERCEL_PROJECT_ID` (the website project, `fatima-hasan`) are already filled in.
+   For the live dashboard, put the same token into Vercel > `fatima-hasan-api` > Settings > Environment Variables as `VERCEL_TOKEN` (Production), then redeploy the API.
 3. Restart `pnpm dev`. In the dashboard open **Deployments** and click **Refresh from Vercel**.
-4. You will see versions for Development, Testing and Production. **Production will show "Failed"** for now: the Vercel project still points at the old website layout,
-   so nothing can be rolled back yet. That is expected. Rollback becomes useful once the real website is deployed (see "Going live").
+4. You will see the versions of the website project: Development, Testing and Production. The version marked **Serving visitors now** is the successful production build that visitors get
+   (a failed build is never marked as live). **Roll back to this** points production at an earlier good version, so use it only in an emergency.
+   The list is kept in the shared database. If `VERCEL_PROJECT_ID` is ever changed to another project, delete the old rows (`delete from public.deployments;` in the Supabase SQL editor) and refresh again,
+   otherwise the old project's versions stay in the list for 30 days.
 
 **Live updates (webhook):** this needs the API to be reachable from the internet, so it is done when the API is deployed: in the Vercel project open
 **Settings > Webhooks**, add `https://<your api address>/api/webhooks/vercel`, tick the `deployment.*` events, copy the **secret** Vercel shows, and paste it in the API's

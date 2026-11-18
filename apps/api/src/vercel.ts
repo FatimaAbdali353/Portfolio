@@ -119,9 +119,23 @@ export function createVercelClient(
     },
     async productionDeploymentId() {
       const body = (await call(`/v9/projects/${config.projectId}`)) as {
-        targets?: { production?: { id?: string } };
+        targets?: { production?: { id?: string; readyState?: string } };
       } | null;
-      return body?.targets?.production?.id ?? null;
+      const production = body?.targets?.production;
+      // Vercel names the NEWEST production build here even when it failed. A failed build never serves visitors,
+      // so then the newest successful production version is the live one.
+      if (
+        production?.id &&
+        (production.readyState === undefined || production.readyState === 'READY')
+      ) {
+        return production.id;
+      }
+      const good = parseVercelDeployments(
+        await call(
+          `/v6/deployments?projectId=${config.projectId}&target=production&state=READY&limit=1`,
+        ),
+      );
+      return good[0]?.id ?? null;
     },
     async rollback(deploymentId, description) {
       await call(

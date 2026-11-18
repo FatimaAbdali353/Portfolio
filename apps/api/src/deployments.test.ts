@@ -101,6 +101,53 @@ describe('reading Vercel', () => {
   });
 });
 
+describe('which version is live', () => {
+  const clientWith = (project: unknown, goodList: unknown[] = []) => {
+    const fetcher = vi.fn((input: string | URL | Request) => {
+      const url = new URL(String(input instanceof Request ? input.url : input));
+      const body = url.pathname.startsWith('/v9/projects') ? project : { deployments: goodList };
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    });
+    return {
+      fetcher,
+      client: createVercelClient({ token: 't', teamId: 'team_1', projectId: 'prj_1' }, fetcher),
+    };
+  };
+  const good = {
+    id: 'dpl_good',
+    state: 'READY',
+    created: 1,
+    meta: { githubCommitRef: 'main', githubCommitSha: 's' },
+  };
+
+  it('trusts the production version Vercel names when it built successfully', async () => {
+    const { client, fetcher } = clientWith({
+      targets: { production: { id: 'dpl_live', readyState: 'READY' } },
+    });
+    expect(await client.productionDeploymentId()).toBe('dpl_live');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('never calls a FAILED build the live one: the newest successful production version is', async () => {
+    const { client, fetcher } = clientWith(
+      { targets: { production: { id: 'dpl_failed', readyState: 'ERROR' } } },
+      [good],
+    );
+    expect(await client.productionDeploymentId()).toBe('dpl_good');
+    const second = fetcher.mock.calls[1]?.[0] ?? '';
+    const asked = new URL(second instanceof Request ? second.url : second);
+    expect(asked.searchParams.get('target')).toBe('production');
+    expect(asked.searchParams.get('state')).toBe('READY');
+  });
+
+  it('says nothing is live when no production build ever succeeded', async () => {
+    const { client } = clientWith({
+      targets: { production: { id: 'dpl_failed', readyState: 'ERROR' } },
+    });
+    expect(await client.productionDeploymentId()).toBeNull();
+  });
+});
+
 describe('deployment list and sync', () => {
   it('needs the administrator', async () => {
     const { call } = setup();
