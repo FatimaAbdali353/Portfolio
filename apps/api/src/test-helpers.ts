@@ -12,6 +12,7 @@ import type { VercelClient, VercelDeployment } from './vercel';
 import { VercelError } from './vercel';
 
 export const ADMIN = 'admin@example.com';
+export const signedOutTokens = new Set<string>();
 const fakeAuth: Auth = {
   login: (email, password) =>
     Promise.resolve(
@@ -21,15 +22,21 @@ const fakeAuth: Auth = {
     ),
   verify: (token) =>
     Promise.resolve(
-      token === 'admin-token' || token === 'recovery-token'
-        ? ADMIN
-        : token === 'other-token'
-          ? 'other@example.com'
-          : null,
+      signedOutTokens.has(token)
+        ? null
+        : token === 'admin-token' || token === 'recovery-token'
+          ? ADMIN
+          : token === 'other-token'
+            ? 'other@example.com'
+            : null,
     ),
   sendPasswordReset: () => Promise.resolve(),
   updatePassword: (token, password) =>
     Promise.resolve(token === 'recovery-token' && !password.includes('weak')),
+  signOut: (token) => {
+    signedOutTokens.add(token);
+    return Promise.resolve(true);
+  },
 };
 
 /** A pretend Vercel: tests choose what it lists and see what it was asked to roll back. */
@@ -61,6 +68,7 @@ export function setup(
     webhookSecret?: string;
   } = {},
 ) {
+  signedOutTokens.clear();
   const env = loadEnv({
     APP_ENV: 'uat',
     CORS_ORIGINS: 'http://localhost:5174',

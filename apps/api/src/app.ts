@@ -334,6 +334,7 @@ export function createApp({
   const limiter = rateLimit('admin', 120, 60_000);
   for (const path of [
     '/auth/me',
+    '/auth/logout',
     '/drafts',
     '/drafts/*',
     '/publish/*',
@@ -359,6 +360,14 @@ export function createApp({
   admin.route('/uploads', uploadRoutes({ uploads, storage, store, notify }));
 
   admin.get('/auth/me', (c) => c.json({ email: env.adminEmail }));
+
+  // Real sign-out: the session is ended on the server, so a copied token stops working immediately.
+  admin.post('/auth/logout', async (c) => {
+    const token = c.req.header('Authorization')?.slice(7) ?? '';
+    return (await auth.signOut(token))
+      ? c.body(null, 204)
+      : fail(c, 502, 'signout_failed', 'The session could not be ended on the server');
+  });
 
   admin.get('/drafts', async (c) => {
     const rawType = c.req.query('type');

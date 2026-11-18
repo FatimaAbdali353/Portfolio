@@ -357,6 +357,14 @@ export function buildOpenApiSpec() {
           responses: { '200': { description: 'OK' }, ...errors(401, 403) },
         },
       },
+      '/api/auth/logout': {
+        post: {
+          summary:
+            'Sign out: ends this session on the server, so the access token stops working at once (not only when it expires)',
+          security: bearer,
+          responses: { '204': { description: 'Signed out' }, ...errors(401, 403, 502) },
+        },
+      },
       '/api/drafts': {
         get: {
           summary: 'List content with draft status (optional ?type=)',

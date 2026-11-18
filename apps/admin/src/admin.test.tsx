@@ -85,6 +85,12 @@ describe('signing in', () => {
     fireEvent.click(screen.getByRole('button', { name: /Sign out/ }));
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
     expect(sessionStorage.getItem('portfolio:admin-session')).toBeNull();
+    // The session is ended on the server too, with the token that was valid at that moment.
+    expect(
+      api.calls.some(
+        (c) => c.method === 'POST' && c.path === '/api/auth/logout' && c.auth === 'Bearer tok',
+      ),
+    ).toBe(true);
   });
 
   it('signs out after a quiet period and explains why', async () => {
@@ -97,6 +103,9 @@ describe('signing in', () => {
     });
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
     expect(screen.getByText(/signed out after a long time/)).toBeTruthy();
+    expect(api.calls.some((c) => c.path === '/api/auth/logout' && c.auth === 'Bearer tok')).toBe(
+      true,
+    );
   });
 
   it('activity keeps the sign-in alive', async () => {
@@ -128,6 +137,7 @@ describe('signing in', () => {
     renderAdmin('/');
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
     expect(screen.getByText(/sign-in ran out/)).toBeTruthy();
+    expect(api.calls.some((c) => c.path === '/api/auth/logout')).toBe(false); // the server already refused it: nothing to end
   });
 
   it('has no automated accessibility violations on the sign-in page', async () => {

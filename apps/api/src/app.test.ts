@@ -87,6 +87,23 @@ describe('authentication', () => {
     expect(statuses[5]).toBe(429);
   });
 
+  it('sign-out ends the session on the server: the same token stops working at once', async () => {
+    const { call } = setup();
+    expect((await call('GET', '/api/drafts')).status).toBe(200);
+    expect((await call('POST', '/api/auth/logout')).status).toBe(204);
+    const after = await call('GET', '/api/drafts');
+    expect(after.status).toBe(401);
+    expect((await json(after)).error.code).toBe('unauthorized');
+  });
+
+  it('sign-out needs a valid administrator token and leaves other tokens alone', async () => {
+    const { call } = setup();
+    expect((await call('POST', '/api/auth/logout', undefined, null)).status).toBe(401);
+    expect((await call('POST', '/api/auth/logout', undefined, 'garbage')).status).toBe(401);
+    expect((await call('POST', '/api/auth/logout', undefined, 'other-token')).status).toBe(403);
+    expect((await call('GET', '/api/drafts')).status).toBe(200); // the administrator was not signed out by those
+  });
+
   it('password reset always answers 202', async () => {
     const { call } = setup();
     expect((await call('POST', '/api/auth/reset-password', { email: ADMIN }, null)).status).toBe(

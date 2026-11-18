@@ -120,6 +120,8 @@ export function fakeApi() {
         ? json({ accessToken: 'tok', refreshToken: 'r', expiresIn: 3600 })
         : error(401, 'invalid_credentials', 'Incorrect email or password');
     }
+    if (path === '/api/auth/logout' && method === 'POST')
+      return Promise.resolve(new Response(null, { status: 204 }));
     if (path === '/api/auth/reset-password') return json({ message: 'sent' }, 202);
     if (path === '/api/auth/update-password') {
       if (body?.['accessToken'] !== 'recovery-token') {

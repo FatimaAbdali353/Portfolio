@@ -14,6 +14,8 @@ export interface Auth {
   sendPasswordReset(email: string): Promise<void>;
   /** Sets a new password using the recovery token from the reset email. Returns false if it was refused. */
   updatePassword(accessToken: string, newPassword: string): Promise<boolean>;
+  /** Ends the session this token belongs to, so the token stops working at once (not only when it expires). */
+  signOut(accessToken: string): Promise<boolean>;
 }
 
 export function createSupabaseAuth(url: string, anonKey: string, resetRedirectUrl?: string): Auth {
@@ -44,6 +46,18 @@ export function createSupabaseAuth(url: string, anonKey: string, resetRedirectUr
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ password: newPassword }),
+        });
+        return response.ok;
+      } catch {
+        return false;
+      }
+    },
+    async signOut(accessToken) {
+      // Supabase Auth: POST /auth/v1/logout?scope=local removes the session of this token (and its refresh tokens).
+      try {
+        const response = await fetch(`${url}/auth/v1/logout?scope=local`, {
+          method: 'POST',
+          headers: { apikey: anonKey, Authorization: `Bearer ${accessToken}` },
         });
         return response.ok;
       } catch {

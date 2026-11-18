@@ -44,6 +44,11 @@ export function AuthProvider({
   token.current = session?.token ?? null;
 
   const logout = useCallback((why: SignOutReason = 'manual') => {
+    // Also end the session on the server (best effort), so a copied token stops working at once instead of at its expiry.
+    // Not when the server itself just refused the token ('expired'): there is nothing left to end.
+    if (why !== 'expired' && token.current) {
+      void adminFetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+    }
     clearSession();
     token.current = null;
     setSession(null);
