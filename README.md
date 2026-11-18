@@ -52,5 +52,6 @@ legacy/           previous portfolio, kept for reference only; not part of the w
 - [Design system](docs/design-system.md) and [public website](docs/web-shell.md)
 - [Admin dashboard](docs/admin.md)
 - [AI assistant (MCP server)](docs/mcp.md)
+- [Setup guide: deployments, AI assistant, going live](docs/setup-guide.md)
 - [Visitor analytics](docs/analytics.md)
 - [Search engines, social sharing and speed](docs/seo-and-performance.md)
