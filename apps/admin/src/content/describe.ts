@@ -1,5 +1,5 @@
 import type { ContentEntry } from '@portfolio/types';
-import { SETTING_INFO } from './config';
+import { SETTING_INFO, TYPES } from './config';
 
 type Data = Record<string, unknown>;
 const en = (value: unknown): string =>
@@ -49,4 +49,16 @@ export function describeEntry(
       return { title: info?.label ?? (key || blank), subtitle: '' };
     }
   }
+}
+
+/** Where an item is edited in the dashboard (settings have their own pages; an item in the Trash is handled on the Trash page). */
+export function entryPath(
+  entry: Pick<ContentEntry, 'id' | 'type' | 'draft' | 'published'>,
+  inTrash = false,
+): string {
+  if (inTrash) return '/trash';
+  if (entry.type === 'site_setting') {
+    return `/settings/${String((entry.draft ?? entry.published)?.['key'])}`;
+  }
+  return `/content/${TYPES[entry.type].slug}/${entry.id}`;
 }

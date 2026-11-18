@@ -1,25 +1,23 @@
 import { Link } from 'react-router';
-import { useActivity, useEntries, useProposals } from '../api/hooks';
+import { useActivity, useEntries, useProposals, useTrash } from '../api/hooks';
+import { RecentChanges } from '../components/RecentChanges';
 import { StateBadge } from '../components/StateBadge';
 import { MENU_TYPES, TYPES } from '../content/config';
-import { describeEntry } from '../content/describe';
+import { describeEntry, entryPath } from '../content/describe';
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('en', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+const capitalized = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 /** The home screen: how much of each kind there is, what still needs attention, and what changed lately. */
 export function DashboardPage() {
   const entries = useEntries();
   const activity = useActivity();
+  const trash = useTrash();
   const waiting = useProposals('pending');
   const all = entries.data ?? [];
   const attention = all.filter((e) => e.state !== 'published' || e.missingTranslations.length > 0);
-  const byId = new Map(all.map((e) => [e.id, e]));
+  // Items in the Trash still appear in the change log (as what they were), so they are looked up too.
+  const inTrash = new Set((trash.data ?? []).map((e) => e.id));
+  const byId = new Map([...(trash.data ?? []), ...all].map((e) => [e.id, e]));
 
   return (
     <section className="mx-auto max-w-5xl space-y-10">
@@ -85,10 +83,7 @@ export function DashboardPage() {
               <ul className="space-y-2">
                 {attention.map((entry) => {
                   const { title } = describeEntry(entry);
-                  const link =
-                    entry.type === 'site_setting'
-                      ? `/settings/${String((entry.draft ?? entry.published)?.['key'])}`
-                      : `/content/${TYPES[entry.type].slug}/${entry.id}`;
+                  const link = entryPath(entry);
                   return (
                     <li
                       key={entry.id}
@@ -119,22 +114,18 @@ export function DashboardPage() {
         <h2 id="recent" className="font-display text-xl font-semibold">
           Recent changes
         </h2>
-        {activity.data?.length === 0 ? <p className="text-muted">No changes yet.</p> : null}
-        <ul className="space-y-2">
-          {activity.data?.map((change) => {
-            const entry = byId.get(change.entryId);
-            return (
-              <li key={change.id} className="flex flex-wrap justify-between gap-2 text-sm">
-                <span>
-                  <span className="font-medium capitalize">{change.action}</span>{' '}
-                  {entry ? describeEntry(entry).title : 'an item'}
-                  <span className="text-muted"> · {change.source}</span>
-                </span>
-                <span className="text-muted">{when(change.createdAt)}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <RecentChanges
+          changes={activity.data ?? []}
+          find={(id) => {
+            const entry = byId.get(id);
+            if (!entry) return undefined;
+            return {
+              title: describeEntry(entry).title,
+              kind: capitalized(TYPES[entry.type].singular),
+              to: entryPath(entry, inTrash.has(id)),
+            };
+          }}
+        />
       </section>
     </section>
   );

@@ -11,7 +11,7 @@ development proxy, so no CORS settings are needed locally).
   - The sign-in lives in `sessionStorage` (gone when the tab closes), is discarded after **30 minutes without activity** and when the token expires,
     and any `401` from the API signs out. The refresh token is never kept. `auth/AuthProvider.tsx`, `auth/session.ts`.
   - The new-password page that the reset email links to is **not built yet** (planned for 5C).
-- **Dashboard:** count per kind, what needs attention (not published, or missing a translation), recent changes.
+- **Dashboard:** count per kind, what needs attention (not published, or missing a translation), recent changes. Recent changes are grouped by day (Today, Yesterday, then dates); each item is **one row** with its kind, who changed it (Dashboard, AI assistant, Restore, System), the time, a link to open it, and what happened as colored steps in order (Created, Updated, Published, Moved to Trash, ...). Ten rows are shown first, then "Show more". The grouping lives in `content/activity.ts` (tested in `activity.test.tsx`).
 - **Lists** for projects, experience, education, certificates, skills, skill categories, About cards and contact links: state (Draft / Published /
   Unpublished changes), missing translations, last update, Trash (after confirming).
 - **One edit form for every kind** (`content/config.ts` describes the fields; `components/Fields.tsx` draws them):
