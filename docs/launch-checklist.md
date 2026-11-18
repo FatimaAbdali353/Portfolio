@@ -76,6 +76,7 @@ Look at the Website errors page: it should stay empty.
 website https://fatima-hasan.vercel.app (every page answers; `robots.txt` allows indexing and lists the sitemap; sitemap, social card, portrait and CV file load; content comes from the API; English and Arabic both work and Arabic is remembered after a reload),
 dashboard https://fatima-hasan-admin.vercel.app (sign-in page, hidden from search engines), API https://fatima-hasan-api.vercel.app (health, database, CORS limited to the two sites, sign-in required, cron secret required).
 The website's "Ignored Build Step" was removed at launch. After launch: `VERCEL_TOKEN` was added to the API project in Vercel (Production) and the API was redeployed on 18 November 2026, so the Deployments page can list versions and roll production back. The optional webhook needs a paid Vercel plan and is not set up.
+Later releases on 18 November 2026 (each fast-forwarded from `dev` to `main`): the Deployments page fix (`WEBSITE_PROJECT_ID`, `cca8f86`) and the real server-side sign-out plus the documented `picomatch` audit exception (`9811d95`). All three production builds succeeded each time and the live checks passed.
 Note: automated test visits made on launch day were counted in Analytics (the numbers are small and drown in real traffic; they can be deleted on request).
 
 1. Make sure `uat` is green in CI and you are happy with it.
