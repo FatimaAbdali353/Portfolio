@@ -17,7 +17,7 @@ except production); a secret scanner; accessibility checks; backups (`pnpm backu
   - A separate testing project can be added later (it needs a copy tool for content and pictures, which has not been built).
   - **Check the plan:** Supabase free projects pause after about a week without activity, which would take the live site down. Pick a plan that suits a live site, or accept the risk.
 - **Free `vercel.app` addresses first.** A custom domain can be added later (Vercel > project > Settings > Domains); then update the addresses listed in step 4.
-- **The security advisory (`picomatch`): wait.** GitHub's audit step stays red until a fixed version exists.
+- **The security advisory (`picomatch`): ignored on purpose (decided 18 November 2026, first "wait", then "ignore").** `GHSA-fc5q-39xc-vjpf` is listed under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml` with the reason, so the audit step is green and a future real failure shows. **Remove the entry when `picomatch` 4.0.8 or newer is published** (`docs/security.md`, open item 1).
 
 ## 2. Supabase (the existing project)
 

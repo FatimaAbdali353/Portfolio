@@ -5,3 +5,12 @@ packages:
 # pnpm 11 blocks dependency build scripts unless approved explicitly.
 allowBuilds:
   esbuild: true
+
+# Deliberate, temporary exception for the dependency audit (CI step "Dependency audit").
+# GHSA-fc5q-39xc-vjpf: picomatch <= 4.0.7 can be slowed down (ReDoS) by crafted glob patterns. The advisory says it is fixed in 4.0.8,
+# which is not on npm yet. It is only reached through typescript-eslint > tinyglobby > picomatch, i.e. the developer tools that
+# check our own code; it never ships in the website, dashboard or API. Added 18 November 2026.
+# REMOVE this entry as soon as `npm view picomatch version` shows 4.0.8 or newer (then `pnpm update picomatch -r`).
+auditConfig:
+  ignoreGhsas:
+    - GHSA-fc5q-39xc-vjpf

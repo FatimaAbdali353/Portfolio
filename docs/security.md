@@ -26,8 +26,7 @@ unless it says otherwise.
 
 ## Open items (honest list)
 
-1. **A security advisory in a build tool (`picomatch`, high severity)** makes the audit step red. It is used only while building, never on the live site, and no fixed
-   version exists yet. Decision pending (ignore it with a written reason, or wait).
+1. **One advisory is ignored on purpose: `picomatch` (`GHSA-fc5q-39xc-vjpf`, high severity, a slowdown by crafted glob patterns).** It is reached only through `typescript-eslint`, the tool that checks our own code, never in the website, dashboard or API. The advisory names 4.0.8 as the fix, which is not published yet (checked 18 November 2026). The entry lives in `pnpm-workspace.yaml` (`auditConfig.ignoreGhsas`) with the reason. **To end the exception:** when `npm view picomatch version` shows 4.0.8 or newer, run `pnpm update picomatch -r`, delete the `auditConfig` block, and check `pnpm audit --audit-level high` still passes. Any other advisory still fails the audit.
 2. **Rate limits are kept in each server's memory.** On serverless hosting every running copy counts separately, so they are a brake, not a guarantee. A shared store
    (for example Upstash) would fix that. The biggest risk it covers is guessing the administrator password; use a long, unique password.
 3. **No second sign-in step (MFA) for the administrator.** Supabase Auth supports it; turning it on needs a small dashboard addition.
