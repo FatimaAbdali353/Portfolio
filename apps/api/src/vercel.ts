@@ -90,6 +90,10 @@ export interface VercelConfig {
 
 export class VercelError extends Error {}
 
+/** What the dashboard shows when Vercel says the token may not do this (usually: it was limited to another project). */
+export const TOKEN_REFUSED =
+  'Vercel refused the access token for the website project. Create a token that can see the project "fatima-hasan" (docs/setup-guide.md, section 1), save it as VERCEL_TOKEN (in .env and in the API project on Vercel) and restart or redeploy the API.';
+
 /** The real Vercel connection (REST API). Every request carries the secret token, which never leaves the server. */
 export function createVercelClient(
   config: VercelConfig,
@@ -107,6 +111,11 @@ export function createVercelClient(
     const body: unknown = await response.json().catch(() => null);
     if (!response.ok) {
       const message = (body as { error?: { message?: string } } | null)?.error?.message;
+      if (response.status === 401 || response.status === 403) {
+        throw new VercelError(
+          message ? `${TOKEN_REFUSED} (Vercel said: ${message})` : TOKEN_REFUSED,
+        );
+      }
       throw new VercelError(message ?? `Vercel answered ${String(response.status)}`);
     }
     return body;

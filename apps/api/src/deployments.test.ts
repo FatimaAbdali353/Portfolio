@@ -101,6 +101,41 @@ describe('reading Vercel', () => {
   });
 });
 
+describe('when Vercel refuses the token', () => {
+  it('explains what to do instead of repeating the short Vercel sentence, and keeps what Vercel said', async () => {
+    const refuse = (status: number) =>
+      createVercelClient(
+        { token: 't', teamId: 'team_1', projectId: 'prj_1' },
+        vi.fn(() =>
+          Promise.resolve(
+            new Response(
+              JSON.stringify({
+                error: { message: "You don't have permission to list the deployment." },
+              }),
+              { status },
+            ),
+          ),
+        ),
+      );
+    for (const status of [401, 403]) {
+      await expect(refuse(status).listDeployments(5)).rejects.toThrow(
+        /Create a token that can see the project "fatima-hasan"/,
+      );
+      await expect(refuse(status).listDeployments(5)).rejects.toThrow(
+        /Vercel said: You don't have permission/,
+      );
+    }
+  });
+
+  it('leaves other Vercel problems as they were', async () => {
+    const client = createVercelClient(
+      { token: 't', teamId: 'team_1', projectId: 'prj_1' },
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 500 }))),
+    );
+    await expect(client.listDeployments(5)).rejects.toThrow('Vercel answered 500');
+  });
+});
+
 describe('which version is live', () => {
   const clientWith = (project: unknown, goodList: unknown[] = []) => {
     const fetcher = vi.fn((input: string | URL | Request) => {
