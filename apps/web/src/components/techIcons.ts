@@ -1,13 +1,25 @@
-import { Code, Database } from 'lucide-react';
+import {
+  AppWindow,
+  ArrowLeftRight,
+  Code,
+  Database,
+  DatabaseZap,
+  HardDrive,
+  RadioTower,
+} from 'lucide-react';
 import type { ComponentType } from 'react';
-import { FaJava } from 'react-icons/fa';
+import { FaAws, FaJava } from 'react-icons/fa';
+import { GrOracle } from 'react-icons/gr';
 import { RiOpenaiFill } from 'react-icons/ri';
 import {
   SiAngular,
   SiBootstrap,
+  SiCss,
   SiDocker,
   SiDotnet,
   SiFirebase,
+  SiGithub,
+  SiHtml5,
   SiJavascript,
   SiMysql,
   SiOdoo,
@@ -19,6 +31,7 @@ import {
   SiSharp,
   SiSwift,
   SiTypescript,
+  SiUnity,
   SiXml,
 } from 'react-icons/si';
 
@@ -47,6 +60,19 @@ const ICONS: Record<string, IconComponent> = {
   openai: RiOpenaiFill,
   scss: SiSass,
   xml: SiXml,
+  github: SiGithub,
+  unity: SiUnity,
+  html: SiHtml5,
+  css: SiCss,
+  aws: FaAws,
+  oracle: GrOracle,
+  // The icon libraries have no logo for these, so each gets a clear symbol of what it is.
+  amazons3: HardDrive, // file storage
+  sql: Database,
+  plsql: DatabaseZap, // Oracle's database programming language
+  winforms: AppWindow, // Windows desktop applications
+  ajax: ArrowLeftRight, // the page exchanging data with the server
+  signalr: RadioTower, // real-time messages
 };
 
 /** The logo for a technology key (see `slug` in the importer), or a neutral code icon when there is none. */

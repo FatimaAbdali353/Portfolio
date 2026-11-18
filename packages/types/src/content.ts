@@ -35,6 +35,18 @@ export const TECH_ICON_KEYS = [
   'openai',
   'scss',
   'xml',
+  'github',
+  'unity',
+  'html',
+  'css',
+  'aws',
+  'oracle',
+  'amazons3',
+  'sql',
+  'plsql',
+  'winforms',
+  'ajax',
+  'signalr',
 ] as const;
 
 export const contentTypeSchema = z.enum(CONTENT_TYPES);

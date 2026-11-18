@@ -86,6 +86,7 @@ SEO metadata beyond titles and the loading placeholder for direct page loads.
   only when the owner gave a verification link. There is no download of the original file. Empty until certificates are added.
 - **Skills:** a category list at the start edge (All or one category) and a grid of logos grouped by category. No percentages or levels. Categories
   with no skills are hidden. Skill names stay left-to-right.
+  **Logos:** each skill's `icon` name is looked up in `apps/web/src/components/techIcons.ts`; a name it does not know shows a plain code symbol. The same names (`TECH_ICON_KEYS` in `packages/types`) are what the dashboard offers in the logo list, and a test (`apps/web/src/techIcons.test.ts`) fails if a listed name has no picture. **To add a technology:** add its name to `TECH_ICON_KEYS` and a picture to `techIcons.ts` (use a brand logo from `react-icons` when one exists, otherwise a clear symbol from `lucide-react`).
 - **Contact:** one icon card per channel in a fixed order (email, LinkedIn, GitHub, phone). GitHub and LinkedIn open in a new tab with
   `rel="noopener noreferrer"`. The phone number is not in the page until "Show phone number" is used, then it becomes a `tel:` link.
 - **Footer:** "(c) year name. All rights reserved." from the `copyright_name` and `copyright_year` settings, with built-in fallbacks.
