@@ -16,6 +16,7 @@ import { BackToTop } from './BackToTop';
 import { BottomNav } from './BottomNav';
 import { Footer } from './Footer';
 import { PageTransition } from './PageTransition';
+import { loadPage } from './loadPage';
 import { SideNav } from './SideNav';
 
 /**
@@ -23,7 +24,7 @@ import { SideNav } from './SideNav';
  * The decoration (animated background and custom cursor) is also loaded separately, after the page has been drawn.
  */
 const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
-  lazy(async () => ({ default: (await load())[name] }));
+  lazy(() => loadPage(load, name));
 const AboutPage = page(() => import('../pages/AboutPage'), 'AboutPage');
 const CertificatesPage = page(() => import('../pages/CertificatesPage'), 'CertificatesPage');
 const ContactPage = page(() => import('../pages/ContactPage'), 'ContactPage');

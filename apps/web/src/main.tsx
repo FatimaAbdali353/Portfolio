@@ -12,6 +12,9 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import { createQueryClient } from './api/queries';
 import { App } from './App';
+import { watchForNewVersion } from './newVersion';
+
+watchForNewVersion(); // a tab left open during a release loads the new version instead of showing an error
 
 const queryClient = createQueryClient();
 

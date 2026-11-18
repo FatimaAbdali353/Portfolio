@@ -13,6 +13,7 @@
 2. **A content mistake:** open the item > History > Restore the old version as a draft > Publish.
 3. **Need time to fix something:** Dashboard > Settings > Maintenance mode. Visitors see a "back soon" page; the dashboard keeps working. Turn it off the same way.
 4. **Errors reported by the site:** Dashboard > Website errors.
+   Right after a release you may see a few errors such as `'text/html' is not a valid JavaScript MIME type` or `Failed to fetch dynamically imported module`. They come from a browser tab that was **already open on the old version**: the old page file no longer exists after the release. Since 18 November 2026 the website reloads such a tab by itself once (`apps/web/src/newVersion.ts`, tested), so visitors no longer see "Something went wrong". A few such lines in the minutes after a release are normal; clear them with "Clear". Lines that keep coming long after a release are not this effect.
 5. **The dashboard cannot reach the server on your computer:** run `pnpm dev:stop`, then `pnpm dev`. (Stop `pnpm dev` with Ctrl+C, never Ctrl+Z.)
 
 ## Routine
