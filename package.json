@@ -13,6 +13,8 @@
     "dev:web": "pnpm --filter @portfolio/web dev",
     "dev:admin": "pnpm --filter @portfolio/admin dev",
     "dev:api": "pnpm --filter @portfolio/api dev",
+    "dev:stop": "node scripts/dev-stop.mjs",
+    "backup": "pnpm --filter @portfolio/api export:content",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
@@ -20,16 +22,21 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:db": "tests/db/run.sh",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && vitest run tests/secrets.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.12",
     "eslint": "^9.0.0",
     "eslint-plugin-react-hooks": "^5.0.0",
     "globals": "^15.0.0",
+    "jsdom": "^31.0.1",
     "prettier": "^3.3.0",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.0.0",
-    "vitest": "^2.1.0"
+    "vitest": "^5.1.0",
+    "vitest-axe": "^0.1.0"
   }
 }

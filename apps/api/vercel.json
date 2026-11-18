@@ -1,0 +1,6 @@
+{
+  "buildCommand": "pnpm --filter @portfolio/api bundle",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "functions": { "api/index.mjs": { "maxDuration": 30 } },
+  "crons": [{ "path": "/api/cron/purge", "schedule": "0 3 * * *" }]
+}

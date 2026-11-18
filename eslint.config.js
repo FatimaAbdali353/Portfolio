@@ -4,7 +4,15 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/coverage/**', 'legacy/**', '**/node_modules/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/coverage/**',
+      'legacy/**',
+      '**/node_modules/**',
+      'apps/api/bundle/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
@@ -23,5 +31,8 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
-  { files: ['*.js', '**/*.config.{js,ts}'], extends: [tseslint.configs.disableTypeChecked] },
+  {
+    files: ['*.js', '**/*.mjs', '**/*.config.{js,ts}'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
 );

@@ -18,3 +18,9 @@ legacy/backend/
 
 # local Claude Code settings
 .claude/settings.local.json
+
+# visual-check artifacts
+shots/
+backups/
+apps/api/bundle/
+.playwright-mcp/

@@ -1,70 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument -- tests read untyped JSON response bodies */
 import { healthResponseSchema } from '@portfolio/types';
 import { describe, expect, it } from 'vitest';
-import type { Auth } from './auth';
-import { createApp } from './app';
-import { loadEnv } from './env';
-import { createMemoryStore } from './memory-store';
 import { buildOpenApiSpec } from './openapi';
-
-const ADMIN = 'admin@example.com';
-const fakeAuth: Auth = {
-  login: (email, password) =>
-    Promise.resolve(
-      email === ADMIN && password === 'correct'
-        ? { accessToken: 'admin-token', refreshToken: 'r', expiresIn: 3600 }
-        : null,
-    ),
-  verify: (token) =>
-    Promise.resolve(
-      token === 'admin-token' ? ADMIN : token === 'other-token' ? 'other@example.com' : null,
-    ),
-  sendPasswordReset: () => Promise.resolve(),
-};
-
-function setup() {
-  const env = loadEnv({
-    APP_ENV: 'uat',
-    CORS_ORIGINS: 'http://localhost:5174',
-    ADMIN_EMAIL: ADMIN,
-  });
-  const app = createApp({ env, store: createMemoryStore(), auth: fakeAuth });
-  const call = (
-    method: string,
-    path: string,
-    body?: unknown,
-    token: string | null = 'admin-token',
-    headers: Record<string, string> = {},
-  ) =>
-    app.request(path, {
-      method,
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...headers,
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-  return { app, call };
-}
-
-const t = (en: string, ar: string) => ({ en, ar });
-const validProject = {
-  title: t('Site', 'موقع'),
-  shortDescription: t('Short', 'قصير'),
-  description: t('Long', 'طويل'),
-  status: 'completed',
-  categories: ['web'],
-  technologies: [{ name: 'React' }],
-  features: [],
-  role: t('Dev', 'مطور'),
-  challenges: t('', ''),
-  githubUrl: 'https://github.com/x/y',
-  liveDemoUrl: 'https://example.com',
-  featured: false,
-  screenshotIds: [],
-};
-const json = async (res: Response) => (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped test JSON
+import { ADMIN, json, setup, t, validProject } from './test-helpers';
 
 describe('public API', () => {
   it('health returns a valid payload', async () => {
@@ -284,8 +222,13 @@ describe('API documentation inputs', () => {
       Record<string, { requestBody?: unknown }>
     >;
     const needBody = [
+      ['/api/errors', 'post'],
       ['/api/auth/login', 'post'],
       ['/api/auth/reset-password', 'post'],
+      ['/api/auth/update-password', 'post'],
+      ['/api/reorder', 'post'],
+      ['/api/analytics/pageview', 'post'],
+      ['/api/deployments/{id}/rollback', 'post'],
       ['/api/drafts', 'post'],
       ['/api/drafts/{id}', 'put'],
       ['/api/history/{id}/restore', 'post'],

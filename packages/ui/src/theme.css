@@ -1,0 +1,532 @@
+/*
+ * Design tokens: 2 palettes x 2 themes. Every combination is contrast-checked in theme.test.ts
+ * (text >= 4.5:1, focus ring and control borders >= 3:1). Attribute selectors apply on ANY element,
+ * so previews can nest e.g. <section data-theme="light" data-palette="amber-orange">.
+ *
+ * Direction rule: use logical utilities only (ms-*, me-*, ps-*, pe-*, start-*, end-*, text-start).
+ * Never ml-/mr-/pl-/pr-/left-/right-/text-left/text-right; a test enforces this so Arabic (RTL) just works.
+ */
+
+/* Default before JavaScript runs: dark, purple & pink. */
+:root,
+[data-theme='dark'][data-palette='purple-pink'] {
+  color-scheme: dark;
+  --background: #171321;
+  --surface: #201a31;
+  --foreground: #f3effa;
+  --muted-foreground: #b8aecd;
+  --primary: #a78bfa;
+  --primary-foreground: #171321;
+  --secondary: #ec78b9;
+  --ring: #d8b4fe;
+  --border: #4a3f68;
+  --border-strong: #7d71a3;
+  /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
+  --glow: 167 139 250;
+  --glow-2: 236 120 185;
+  --status-done: #4ade80;
+  --status-failed: #f87171;
+  --status-progress: #60a5fa;
+  --status-planned: #fbbf24;
+}
+[data-theme='light'][data-palette='purple-pink'] {
+  color-scheme: light;
+  --background: #faf8ff;
+  --surface: #ffffff;
+  --foreground: #1d1730;
+  --muted-foreground: #5b5272;
+  --primary: #6b46d9;
+  --primary-foreground: #ffffff;
+  --secondary: #b02f7c;
+  --ring: #6b46d9;
+  --border: #d9d2ea;
+  --border-strong: #8f83b0;
+  /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
+  --glow: 107 70 217;
+  --glow-2: 176 47 124;
+  --status-done: #166534;
+  --status-failed: #b91c1c;
+  --status-progress: #1d4ed8;
+  --status-planned: #92400e;
+}
+[data-theme='dark'][data-palette='amber-orange'] {
+  color-scheme: dark;
+  --background: #171a20;
+  --surface: #20242c;
+  --foreground: #f5f2ec;
+  --muted-foreground: #b7b3a9;
+  --primary: #e6a756;
+  --primary-foreground: #171a20;
+  --secondary: #ff8066;
+  --ring: #f4c58b;
+  --border: #3a4049;
+  --border-strong: #7f8796;
+  /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
+  --glow: 230 167 86;
+  --glow-2: 255 128 102;
+  --status-done: #4ade80;
+  --status-failed: #f87171;
+  --status-progress: #60a5fa;
+  --status-planned: #fbbf24;
+}
+[data-theme='light'][data-palette='amber-orange'] {
+  color-scheme: light;
+  --background: #fbf8f3;
+  --surface: #ffffff;
+  --foreground: #231f18;
+  --muted-foreground: #625a4d;
+  --primary: #955409;
+  --primary-foreground: #ffffff;
+  --secondary: #b8341a;
+  --ring: #955409;
+  --border: #e5ddcf;
+  --border-strong: #968a74;
+  /* Glow: the accent color as an R G B triple (must match --primary / --secondary; theme.test.ts checks). */
+  --glow: 149 84 9;
+  --glow-2: 184 52 26;
+  --status-done: #166534;
+  --status-failed: #b91c1c;
+  --status-progress: #1d4ed8;
+  --status-planned: #92400e;
+}
+
+/* Glow strength: strong in dark mode, a gentle colored shadow in light mode. */
+[data-theme='dark'] {
+  --glow-a: 0.62;
+  --glow-a-hover: 0.85;
+  /* How much accent color tints the body of neon buttons (rest / hover). Checked for readability in theme.test.ts. */
+  --tint: 10%;
+  --tint-hover: 18%;
+}
+[data-theme='light'] {
+  --glow-a: 0.16;
+  --glow-a-hover: 0.3;
+  --tint: 6%;
+  --tint-hover: 9%;
+}
+:root {
+  --glow-a: 0.62;
+  --glow-a-hover: 0.85;
+  --tint: 10%;
+  --tint-hover: 18%;
+}
+
+/* Fonts: Latin headings Sora, body Inter, code JetBrains Mono, Arabic IBM Plex Sans Arabic. */
+:root {
+  --font-body: 'Inter Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-heading: 'Sora Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-code:
+    'JetBrains Mono Variable', 'IBM Plex Sans Arabic', ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+}
+:lang(ar) {
+  --font-body: 'IBM Plex Sans Arabic', 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'IBM Plex Sans Arabic', 'Sora Variable', system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-ring: var(--ring);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --font-mono: var(--font-code);
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  :lang(ar) body,
+  :lang(ar).body-copy {
+    line-height: 1.85;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+  :lang(ar) h1,
+  :lang(ar) h2,
+  :lang(ar) h3,
+  :lang(ar) h4 {
+    letter-spacing: 0;
+  }
+  /* Visible keyboard focus everywhere (3:1 against every background; see theme.test.ts). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  /* Respect the operating system's "reduce motion" setting. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * Interaction effects: a neon outline. A thin bright accent border, accent-colored code-style text on a
+ * dark tinted body, a tight glow hugging the edge, a faint inner glow and a subtle scanline texture.
+ * Colors come from the tokens above, so everything follows palette and theme (strong glow in dark mode,
+ * gentle in light mode). Movement only runs when the visitor has NOT asked for reduced motion.
+ */
+@layer components {
+  /* --fx is the accent this element glows with; .fx-neon-2 switches to the palette's second accent. */
+  .fx-neon {
+    --fx: var(--primary);
+    --fx-rgb: var(--glow);
+    --fx-a: var(--glow-a);
+    --fx-a-hover: var(--glow-a-hover);
+    /* The second accent: the border fades from --fx to --fx-2, and the glow carries both colors. */
+    --fx-2: var(--secondary);
+    --fx2-rgb: var(--glow-2);
+    position: relative;
+    border: 2px solid transparent;
+    color: var(--fx);
+    font-family: var(--font-code);
+    letter-spacing: 0.02em;
+    background-color: color-mix(in srgb, var(--fx) var(--tint), transparent);
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgb(var(--fx-rgb) / 0.07) 0,
+      rgb(var(--fx-rgb) / 0.07) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    text-shadow: 0 0 10px rgb(var(--fx-rgb) / calc(var(--fx-a) * 0.7));
+    box-shadow:
+      0 0 10px 0 rgb(var(--fx-rgb) / var(--fx-a)),
+      0 0 30px -6px rgb(var(--fx2-rgb) / calc(var(--fx-a) * 0.7)),
+      inset 0 0 14px -4px rgb(var(--fx-rgb) / calc(var(--fx-a) * 0.55));
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.3s ease,
+      background-color 0.25s ease,
+      text-shadow 0.3s ease;
+  }
+  /* The outline variant leads with the second accent and fades into the first. */
+  .fx-neon-2 {
+    --fx: var(--secondary);
+    --fx-rgb: var(--glow-2);
+    --fx-2: var(--primary);
+    --fx2-rgb: var(--glow);
+  }
+  /* The gradient border: a ring drawn on top, cut out so only the 2px edge shows. */
+  .fx-neon::before,
+  .fx-card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--fx, var(--primary)), var(--fx-2, var(--secondary)));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .fx-card::before {
+    inset: -1px;
+    padding: 1px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .fx-card:hover::before,
+  .fx-card:focus-within::before {
+    opacity: 1;
+  }
+  .fx-neon:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: color-mix(in srgb, var(--fx) var(--tint-hover), transparent);
+    text-shadow: 0 0 14px rgb(var(--fx-rgb) / var(--fx-a-hover));
+    box-shadow:
+      0 0 16px 1px rgb(var(--fx-rgb) / var(--fx-a-hover)),
+      0 0 46px -4px rgb(var(--fx2-rgb) / calc(var(--fx-a-hover) * 0.7)),
+      inset 0 0 20px -2px rgb(var(--fx-rgb) / calc(var(--fx-a-hover) * 0.55));
+  }
+  .fx-neon:disabled,
+  .fx-neon[aria-disabled='true'] {
+    box-shadow: none;
+    text-shadow: none;
+    background-image: none;
+  }
+
+  /* Quiet buttons: plain at rest, they light up when pointed at. */
+  .fx-lit {
+    font-family: var(--font-code);
+    letter-spacing: 0.02em;
+    border: 2px solid transparent;
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.3s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      background-color 0.25s ease,
+      text-shadow 0.3s ease;
+  }
+  .fx-lit:hover:not(:disabled) {
+    color: var(--primary);
+    background-color: color-mix(in srgb, var(--primary) var(--tint), transparent);
+    text-shadow: 0 0 12px rgb(var(--glow) / var(--glow-a));
+  }
+  /* Neutral outlined button that turns neon on hover. */
+  .fx-lit-border {
+    border-color: var(--border-strong);
+  }
+  .fx-lit-border:hover:not(:disabled) {
+    border-color: var(--primary);
+    box-shadow:
+      0 0 12px 0 rgb(var(--glow) / var(--glow-a)),
+      inset 0 0 12px -4px rgb(var(--glow) / calc(var(--glow-a) * 0.55));
+  }
+
+  /* A small lift when pointed at. */
+  .fx-lift {
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.3s ease,
+      background-color 0.25s ease,
+      border-color 0.2s ease;
+  }
+
+  /* Form fields: border warms on hover; on focus it glows tightly next to the normal focus ring. */
+  .fx-field {
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.3s ease,
+      background-color 0.2s ease;
+  }
+  .fx-field:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--primary) 70%, var(--border-strong));
+  }
+  .fx-field:focus {
+    border-color: var(--primary);
+    box-shadow:
+      0 0 10px 0 rgb(var(--glow) / var(--glow-a)),
+      0 0 26px -6px rgb(var(--glow) / calc(var(--glow-a) * 0.6)),
+      inset 0 0 12px -4px rgb(var(--glow) / calc(var(--glow-a) * 0.5));
+  }
+
+  /* Cards: the edge lights up and the card rises when pointed at (or focused by keyboard). */
+  .fx-card {
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.3s ease,
+      border-color 0.2s ease;
+  }
+  .fx-card:hover,
+  .fx-card:focus-within {
+    border-color: transparent;
+    box-shadow:
+      0 0 14px 0 rgb(var(--glow) / var(--glow-a)),
+      0 0 40px -8px rgb(var(--glow-2) / calc(var(--glow-a) * 0.7)),
+      inset 0 0 18px -6px rgb(var(--glow) / calc(var(--glow-a) * 0.45));
+  }
+
+  /* A faint horizontal scanline texture, like an old terminal screen. Add to a card for the "code" feel. */
+  .fx-scan {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgb(var(--glow) / 0.045) 0,
+      rgb(var(--glow) / 0.045) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fx-lift:hover:not(:disabled, [aria-disabled='true']) {
+      transform: translateY(-2px);
+    }
+    .fx-lift:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+    .fx-card:hover {
+      transform: translateY(-4px);
+    }
+    /* While pointed at, the neon edge slowly breathes. */
+    .fx-neon:hover:not(:disabled, [aria-disabled='true']) {
+      animation: neon-breathe 2.4s ease-in-out infinite;
+    }
+    @keyframes neon-breathe {
+      50% {
+        box-shadow:
+          0 0 22px 2px rgb(var(--fx-rgb) / var(--fx-a-hover)),
+          0 0 58px -2px rgb(var(--fx2-rgb) / calc(var(--fx-a-hover) * 0.75)),
+          inset 0 0 24px 0 rgb(var(--fx-rgb) / calc(var(--fx-a-hover) * 0.6));
+      }
+    }
+  }
+}
+
+/* Gentle idle motion for illustrations. Only when the visitor has NOT asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-float {
+    animation: fx-float 6s ease-in-out infinite;
+  }
+  .fx-blink {
+    animation: fx-blink 1.6s ease-in-out infinite;
+  }
+  @keyframes fx-float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes fx-blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+}
+
+/* Custom cursor (desktop with a mouse only; the page adds the class). Text fields keep the normal text cursor. */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+html.custom-cursor
+  :is(
+    input:not([type='button'], [type='submit'], [type='checkbox'], [type='radio']),
+    textarea,
+    [contenteditable='true']
+  ) {
+  cursor: text !important;
+}
+
+/* Hide the scrollbar on the sideways-scrolling mobile navigation (it still scrolls). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Status pill (Completed / In progress / Planned): a colored dot, border and soft tint. The words are always written, color is only a hint. */
+.status-pill {
+  --st: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--st) 55%, transparent);
+  background-color: color-mix(in srgb, var(--st) 14%, transparent);
+  color: var(--st);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.status-pill::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--st);
+}
+.status-pill[data-status='completed'] {
+  --st: var(--status-done);
+}
+.status-pill[data-status='in_progress'] {
+  --st: var(--status-progress);
+}
+.status-pill[data-status='planned'] {
+  --st: var(--status-planned);
+}
+.status-pill[data-status='failed'] {
+  --st: var(--status-failed);
+}
+@media (forced-colors: active) {
+  .status-pill {
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+}
+
+/* Arabic text set in the code font gets odd gaps between words, so it uses the Arabic body font instead (Latin-only items such as technology names are marked dir="ltr" and keep the code font). */
+:lang(ar) .font-mono:not([dir='ltr']) {
+  font-family: var(--font-body);
+}
+
+/* Arabic buttons: no letter spacing (it breaks the joined letters) and the Arabic body font (the code font's wide space looks odd between words). */
+:lang(ar) .fx-neon,
+:lang(ar) .fx-lit {
+  letter-spacing: 0;
+  font-family: var(--font-body);
+}
+
+/* Pop-ups (modals): a quick fade for the backdrop and a small rise for the card. Only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-overlay[data-state='open'] {
+    animation: fx-fade 0.2s ease-out;
+  }
+  .fx-dialog[data-state='open'] {
+    animation: fx-rise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes fx-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fx-rise {
+    from {
+      opacity: 0;
+      margin-top: 18px;
+    }
+  }
+}
+
+/* Gradient page titles and rings: the two palette colors side by side, so the palette never looks like a single color. */
+.fx-title {
+  /* Shrink to the text, so the gradient runs across the WORDS and reaches the second color. */
+  width: fit-content;
+  max-width: 100%;
+  background-image: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.fx-ring {
+  padding: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+.fx-dot {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+/* High-contrast mode replaces colors, so the text must not stay transparent. */
+@media (forced-colors: active) {
+  .fx-title {
+    background: none;
+    color: CanvasText;
+  }
+}

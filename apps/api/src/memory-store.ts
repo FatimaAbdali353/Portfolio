@@ -44,6 +44,13 @@ export function createMemoryStore(): ContentStore {
       Promise.resolve(
         [...entries.values()].filter((e) => !e.deletedAt && (!type || e.type === type)),
       ),
+    reorder(ids) {
+      ids.forEach((id, index) => {
+        const entry = entries.get(id);
+        if (entry && !entry.deletedAt) entry.sortOrder = index;
+      });
+      return Promise.resolve();
+    },
     get: (id) => Promise.resolve(entries.get(id) ?? null),
     saveDraft(id, type: ContentType, data, source) {
       if (id === null) {

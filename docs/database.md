@@ -27,6 +27,11 @@ the source (`dashboard`, `mcp`, `restore`, `system`). MCP changes therefore appe
 `purge_expired()` performs the cleanup; it still has to be scheduled (Vercel Cron or pg_cron).
 Visitor analytics is a later migration, kept separate from `error_logs`.
 
+## Uploads
+
+`uploads` rows are `pending` until the API verifies the file, then `ready` (migration 6). Originals live in the private
+`originals` bucket; `preview_path` and `thumb_path` point to optimized copies in the public `previews` bucket.
+
 ## Security
 
 - RLS is enabled on every table with **no** policies for `anon`/`authenticated`; they can read and write nothing.
