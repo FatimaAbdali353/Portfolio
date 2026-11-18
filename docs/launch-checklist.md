@@ -28,7 +28,7 @@ except production); a secret scanner; accessibility checks; backups (`pnpm backu
 
 ## 3. Vercel (needs your approval: creates projects, and later a production deployment)
 
-Create **three new projects** from the GitHub repository (today's single project `portfolio` is still set up for the old layout; leave it alone, you can delete it later yourself):
+Create **three new projects** from the GitHub repository (today's single project `portfolio` is still set up for the old layout; leave it alone, you can delete it later yourself. Since 18 November 2026 its builds are switched off with "Ignored Build Step" = `exit 0`, so it no longer fails on every push; it still serves the old website until you delete it: Vercel > `portfolio` > Settings > General > Delete Project, or `npx vercel project rm portfolio --scope fatima353`):
 
 | Project   | Suggested name (must be free worldwide) | Root directory | Needs                                                                                                                                                        |
 | --------- | --------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
