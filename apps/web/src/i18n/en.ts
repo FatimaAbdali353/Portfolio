@@ -108,6 +108,7 @@ export const en = {
   },
   contact: {
     intro: 'You can reach me through any of these channels.',
+    cvHint: 'My résumé as a PDF file',
     showPhone: 'Show phone number',
     phone: 'Phone',
     opensInNewTab: 'opens in a new tab',

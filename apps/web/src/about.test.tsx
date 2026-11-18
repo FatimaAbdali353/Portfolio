@@ -49,7 +49,7 @@ describe('AboutPage', () => {
     expect(screen.getByText('Second paragraph.')).toBeTruthy();
     const link = screen.getByRole('link', { name: 'Download CV' });
     expect(link.getAttribute('href')).toBe('/Fatima_Hasan_CV.pdf');
-    expect(link.hasAttribute('download')).toBe(true);
+    expect(link.getAttribute('download')).toBe('Fatima_Hasan_CV.pdf');
     expect(document.title).toBe('About · Fatima Hasan | Portfolio');
   });
 

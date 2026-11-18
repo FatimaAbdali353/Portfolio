@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Mail, Phone } from 'lucide-react';
+import { FileDown, Mail, Phone } from 'lucide-react';
 import { useState } from 'react';
 import type { IconType } from 'react-icons';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
@@ -9,6 +9,7 @@ import { DataState, Skeleton } from '../components/DataState';
 import { Reveal } from '../components/Reveal';
 import { useDictionary } from '../i18n';
 import { LocalizedText } from '../i18n/localized';
+import { CV_DOWNLOAD_NAME, CV_FILE } from '../cv';
 import { PageMeta } from '../PageMeta';
 
 type Kind = PublicItem<'contact_link'>['data']['kind'];
@@ -92,7 +93,29 @@ function ContactCard({ item }: { item: PublicItem<'contact_link'> }) {
   );
 }
 
-/** Contact: one icon card per channel. The phone number stays hidden until "Show phone number" is used. */
+/** Download the CV: the same look as the channel cards. */
+function CvCard() {
+  const t = useDictionary();
+  return (
+    <a
+      href={CV_FILE}
+      download={CV_DOWNLOAD_NAME}
+      className="fx-card fx-scan flex items-center gap-4 rounded-3xl p-5 sm:p-6"
+    >
+      <span aria-hidden="true" className="fx-ring shrink-0">
+        <span className="flex size-12 items-center justify-center rounded-full bg-background text-foreground">
+          <FileDown className="size-5" />
+        </span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-lg font-semibold">{t.about.downloadCv}</span>
+        <span className="block text-[0.8125rem] text-muted">{t.contact.cvHint}</span>
+      </span>
+    </a>
+  );
+}
+
+/** Contact: one icon card per channel, then the CV download. The phone number stays hidden until "Show phone number" is used. */
 export function ContactPage() {
   const t = useDictionary();
   const links = useContent('contact_link');
@@ -120,6 +143,9 @@ export function ContactPage() {
           ))}
         </ul>
       </DataState>
+      <Reveal delay={0.12} className="mt-5">
+        <CvCard />
+      </Reveal>
     </section>
   );
 }

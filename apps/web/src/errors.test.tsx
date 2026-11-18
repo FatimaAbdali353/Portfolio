@@ -111,4 +111,19 @@ describe('hosting config', () => {
     };
     expect(config.rewrites).toContainEqual({ source: '/(.*)', destination: '/index.html' });
   });
+
+  it('checks for a newer CV every time, so a replaced CV reaches visitors at once instead of after a day', () => {
+    const config = JSON.parse(
+      readFileSync(join(process.cwd(), 'apps/web/vercel.json'), 'utf8'),
+    ) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+    const rule = config.headers.find((h) => h.source === '/Fatima_Hasan_CV.pdf');
+    expect(rule?.headers).toContainEqual({
+      key: 'Cache-Control',
+      value: 'public, max-age=0, must-revalidate',
+    });
+    const longCache = config.headers.filter((h) =>
+      h.headers.some((x) => x.key === 'Cache-Control' && x.value.includes('max-age=86400')),
+    );
+    expect(longCache.some((h) => h.source.includes('Fatima_Hasan_CV'))).toBe(false);
+  });
 });

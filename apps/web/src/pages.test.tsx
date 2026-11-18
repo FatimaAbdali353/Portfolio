@@ -263,6 +263,26 @@ describe('ContactPage', () => {
     );
   });
 
+  it('offers the CV as a download, under the channels', async () => {
+    serve({ contact_link: links });
+    show(<ContactPage />);
+    await screen.findByText('me@example.com');
+    const cv = screen.getByRole('link', { name: /Download CV/ });
+    expect(cv.getAttribute('href')).toBe('/Fatima_Hasan_CV.pdf');
+    expect(cv.getAttribute('download')).toBe('Fatima_Hasan_CV.pdf');
+    expect(cv.getAttribute('target')).toBeNull(); // it downloads, it does not open a new tab
+    expect(screen.getAllByRole('listitem')).toHaveLength(4); // the four channels stay as they were
+  });
+
+  it('shows the CV download even when there are no channels yet', async () => {
+    serve({});
+    show(<ContactPage />);
+    expect(await screen.findByText('Nothing here yet.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Download CV/ }).getAttribute('href')).toBe(
+      '/Fatima_Hasan_CV.pdf',
+    );
+  });
+
   it('shows the empty message and speaks Arabic', async () => {
     localStorage.setItem(
       'portfolio:prefs',
@@ -272,6 +292,9 @@ describe('ContactPage', () => {
     show(<ContactPage />);
     expect(await screen.findByText('لا يوجد شيء هنا بعد.')).toBeTruthy();
     expect(screen.getByText('يمكنك التواصل معي عبر أيٍّ من هذه القنوات.')).toBeTruthy();
+    const cv = screen.getByRole('link', { name: /تحميل السيرة الذاتية/ });
+    expect(cv.getAttribute('href')).toBe('/Fatima_Hasan_CV.pdf');
+    expect(screen.getByText('سيرتي الذاتية بصيغة PDF')).toBeTruthy();
   });
 });
 

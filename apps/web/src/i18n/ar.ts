@@ -110,6 +110,7 @@ export const ar: Dictionary = {
   },
   contact: {
     intro: 'يمكنك التواصل معي عبر أيٍّ من هذه القنوات.',
+    cvHint: 'سيرتي الذاتية بصيغة PDF',
     showPhone: 'إظهار رقم الهاتف',
     phone: 'الهاتف',
     opensInNewTab: 'يفتح في علامة تبويب جديدة',

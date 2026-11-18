@@ -8,9 +8,8 @@ import { DataState, Skeleton } from '../components/DataState';
 import { Reveal } from '../components/Reveal';
 import { useDictionary } from '../i18n';
 import { LocalizedText, resolveLocalized } from '../i18n/localized';
+import { CV_DOWNLOAD_NAME, CV_FILE } from '../cv';
 import { PageMeta } from '../PageMeta';
-
-export const CV_FILE = '/Fatima_Hasan_CV.pdf';
 
 /** About: the owner's story, up to four info cards (only the ones that are published), and the CV download. */
 export function AboutPage() {
@@ -52,7 +51,7 @@ export function AboutPage() {
         </div>
         <div className="mt-8">
           <Button asChild size="lg">
-            <a href={CV_FILE} download>
+            <a href={CV_FILE} download={CV_DOWNLOAD_NAME}>
               <Download aria-hidden="true" className="size-4" />
               {t.about.downloadCv}
             </a>
