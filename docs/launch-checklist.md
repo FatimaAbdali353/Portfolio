@@ -9,44 +9,43 @@ The website, dashboard and API code; the database scripts (`supabase/migrations`
 (`apps/api/vercel.json`, `pnpm --filter @portfolio/api bundle`, checked locally in Node, **not yet checked on Vercel**); browser security rules; search-engine rules (hidden everywhere
 except production); a secret scanner; accessibility checks; backups (`pnpm backup`); and the rollback, maintenance and AI assistant features.
 
-## 1. Decide (needs you)
+## 1. Decisions (made on 18 November 2026)
 
-1. **One or two Supabase projects?**
-   - **Two (recommended):** one for testing (`dev` and `uat`), one for real visitors, so a test can never damage your real content. Today's project holds your real content, so the simplest way is to
-     make **today's project the production one** and create a **new, empty project for testing**. Moving content between projects needs a small copy tool that is not built yet; I can build it.
-   - **One:** simplest, but all environments share the same content. Drafts, History, the Trash and `pnpm backup` are your safety net.
-2. **Domain names** for the website, the dashboard and the API (for example `fatima.example`, `admin.fatima.example`, `api.fatima.example`). _Why: addresses are baked into links, search-engine files and the sign-in of the AI assistant._
-3. **The security advisory** (`picomatch`): ignore it with a written reason, or wait. See `docs/security.md`.
+- **One Supabase project for everything** (today's `portfolio-dev`, which holds your real content). Consequences, and how they are handled:
+  - Testing sites and your own `pnpm dev` read and write the **same** content as the live site. Your safety net is drafts (nothing is public until you publish), History, the Trash and `pnpm backup`. Run `pnpm backup` before big changes.
+  - Visitor counting happens **only** in builds with `VITE_APP_ENV=production`, so testing sites never pollute the live numbers (tested).
+  - A separate testing project can be added later (it needs a copy tool for content and pictures, which has not been built).
+  - **Check the plan:** Supabase free projects pause after about a week without activity, which would take the live site down. Pick a plan that suits a live site, or accept the risk.
+- **Free `vercel.app` addresses first.** A custom domain can be added later (Vercel > project > Settings > Domains); then update the addresses listed in step 4.
+- **The security advisory (`picomatch`): wait.** GitHub's audit step stays red until a fixed version exists.
 
-## 2. Supabase (production project)
+## 2. Supabase (the existing project)
 
-1. Run every file in `supabase/migrations` in order in the SQL editor (a new project only). _Why: this creates the tables, locks them down and adds the clean-up functions._
-2. Authentication: create the administrator user (same email as `ADMIN_EMAIL`, a long unique password), switch **"Allow new users to sign up" off**, and add the dashboard's `/reset-password` address
-   to the allowed redirect list (URL Configuration). _Why: you are the only user, and the reset email needs somewhere to land._
-3. Optional but recommended: set up your own email sender (SMTP). _Why: Supabase's built-in sender is limited and can fail for password-reset emails._
-4. Turn on database backups appropriate to your plan.
+1. The 8 database scripts are already applied. Nothing to create.
+2. Authentication > Sign In / Providers: switch **"Allow new users to sign up" off** (you are the only user), and add the dashboard's `/reset-password` address to the allowed redirect list (URL Configuration) once the dashboard address is known (step 3).
+3. Optional but recommended: your own email sender (SMTP). _Why: Supabase's built-in sender is limited, and password-reset emails can fail._
+4. Turn on the database backups your plan offers.
 
-## 3. Vercel (needs your approval: creates projects and, later, a production deployment)
+## 3. Vercel (needs your approval: creates projects, and later a production deployment)
 
-Create **three projects** from the GitHub repository (the current single project is still set up for the old layout and should be left alone or removed by you later):
+Create **three new projects** from the GitHub repository (today's single project `portfolio` is still set up for the old layout; leave it alone, you can delete it later yourself):
 
-| Project   | Root directory | Needs                                                                                                                                                                                           |
-| --------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Website   | `apps/web`     | `VITE_API_URL`, `VITE_SITE_URL`, `VITE_APP_ENV` (**production only** on the production deployment)                                                                                              |
-| Dashboard | `apps/admin`   | `VITE_API_URL`                                                                                                                                                                                  |
-| API       | `apps/api`     | everything in `.env.example` marked server-only: Supabase keys, `ADMIN_EMAIL`, `CORS_ORIGINS`, `API_PUBLIC_URL`, `ADMIN_APP_URL`, `PASSWORD_RESET_REDIRECT_URL`, `CRON_SECRET`, Vercel settings |
+| Project   | Suggested name (must be free worldwide) | Root directory | Needs                                                                                                                                                        |
+| --------- | --------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Website   | `fatima-hasan`                          | `apps/web`     | `VITE_API_URL`, `VITE_SITE_URL`, `VITE_APP_ENV=production` (production deployments only)                                                                     |
+| Dashboard | `fatima-hasan-admin`                    | `apps/admin`   | `VITE_API_URL`                                                                                                                                               |
+| API       | `fatima-hasan-api`                      | `apps/api`     | Supabase keys, `ADMIN_EMAIL`, `CORS_ORIGINS`, `API_PUBLIC_URL`, `ADMIN_APP_URL`, `PASSWORD_RESET_REDIRECT_URL`, `CRON_SECRET`, and (after step 5) `VERCEL_*` |
 
-- Production branch is `main`; **`dev` and `uat` must never use production settings** (give them their own values, pointing at the testing Supabase project).
-- Never put a secret in a `VITE_` setting: it would be visible to every visitor (a test enforces the naming).
-- First deployment: let the **API** deploy as a **preview** first and check `https://<preview address>/api/health`, `/api/docs` and the dashboard sign-in against it.
-  _Why: the API's Vercel setup was checked locally but never on Vercel._
-- Add the Vercel **webhook** (Settings > Webhooks, events `deployment.*`, address `https://<api>/api/webhooks/vercel`) and copy its secret into `VERCEL_WEBHOOK_SECRET`.
-- Set the Vercel **token** (`VERCEL_TOKEN`, team and project ids) for the deployments page (see `docs/setup-guide.md`).
+- The **secret** values (Supabase service key, `CRON_SECRET`, `VERCEL_TOKEN`, `VERCEL_WEBHOOK_SECRET`) are typed by you into Vercel's settings page, never into a chat. Non-secret values can be set by Claude with your approval.
+- Production branch is `main`. Testing (`dev` and `uat`) website and dashboard deployments call the **same production API** (one database); the API's `CORS_ORIGINS` must therefore list the stable testing addresses
+  (the `-git-uat-` addresses Vercel gives the `uat` branch). Vercel keeps those test deployments login-protected, so only you can open them. `VITE_APP_ENV` is **not** `production` there (no counting, hidden from search engines).
+- Never put a secret in a `VITE_` setting: every visitor could read it (a test enforces the naming).
+- **First deployment of the API as a test deployment**, then check `https://<address>/api/health` and `/api/docs`. _Why: the API's Vercel setup was checked locally in Node but never on Vercel._
 
-## 4. Domains
+## 4. Addresses to update after the projects exist
 
-Point the three names at the three projects in Vercel (Settings > Domains) and follow Vercel's DNS instructions. HTTPS certificates are automatic.
-Then update `CORS_ORIGINS`, `API_PUBLIC_URL`, `ADMIN_APP_URL`, `VITE_SITE_URL` and the Supabase redirect list to the real addresses and redeploy.
+With free addresses these look like `https://fatima-hasan.vercel.app` (website), `https://fatima-hasan-admin.vercel.app` (dashboard) and `https://fatima-hasan-api.vercel.app` (API). Set them in:
+`VITE_API_URL` (website and dashboard), `VITE_SITE_URL` (website), `CORS_ORIGINS`, `API_PUBLIC_URL`, `ADMIN_APP_URL`, `PASSWORD_RESET_REDIRECT_URL` (API), and the Supabase redirect list. Then redeploy.
 
 ## 5. Check on the testing site (`uat`) before production
 

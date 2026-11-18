@@ -4,7 +4,7 @@ import { apiBase } from '../api/client';
 export interface TrackingEnvironment {
   /** True while developing: development visits are never counted. */
   dev: boolean;
-  /** `VITE_ANALYTICS=off` turns counting off for a whole build. */
+  /** Counting is off for every build that is not the production one (testing sites share the database, so they must not be counted), and `VITE_ANALYTICS=off` turns it off there too. */
   disabled: boolean;
   doNotTrack: string | null | undefined;
   globalPrivacyControl: boolean | undefined;
@@ -24,7 +24,9 @@ export function currentTrackingEnvironment(): TrackingEnvironment {
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
   return {
     dev: import.meta.env.DEV,
-    disabled: (import.meta.env.VITE_ANALYTICS as string | undefined) === 'off',
+    disabled:
+      (import.meta.env.VITE_ANALYTICS as string | undefined) === 'off' ||
+      (import.meta.env.VITE_APP_ENV as string | undefined) !== 'production',
     doNotTrack: nav.doNotTrack,
     globalPrivacyControl: nav.globalPrivacyControl,
     webdriver: nav.webdriver,

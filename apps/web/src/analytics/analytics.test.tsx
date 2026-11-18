@@ -103,6 +103,7 @@ describe('in the website', () => {
     localStorage.clear();
     stubBrowser();
     vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_APP_ENV', 'production');
   });
   afterEach(() => {
     cleanup();
@@ -139,6 +140,19 @@ describe('in the website', () => {
     await screen.findByRole('heading', { level: 1 });
     expect(views()).toHaveLength(0);
     Object.defineProperty(navigator, 'doNotTrack', { value: null, configurable: true });
+  });
+
+  it('does not count testing builds, because they share the database with the live site', async () => {
+    serve();
+    vi.stubEnv('VITE_APP_ENV', 'uat');
+    renderAt('/about', <AppShell />);
+    await screen.findByRole('heading', { level: 1 });
+    expect(views()).toHaveLength(0);
+    cleanup();
+    vi.stubEnv('VITE_APP_ENV', '');
+    renderAt('/about', <AppShell />);
+    await screen.findByRole('heading', { level: 1 });
+    expect(views()).toHaveLength(0);
   });
 
   it('does not count the maintenance page', async () => {

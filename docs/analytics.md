@@ -20,7 +20,7 @@ session id is stored, and a database check (`tests/db/smoke.sql`) fails if such 
 
 - Visitors whose browser sends **Do Not Track** or **Global Privacy Control** (checked in the browser and again on the server).
 - Obvious robots (by their browser name, which is only looked at and never stored) and automated browsers.
-- Development (`pnpm dev`), builds made with `VITE_ANALYTICS=off`, and the maintenance page.
+- Every build that is not the production one (`VITE_APP_ENV=production` is what turns counting on), including development (`pnpm dev`) and testing sites, because they share the database with the live site. Also builds made with `VITE_ANALYTICS=off`, and the maintenance page.
 - The dashboard itself.
 
 The browser stores nothing (no cookie, no local storage) for counting; a test checks this. The API answers every count with the same empty `204`, so the answer
