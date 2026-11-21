@@ -116,16 +116,40 @@ describe('authentication', () => {
 });
 
 describe('draft and publish workflow', () => {
-  it('blocks publishing a project without valid GitHub and Live Demo links', async () => {
+  it('blocks publishing a project without a valid GitHub link', async () => {
     const { call } = setup();
     const draft = { ...validProject, githubUrl: 'not-a-url' } as Record<string, unknown>;
-    delete draft.liveDemoUrl;
     const created = await json(await call('POST', '/api/drafts', { type: 'project', data: draft }));
     expect(created.state).toBe('draft');
     const res = await call('POST', `/api/publish/${created.id}`);
     expect(res.status).toBe(422);
     const fields = (await json(res)).error.details.fieldErrors;
-    expect(Object.keys(fields)).toEqual(expect.arrayContaining(['githubUrl', 'liveDemoUrl']));
+    expect(Object.keys(fields)).toEqual(expect.arrayContaining(['githubUrl']));
+  });
+
+  it('never sends the retired Live Demo link to visitors, even when an old project still stores it', async () => {
+    const { call } = setup();
+    const created = await json(
+      await call('POST', '/api/drafts', {
+        type: 'project',
+        data: { ...validProject, liveDemoUrl: 'https://old.example.com' },
+      }),
+    );
+    expect((await call('POST', `/api/publish/${created.id}`)).status).toBe(200);
+    const items = (await json(await call('GET', '/api/content/project', undefined, null))).items;
+    expect(items).toHaveLength(1);
+    expect(items[0].data).not.toHaveProperty('liveDemoUrl');
+    expect(items[0].data.githubUrl).toBe(validProject.githubUrl);
+  });
+
+  it('publishes a project that has no Live Demo link at all', async () => {
+    const { call } = setup();
+    const without: Record<string, unknown> = { ...validProject };
+    delete without['liveDemoUrl'];
+    const created = await json(
+      await call('POST', '/api/drafts', { type: 'project', data: without }),
+    );
+    expect((await call('POST', `/api/publish/${created.id}`)).status).toBe(200);
   });
 
   it('rejects unknown fields in a draft', async () => {

@@ -114,6 +114,16 @@ function labelOf(entry: ContentEntry): string {
   return name ?? (typeof data.key === 'string' ? data.key : entry.type.replace('_', ' '));
 }
 
+/** Fields that were removed from the site but may still be stored in old items; they are never sent to visitors. */
+function withoutRetiredFields(
+  data: Record<string, unknown> | null,
+): Record<string, unknown> | null {
+  if (!data || !('liveDemoUrl' in data)) return data;
+  const rest = { ...data };
+  delete rest['liveDemoUrl'];
+  return rest;
+}
+
 export function createApp({
   env,
   store,
@@ -201,7 +211,7 @@ export function createApp({
       items: entries.map((e) => ({
         id: e.id,
         sortOrder: e.sortOrder,
-        data: e.published,
+        data: withoutRetiredFields(e.published),
         media: media.get(e.id) ?? [],
       })),
     });

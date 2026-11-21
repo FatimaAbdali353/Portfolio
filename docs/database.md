@@ -37,7 +37,7 @@ Visitor analytics is a later migration, kept separate from `error_logs`.
 - RLS is enabled on every table with **no** policies for `anon`/`authenticated`; they can read and write nothing.
 - Functions and tables are granted to `service_role` only. The backend is the single access path.
 - Storage: `originals` bucket is private; `previews` is public. Neither has direct client policies.
-- Publishing rules (e.g. a project needs valid GitHub and Live Demo URLs) are enforced in the API with Zod before `publish_entry` runs.
+- Publishing rules (e.g. a project needs a valid GitHub URL) are enforced in the API with Zod before `publish_entry` runs.
 
 ## Testing
 

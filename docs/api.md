@@ -19,7 +19,7 @@ Disable public sign-ups in Supabase (Authentication > Sign In / Providers) so no
 `POST /api/drafts` -> `PUT /api/drafts/:id` -> `POST /api/publish/:id`.
 
 - Drafts accept unfinished values; unknown fields are rejected.
-- Publishing validates strictly (e.g. a project needs valid GitHub and Live Demo URLs) and returns `422` with the problems.
+- Publishing validates strictly (e.g. a project needs a valid GitHub URL; the Live Demo link was retired on 21 November 2026, old stored values are accepted but never sent to visitors) and returns `422` with the problems.
 - Restoring a version (`POST /api/history/:id/restore`) creates a new draft only.
 - `DELETE /api/drafts/:id` moves to Trash. `DELETE /api/trash/:id` permanently deletes, and only works on items already in Trash.
 - Admin responses include `state` (`draft` / `published` / `modified`) and `missingTranslations` (paths where only one of English/Arabic is filled).

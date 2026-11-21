@@ -93,7 +93,6 @@ export const ar: Dictionary = {
     next: 'لقطة الشاشة التالية',
     counter: '{n} من {total}',
     github: 'GitHub',
-    liveDemo: 'العرض المباشر',
     opensInNewTab: 'يفتح في علامة تبويب جديدة',
   },
   education: { achievements: 'الإنجازات', activities: 'الأنشطة', present: 'حتى الآن' },

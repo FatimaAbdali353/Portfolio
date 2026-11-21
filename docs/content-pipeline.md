@@ -33,7 +33,7 @@ so `C#` and `.NET` stay readable. The faint scanline texture is the `fx-scan` cl
 
 A project can have **any number of screenshots** (the dashboard/API stores as many as you upload; the imported projects have 3 to 15).
 `ProjectDetails` (a pop-up, no separate page) shows: status and kind, the **gallery**, the description, features, role, challenges, technology chips and the
-GitHub and Live Demo buttons (always shown: a project cannot be published without valid links; they open in a new tab with `noopener`).
+a GitHub button (the only link; there is no Live Demo button since 21 November 2026; a project cannot be published without a valid GitHub link; it opens in a new tab with `noopener`).
 Empty optional sections are hidden, so there are no empty headings.
 `ProjectGallery`: a large picture with previous/next buttons, a "3 of 13" counter, a thumbnail strip, wrap-around at both ends, the next picture preloaded.
 Keyboard: arrow keys, Home and End (arrows follow the reading direction, so Left is "forward" in Arabic); touch: swipe. The buttons use logical sides
@@ -62,7 +62,7 @@ Safe to run twice (existing items are skipped). Items are recorded in the histor
 
 **What it assumes (review these):**
 
-- Project status is "completed"; project GitHub and Live Demo links are placeholders (`github.com/FatimaAbdali353` and `example.com`).
+- Project status is "completed"; project GitHub links are placeholders (`github.com/FatimaAbdali353`).
 - Project categories are suggestions taken from the descriptions; projects have no dates (the old data has none).
 - Arabic text is left empty. No education, certificates, interests, goals or fun facts existed, so none were created.
 - Name, titles, intro, About text, email, LinkedIn and GitHub come from the old site's code.

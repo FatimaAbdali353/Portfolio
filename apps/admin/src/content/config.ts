@@ -116,7 +116,6 @@ export const TYPES: Record<ContentType, TypeInfo> = {
       role: L(),
       challenges: L(),
       githubUrl: '',
-      liveDemoUrl: '',
       featured: false,
     }),
     fields: () => [
@@ -178,7 +177,6 @@ export const TYPES: Record<ContentType, TypeInfo> = {
         help: 'Optional.',
       },
       { kind: 'url', name: 'githubUrl', label: 'GitHub link', help: 'Required to publish.' },
-      { kind: 'url', name: 'liveDemoUrl', label: 'Live demo link', help: 'Required to publish.' },
       {
         kind: 'checkbox',
         name: 'featured',

@@ -91,7 +91,6 @@ export const en = {
     next: 'Next screenshot',
     counter: '{n} of {total}',
     github: 'GitHub',
-    liveDemo: 'Live Demo',
     opensInNewTab: 'opens in a new tab',
   },
   education: { achievements: 'Achievements', activities: 'Activities', present: 'Present' },

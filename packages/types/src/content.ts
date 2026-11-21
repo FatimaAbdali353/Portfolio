@@ -79,7 +79,8 @@ const projectSchema = z
     challenges: localizedSchema,
     // Required before publishing (spec 10.3).
     githubUrl: httpUrl,
-    liveDemoUrl: httpUrl,
+    /** No longer used (the Live Demo button was removed). Old projects may still carry it, so it is accepted and never shown. */
+    liveDemoUrl: z.unknown().optional(),
     featured: z.boolean(),
     screenshotIds: z.array(z.uuid()),
   })

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadEnv, requireServerEnv } from '../src/env';
 import { makePreviews, sniffMime } from '../src/images';
-import { PLACEHOLDER_DEMO, PLACEHOLDER_GITHUB, planLegacyImport } from '../src/legacy-import';
+import { PLACEHOLDER_GITHUB, planLegacyImport } from '../src/legacy-import';
 import type { PlannedItem } from '../src/legacy-import';
 import { createSupabaseStorage } from '../src/storage';
 import type { StorageAdapter } from '../src/storage';
@@ -71,9 +71,7 @@ console.log('\nAssumptions to review (nothing here is invented as fact):');
 console.log(
   `  - Project status is set to "completed" (the old site showed every project as active).`,
 );
-console.log(
-  `  - Project GitHub / Live Demo links are PLACEHOLDERS: ${PLACEHOLDER_GITHUB} and ${PLACEHOLDER_DEMO}`,
-);
+console.log(`  - Project GitHub links are PLACEHOLDERS: ${PLACEHOLDER_GITHUB}`);
 console.log(
   '  - Project categories are suggestions taken from the descriptions. No project dates (the old data has none).',
 );

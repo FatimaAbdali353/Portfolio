@@ -28,13 +28,16 @@ describe('project', () => {
       expect(publishSchemas.project.safeParse({ ...project, date: bad }).success, bad).toBe(false);
     }
   });
-  it('still requires GitHub and Live Demo links to publish', () => {
+  it('still requires a valid GitHub link to publish, and no longer needs a Live Demo link', () => {
     const noGithub: Record<string, unknown> = { ...project };
     delete noGithub['githubUrl'];
     expect(publishSchemas.project.safeParse(noGithub).success).toBe(false);
-    expect(publishSchemas.project.safeParse({ ...project, liveDemoUrl: 'ftp://x' }).success).toBe(
+    expect(publishSchemas.project.safeParse({ ...project, githubUrl: 'ftp://x' }).success).toBe(
       false,
     );
+    const noDemo: Record<string, unknown> = { ...project };
+    delete noDemo['liveDemoUrl'];
+    expect(publishSchemas.project.safeParse(noDemo).success).toBe(true);
   });
 });
 

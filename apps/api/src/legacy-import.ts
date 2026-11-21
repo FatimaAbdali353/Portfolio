@@ -168,7 +168,6 @@ export interface PlannedItem {
 }
 
 export const PLACEHOLDER_GITHUB = 'https://github.com/FatimaAbdali353';
-export const PLACEHOLDER_DEMO = 'https://example.com';
 
 export interface LegacyOwner {
   displayName: string;
@@ -280,7 +279,6 @@ export function planLegacyImport(sql: string, owner: LegacyOwner = LEGACY_OWNER)
         role: t(''),
         challenges: t(''),
         githubUrl: PLACEHOLDER_GITHUB, // PLACEHOLDER: replace with the real repository
-        liveDemoUrl: PLACEHOLDER_DEMO, // PLACEHOLDER: replace with the real demo
         featured: false,
         screenshotIds: [],
       },

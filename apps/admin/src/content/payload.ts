@@ -47,5 +47,6 @@ export function buildPayload(fields: readonly Field[], data: Data): Data {
         break;
     }
   }
+  omit.add('liveDemoUrl'); // retired field: saving a project removes the old value
   return Object.fromEntries(Object.entries(out).filter(([name]) => !omit.has(name)));
 }
