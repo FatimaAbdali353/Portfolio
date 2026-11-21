@@ -1,5 +1,19 @@
 import type { MiddlewareHandler } from 'hono';
+import type { Context } from 'hono';
 import { fail } from './errors';
+
+/**
+ * The caller's address. On Vercel the platform sets `x-vercel-forwarded-for` (and `x-real-ip`) itself, so a caller cannot choose them;
+ * the first `x-forwarded-for` entry is only the fallback for other hosts (and local development).
+ */
+export function clientAddress(c: Context): string {
+  const trusted = c.req.header('x-vercel-forwarded-for') ?? c.req.header('x-real-ip');
+  return (
+    trusted?.split(',')[0]?.trim() ||
+    c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'unknown'
+  );
+}
 
 /**
  * Fixed-window limiter keyed by client IP. In-memory, so on serverless hosting each instance
@@ -9,7 +23,7 @@ export function rateLimit(name: string, max: number, windowMs: number): Middlewa
   const hits = new Map<string, { count: number; resetAt: number }>();
   return async (c, next) => {
     const now = Date.now();
-    const ip = c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+    const ip = clientAddress(c);
     const key = `${name}:${ip}`;
     const entry = hits.get(key);
     if (!entry || entry.resetAt <= now) {

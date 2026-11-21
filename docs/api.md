@@ -31,7 +31,7 @@ Always `{ "error": { "code": "...", "message": "...", "details"?: ... } }`. Code
 ## Security notes
 
 - CORS uses an explicit allow-list (`CORS_ORIGINS`). Security headers are on. Request bodies are limited to 1 MB.
-- Rate limits: login 5/min, reset 3/min, admin 120/min, per IP. They are in-memory, so on serverless each instance counts separately: a best-effort brake. A shared limiter (e.g. Upstash) is a later hardening step.
+- Rate limits: login 5/min, reset 3/min, admin 120/min, per IP (the address the platform sets: `x-vercel-forwarded-for`, then `x-real-ip`, and only then the first `x-forwarded-for` entry, so a caller cannot get a fresh allowance by inventing a header; `apps/api/src/rate-limit.ts`). They are in-memory, so on serverless each instance counts separately: a best-effort brake. A shared limiter (e.g. Upstash) is a later hardening step.
 - The service-role key is used only in `supabase-store.ts` on the server. Never put it in a `VITE_` variable.
 - Automatic logout after inactivity is done by the admin app (idle timer that discards the token). Tokens also expire on their own (Supabase default 1 hour).
 - **Sign-out is real:** the Sign out button and the idle timer call `POST /api/auth/logout`, which ends the session at Supabase (`/auth/v1/logout?scope=local`), so a token that was copied or leaked stops working at once instead of at its expiry. When the server itself refused the token (a `401`), the dashboard only forgets it.

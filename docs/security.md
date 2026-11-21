@@ -40,3 +40,7 @@ unless it says otherwise.
 9. **Leaked-password protection** (Supabase Auth) was not available on the current plan.
 10. **No web application firewall or bot protection** beyond rate limits and Vercel's defaults.
 11. **Production does not exist yet**, so none of the hosting-side protections (domains, HTTPS, headers, cron secret) has been exercised on the internet. See the launch checklist.
+
+## Security review log
+
+- **21 November 2026, quick source review** (Cloudflare `security-audit` skill, run by the owner, commit `ca863f5`): no confirmed vulnerability. One lead (the rate limiter trusted the first `x-forwarded-for` entry) was hardened the same day. The old `legacy/*.sql` dumps hold only old portfolio content (experience, projects, technologies), no personal data. Not covered: dependency vulnerabilities, deployed configuration, the SQL function bodies and page components beyond rendering. Ideas from the review that are still open: pin the GitHub Actions to commit SHAs, and show the AI-assistant's requesting host more prominently on the approval screen.
