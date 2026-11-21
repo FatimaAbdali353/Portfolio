@@ -14,7 +14,7 @@ describe('technology logos', () => {
     expect(new Set(TECH_ICON_KEYS).size).toBe(TECH_ICON_KEYS.length);
   });
 
-  it('knows the logos of the skills added on 18 November 2026', () => {
+  it('knows the logos of the skills and technologies added so far', () => {
     for (const key of [
       'github',
       'unity',
@@ -28,6 +28,11 @@ describe('technology logos', () => {
       'css',
       'html',
       'sql',
+      'tailwindcss',
+      'vite',
+      'visualstudio',
+      'restapi',
+      'file',
     ]) {
       expect(TECH_ICON_KEYS).toContain(key);
       expect(techIcon(key)).not.toBe(fallback);

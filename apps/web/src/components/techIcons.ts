@@ -4,10 +4,13 @@ import {
   Code,
   Database,
   DatabaseZap,
+  File,
   HardDrive,
+  Network,
   RadioTower,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
+import { DiVisualstudio } from 'react-icons/di';
 import { FaAws, FaJava } from 'react-icons/fa';
 import { GrOracle } from 'react-icons/gr';
 import { RiOpenaiFill } from 'react-icons/ri';
@@ -30,8 +33,10 @@ import {
   SiSass,
   SiSharp,
   SiSwift,
+  SiTailwindcss,
   SiTypescript,
   SiUnity,
+  SiVite,
   SiXml,
 } from 'react-icons/si';
 
@@ -73,6 +78,11 @@ const ICONS: Record<string, IconComponent> = {
   winforms: AppWindow, // Windows desktop applications
   ajax: ArrowLeftRight, // the page exchanging data with the server
   signalr: RadioTower, // real-time messages
+  tailwindcss: SiTailwindcss,
+  vite: SiVite,
+  visualstudio: DiVisualstudio,
+  restapi: Network, // no logo exists: a network of connected points
+  file: File, // file input and output
 };
 
 /** The logo for a technology key (see `slug` in the importer), or a neutral code icon when there is none. */

@@ -47,6 +47,11 @@ export const TECH_ICON_KEYS = [
   'winforms',
   'ajax',
   'signalr',
+  'tailwindcss',
+  'vite',
+  'visualstudio',
+  'restapi',
+  'file',
 ] as const;
 
 export const contentTypeSchema = z.enum(CONTENT_TYPES);
