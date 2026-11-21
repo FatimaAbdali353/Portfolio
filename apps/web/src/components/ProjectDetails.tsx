@@ -1,5 +1,4 @@
 import { Button } from '@portfolio/ui';
-import { ExternalLink } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';
 import type { PublicItem } from '../api/client';
 import { useDictionary } from '../i18n';
@@ -103,19 +102,12 @@ export function ProjectDetails({
           </section>
         ) : null}
 
-        {/* Both links are always shown: the dashboard refuses to publish a project without valid ones. */}
+        {/* Only the GitHub link is offered. The dashboard refuses to publish a project without a valid one. */}
         <div className="flex flex-wrap gap-3">
-          <Button asChild variant="secondary" size="lg">
+          <Button asChild size="lg">
             <a href={data.githubUrl} target="_blank" rel="noopener noreferrer">
               <FaGithub aria-hidden="true" />
               {t.projects.github}
-              <span className="sr-only"> ({t.projects.opensInNewTab})</span>
-            </a>
-          </Button>
-          <Button asChild size="lg">
-            <a href={data.liveDemoUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink aria-hidden="true" />
-              {t.projects.liveDemo}
               <span className="sr-only"> ({t.projects.opensInNewTab})</span>
             </a>
           </Button>

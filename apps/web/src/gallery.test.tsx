@@ -177,17 +177,15 @@ describe('ProjectDetails', () => {
     expect(within(dialog).getByRole('list', { name: 'Technologies' })).toBeTruthy();
   });
 
-  it('always shows both the GitHub and the Live Demo link, opening in a new tab safely', () => {
+  it('offers only the GitHub link (no Live Demo), opening in a new tab safely', () => {
     details(item());
     const github = screen.getByRole('link', { name: /GitHub/ });
-    const demo = screen.getByRole('link', { name: /Live Demo/ });
     expect(github.getAttribute('href')).toBe('https://github.com/x/shop');
-    expect(demo.getAttribute('href')).toBe('https://shop.example.com');
-    for (const link of [github, demo]) {
-      expect(link.getAttribute('target')).toBe('_blank');
-      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
-      expect(link.textContent).toContain('opens in a new tab'); // announced to screen readers
-    }
+    expect(github.getAttribute('target')).toBe('_blank');
+    expect(github.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(github.textContent).toContain('opens in a new tab'); // announced to screen readers
+    expect(screen.queryByRole('link', { name: /Live Demo/ })).toBeNull();
+    expect(document.body.textContent).not.toContain('shop.example.com');
   });
 
   it('shows my role only when written, and hides empty sections (no empty headings)', () => {
@@ -203,7 +201,7 @@ describe('ProjectDetails', () => {
     expect(screen.getByRole('link', { name: /GitHub/ })).toBeTruthy();
   });
 
-  it('shows the missing-translation note instead of English text in Arabic, but keeps the links', () => {
+  it('shows the missing-translation note instead of English text in Arabic, but keeps the GitHub link', () => {
     localStorage.setItem(
       'portfolio:prefs',
       JSON.stringify({ theme: 'dark', palette: 'purple-pink', locale: 'ar' }),
@@ -211,7 +209,8 @@ describe('ProjectDetails', () => {
     details(item({ description: t('English only', '') }));
     expect(screen.queryByText('English only')).toBeNull();
     expect(screen.getAllByText('هذا المحتوى غير متوفر بالعربية بعد.').length).toBeGreaterThan(0);
-    expect(screen.getByRole('link', { name: /العرض المباشر/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /GitHub/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /العرض المباشر/ })).toBeNull();
   });
 
   it('renders nothing without a project', () => {
