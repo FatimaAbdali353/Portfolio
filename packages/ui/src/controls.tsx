@@ -59,47 +59,45 @@ const SWATCH: Record<Palette, string> = {
   'amber-orange': 'linear-gradient(135deg,#e6a756,#ff8066)',
 };
 
-/** Two swatches. Selection is shown by a ring AND aria-pressed, never by color alone. */
+/** Purple first (the default), then orange, then back to purple. */
+const NEXT_PALETTE: Record<Palette, Palette> = {
+  'purple-pink': 'amber-orange',
+  'amber-orange': 'purple-pink',
+};
+
+/**
+ * One round button showing the current colors. Each click switches to the other palette. Its label names the palette
+ * it will switch to (the color itself is never the only signal).
+ */
 export function PaletteSwitcher({
   labels,
   className,
-  orientation = 'horizontal',
 }: {
   labels: PaletteSwitcherLabels;
   className?: string;
+  /** Kept so existing places need no change; a single button looks the same either way. */
   orientation?: 'horizontal' | 'vertical';
 }) {
   const { palette, setPalette } = usePreferences();
+  const next = NEXT_PALETTE[palette];
+  const label = `${labels.group}: ${labels.options[next]}`;
   return (
-    <div
-      role="group"
-      aria-label={labels.group}
-      className={cn('flex items-center gap-2', orientation === 'vertical' && 'flex-col', className)}
-    >
-      {(Object.keys(SWATCH) as Palette[]).map((option) => {
-        const active = palette === option;
-        return (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={active}
-            aria-label={labels.options[option]}
-            title={labels.options[option]}
-            onClick={() => {
-              setPalette(option);
-            }}
-            style={{
-              backgroundImage: SWATCH[option],
-              ['--swatch-glow' as string]: SWATCH_GLOW[option],
-            }}
-            className={cn(
-              'size-7 rounded-full border-2 border-transparent transition-[transform,box-shadow] duration-200 hover:shadow-[0_0_16px_2px_rgb(var(--swatch-glow)/0.7)] motion-safe:hover:scale-125',
-              active && 'ring-2 ring-foreground ring-offset-2 ring-offset-background',
-            )}
-          />
-        );
-      })}
-    </div>
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        setPalette(next);
+      }}
+      style={{
+        backgroundImage: SWATCH[palette],
+        ['--swatch-glow' as string]: SWATCH_GLOW[palette],
+      }}
+      className={cn(
+        'size-7 rounded-full border-2 border-transparent ring-2 ring-foreground ring-offset-2 ring-offset-background transition-[transform,box-shadow] duration-200 hover:shadow-[0_0_16px_2px_rgb(var(--swatch-glow)/0.7)] motion-safe:hover:scale-125',
+        className,
+      )}
+    />
   );
 }
 
@@ -108,50 +106,45 @@ export interface LanguageSwitcherLabels {
 }
 
 /** Each language is named in its own language, so the label is right whichever page language is active. */
-const LANGUAGES: { locale: Locale; flag: string; code: string; name: string }[] = [
-  { locale: 'en', flag: '🇬🇧', code: 'EN', name: 'English' },
-  { locale: 'ar', flag: '🇧🇭', code: 'AR', name: 'العربية' },
-];
+const LANGUAGES: Record<Locale, { flag: string; code: string; name: string }> = {
+  en: { flag: '🇬🇧', code: 'EN', name: 'English' },
+  ar: { flag: '🇧🇭', code: 'AR', name: 'العربية' },
+};
 
+/**
+ * One button showing the current language (English first). Each click switches to the other one. Its label names the
+ * language it will switch to, in that language.
+ */
 export function LanguageSwitcher({
-  labels,
   className,
   orientation = 'horizontal',
 }: {
-  labels: LanguageSwitcherLabels;
+  labels?: LanguageSwitcherLabels;
   className?: string;
   orientation?: 'horizontal' | 'vertical';
 }) {
   const { locale, setLocale } = usePreferences();
+  const next: Locale = locale === 'en' ? 'ar' : 'en';
+  const { flag, code } = LANGUAGES[locale];
   return (
-    <div
-      role="group"
-      aria-label={labels.group}
-      className={cn('flex items-center gap-1', orientation === 'vertical' && 'flex-col', className)}
+    <button
+      type="button"
+      lang={next}
+      aria-label={LANGUAGES[next].name}
+      title={LANGUAGES[next].name}
+      onClick={() => {
+        setLocale(next);
+      }}
+      className={cn(
+        'fx-neon inline-flex items-center rounded-full border-2 font-medium',
+        orientation === 'vertical'
+          ? 'w-full flex-col gap-0 px-2 py-1 text-[11px] leading-tight'
+          : 'gap-1.5 px-3 py-1.5 text-sm',
+        className,
+      )}
     >
-      {LANGUAGES.map(({ locale: option, flag, code, name }) => (
-        <button
-          key={option}
-          type="button"
-          lang={option}
-          aria-label={name}
-          aria-pressed={locale === option}
-          onClick={() => {
-            setLocale(option);
-          }}
-          className={cn(
-            'inline-flex items-center rounded-full border-2 font-medium',
-            orientation === 'vertical'
-              ? 'w-full flex-col gap-0 px-2 py-1 text-[11px] leading-tight'
-              : 'gap-1.5 px-3 py-1.5 text-sm',
-            // The chosen language is the neon pill; the other is a quiet button that lights up on hover.
-            locale === option ? 'fx-neon' : 'fx-lit text-foreground',
-          )}
-        >
-          <span aria-hidden="true">{flag}</span>
-          <span aria-hidden="true">{code}</span>
-        </button>
-      ))}
-    </div>
+      <span aria-hidden="true">{flag}</span>
+      <span aria-hidden="true">{code}</span>
+    </button>
   );
 }

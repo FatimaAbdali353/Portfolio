@@ -59,20 +59,18 @@ describe('PreferencesProvider', () => {
     expect(screen.getByRole('button', { name: 'Switch to light' })).toBeTruthy();
   });
 
-  it('changes palette and marks the selection without relying on color', () => {
+  it('is one color button: it starts purple, each click switches to the other color and back', () => {
     render(
       <PreferencesProvider>
         <Controls />
       </PreferencesProvider>,
     );
-    const amber = screen.getByRole('button', { name: 'Amber' });
-    expect(amber.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(amber);
-    expect(amber.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Purple' }).getAttribute('aria-pressed')).toBe(
-      'false',
-    );
+    expect(root().dataset.palette).toBe('purple-pink');
+    expect(screen.getAllByRole('button', { name: /Amber|Purple/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /Amber/ })); // the label says where a click goes
     expect(root().dataset.palette).toBe('amber-orange');
+    fireEvent.click(screen.getByRole('button', { name: /Purple/ }));
+    expect(root().dataset.palette).toBe('purple-pink');
   });
 
   it('switches to Arabic: language and right-to-left direction', () => {
@@ -81,10 +79,12 @@ describe('PreferencesProvider', () => {
         <Controls />
       </PreferencesProvider>,
     );
-    expect(screen.getByRole('button', { name: 'English' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'English' })).toBeNull(); // one button: it offers the other language
     fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
     expect(state()).toMatch(/,ar,rtl$/);
     expect([root().lang, root().dir]).toEqual(['ar', 'rtl']);
+    fireEvent.click(screen.getByRole('button', { name: 'English' })); // the same button, now back to English
+    expect(state()).toMatch(/,en,ltr$/);
   });
 
   it('remembers choices across reloads', () => {
@@ -93,7 +93,7 @@ describe('PreferencesProvider', () => {
         <Controls />
       </PreferencesProvider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Amber' }));
+    fireEvent.click(screen.getByRole('button', { name: /Amber/ }));
     fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')).toMatchObject({
       palette: 'amber-orange',

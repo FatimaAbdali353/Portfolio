@@ -97,7 +97,8 @@ describe('navigation', () => {
   it('keeps theme, palette and language controls reachable from both navigation layouts', () => {
     renderAt('/', shell());
     expect(screen.getAllByRole('group', { name: 'Display settings' })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: 'English' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'العربية' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /Color palette/ })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: 'Switch to dark mode' }).length).toBeGreaterThan(
       0,
     );

@@ -77,8 +77,8 @@ describe('maintenance mode', () => {
     serve([setting('m', { key: 'maintenance', enabled: true })]);
     renderAt('/', <AppShell />);
     await screen.findByRole('heading', { level: 1, name: 'We will be back soon' });
-    expect(screen.getByRole('group', { name: 'Color palette' })).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Language' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Color palette/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'العربية' })).toBeTruthy();
   });
 
   it('shows the normal website while maintenance is off', async () => {
