@@ -55,6 +55,11 @@ Rules: images up to 10 MB, PDFs up to 15 MB. PDFs are allowed only as `certifica
 (to show a certificate publicly, also upload an image as `certificate_image`). SVG is rejected.
 A `project_screenshot` must belong to a project, certificates to a certificate.
 
+The downloadable CV is a `cv_file` (PDF only, up to 5 MB) that belongs to the `cv` site setting. It is the one PDF that
+**does** get a public copy (`previews/cv/<setting id>/<upload id>.pdf`, a new name for every upload). The `cv` setting
+stores its `uploadId`; once published, `GET /api/content/site_setting` returns that file in the setting's `media`.
+The website falls back to the bundled `/Fatima_Hasan_CV.pdf` when no CV has been published.
+
 Other endpoints: `GET /api/uploads?entryId=&kind=`, `POST /api/uploads/reorder`, `DELETE /api/uploads/:id` (removes all
 files), `GET /api/uploads/:id/original` (admin only; a link that expires in 60 seconds). Originals have no public address.
 Public content from `GET /api/content/:type` includes `media` (preview and thumbnail URLs, in the order you arranged them).

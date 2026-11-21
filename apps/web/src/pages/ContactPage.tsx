@@ -9,7 +9,8 @@ import { DataState, Skeleton } from '../components/DataState';
 import { Reveal } from '../components/Reveal';
 import { useDictionary } from '../i18n';
 import { LocalizedText } from '../i18n/localized';
-import { CV_DOWNLOAD_NAME, CV_FILE } from '../cv';
+import { useSiteSettings } from '../api/siteSettings';
+import { CV_DOWNLOAD_NAME, cvHref } from '../cv';
 import { PageMeta } from '../PageMeta';
 
 type Kind = PublicItem<'contact_link'>['data']['kind'];
@@ -96,9 +97,10 @@ function ContactCard({ item }: { item: PublicItem<'contact_link'> }) {
 /** Download the CV: the same look as the channel cards. */
 function CvCard() {
   const t = useDictionary();
+  const { cvUrl } = useSiteSettings();
   return (
     <a
-      href={CV_FILE}
+      href={cvHref(cvUrl)}
       download={CV_DOWNLOAD_NAME}
       className="fx-card fx-scan flex items-center gap-4 rounded-3xl p-5 sm:p-6"
     >

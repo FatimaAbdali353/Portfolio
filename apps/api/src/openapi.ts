@@ -564,7 +564,7 @@ export function buildOpenApiSpec() {
               required: false,
               schema: {
                 type: 'string',
-                enum: ['project_screenshot', 'certificate_image', 'certificate_file'],
+                enum: ['project_screenshot', 'certificate_image', 'certificate_file', 'cv_file'],
               },
             },
           ],
@@ -584,7 +584,7 @@ export function buildOpenApiSpec() {
               properties: {
                 kind: {
                   type: 'string',
-                  enum: ['project_screenshot', 'certificate_image', 'certificate_file'],
+                  enum: ['project_screenshot', 'certificate_image', 'certificate_file', 'cv_file'],
                 },
                 entryId: { type: 'string', format: 'uuid' },
                 replaceId: { type: 'string', format: 'uuid' },

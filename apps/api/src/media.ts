@@ -7,7 +7,8 @@ function ids(type: ContentType, data: Record<string, unknown> | null): string[] 
   if (type === 'project' && Array.isArray(data.screenshotIds)) {
     return data.screenshotIds.filter((v): v is string => typeof v === 'string');
   }
-  if (type === 'certificate' && typeof data.uploadId === 'string') return [data.uploadId];
+  if ((type === 'certificate' || type === 'site_setting') && typeof data.uploadId === 'string')
+    return [data.uploadId];
   return [];
 }
 
@@ -27,11 +28,12 @@ export async function loadPublicMedia(
     const media: PublicMedia[] = [];
     for (const id of ids(entry.type, entry.published)) {
       const u = found.get(id);
-      if (!u?.previewPath || !u.thumbPath) continue; // e.g. PDFs have no public preview
+      if (!u?.previewPath) continue;
+      if (!u.thumbPath && u.kind !== 'cv_file') continue; // e.g. a certificate's PDF has no public copy
       media.push({
         id: u.id,
         previewUrl: storage.publicUrl(u.previewPath),
-        thumbUrl: storage.publicUrl(u.thumbPath),
+        thumbUrl: storage.publicUrl(u.thumbPath ?? u.previewPath),
         width: u.width,
         height: u.height,
       });

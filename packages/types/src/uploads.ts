@@ -4,6 +4,7 @@ export const UPLOAD_KINDS = [
   'project_screenshot',
   'certificate_image',
   'certificate_file',
+  'cv_file',
 ] as const;
 export const uploadKindSchema = z.enum(UPLOAD_KINDS);
 export type UploadKind = z.infer<typeof uploadKindSchema>;
@@ -19,6 +20,8 @@ export type UploadMime = z.infer<typeof uploadMimeSchema>;
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const MAX_PDF_BYTES = 15 * 1024 * 1024;
+/** The CV is a public file, so it is kept small (the public storage bucket allows 5 MB). */
+export const MAX_CV_BYTES = 5 * 1024 * 1024;
 
 export interface UploadRecord {
   id: string;

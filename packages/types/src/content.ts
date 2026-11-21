@@ -177,6 +177,7 @@ export const SITE_SETTING_KEYS = [
   'about_story',
   'hero_titles',
   'maintenance',
+  'cv',
 ] as const;
 
 const siteSettingSchema = z
@@ -188,12 +189,17 @@ const siteSettingSchema = z
     values: z.array(localizedSchema).optional(),
     /** For `maintenance` only: true shows the maintenance page to visitors instead of the website. `value` is then the message. */
     enabled: z.boolean().optional(),
+    /** For `cv` only: the uploaded PDF visitors download. */
+    uploadId: z.uuid().optional(),
   })
   .strict()
   .superRefine((setting, ctx) => {
     if (setting.key === 'hero_titles') {
       if (!setting.values?.length)
         ctx.addIssue({ code: 'custom', path: ['values'], message: 'Add at least one title' });
+    } else if (setting.key === 'cv') {
+      if (!setting.uploadId)
+        ctx.addIssue({ code: 'custom', path: ['uploadId'], message: 'Upload your CV first' });
     } else if (setting.key === 'maintenance') {
       if (typeof setting.enabled !== 'boolean')
         ctx.addIssue({ code: 'custom', path: ['enabled'], message: 'Choose on or off' });

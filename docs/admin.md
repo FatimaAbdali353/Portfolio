@@ -47,6 +47,7 @@ development proxy, so no CORS settings are needed locally).
 - **Notifications:** a bell with the unread number in the top bar (checked every minute) and a page that lists them, marks one read when opened
   and loads older ones on request. They disappear after 30 days.
 - **Website errors:** the technical errors the public website reported, newest first, with "Clear all" (after confirming).
+- **CV** (Settings > CV): the PDF behind every Download CV button. Press Save draft once, choose the PDF (up to 5 MB), Save draft again, then Publish. Choosing another file replaces the old one. It needs the `20261121000001_cv_upload.sql` migration (see database.md).
 - **Maintenance mode** (Settings): turning it on asks first, then publishes; while on, the dashboard home shows a warning with a way to turn it off.
   The public website then shows the maintenance page (see `docs/web-shell.md`).
 - **New password page** (`/reset-password`): the page the reset email links to. The recovery token is read from the link, removed from the address

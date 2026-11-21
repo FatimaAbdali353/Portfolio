@@ -29,6 +29,8 @@ Visitor analytics is a later migration, kept separate from `error_logs`.
 
 ## Uploads
 
+Migration `20261121000001_cv_upload.sql` adds the `cv_file` upload kind and lets the public `previews` bucket hold PDFs (for the CV in Settings).
+
 `uploads` rows are `pending` until the API verifies the file, then `ready` (migration 6). Originals live in the private
 `originals` bucket; `preview_path` and `thumb_path` point to optimized copies in the public `previews` bucket.
 

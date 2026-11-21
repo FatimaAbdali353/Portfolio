@@ -57,7 +57,7 @@ export const SETTING_INFO: Record<
   {
     label: string;
     help: string;
-    kind: 'localized' | 'localizedList' | 'maintenance';
+    kind: 'localized' | 'localizedList' | 'maintenance' | 'file';
     rows?: number;
   }
 > = {
@@ -90,6 +90,11 @@ export const SETTING_INFO: Record<
     label: 'Maintenance mode',
     help: 'Turn it on to show a "we will be back soon" page to visitors instead of the website.',
     kind: 'maintenance',
+  },
+  cv: {
+    label: 'CV',
+    help: 'The PDF visitors download from the About and Contact pages.',
+    kind: 'file',
   },
   hero_titles: {
     label: 'Rotating job titles',
@@ -369,7 +374,7 @@ export const TYPES: Record<ContentType, TypeInfo> = {
       const info = (
         SETTING_INFO as Record<string, (typeof SETTING_INFO)[keyof typeof SETTING_INFO] | undefined>
       )[key];
-      if (!info) return [];
+      if (!info || info.kind === 'file') return [];
       if (info.kind === 'maintenance')
         return [
           {

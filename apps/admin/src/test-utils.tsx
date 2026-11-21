@@ -148,7 +148,11 @@ export function fakeApi() {
       const id = crypto.randomUUID();
       const b = body ?? {};
       const kind = b['kind'] as UploadItem['kind'];
-      if (kind !== 'certificate_file' && b['mimeType'] === 'application/pdf') {
+      if (
+        kind !== 'certificate_file' &&
+        kind !== 'cv_file' &&
+        b['mimeType'] === 'application/pdf'
+      ) {
         return error(422, 'invalid_file', 'PDFs are only allowed for certificate files');
       }
       const record = {

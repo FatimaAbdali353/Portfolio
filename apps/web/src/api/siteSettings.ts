@@ -10,10 +10,13 @@ export function useSiteSettings() {
   return useMemo(() => {
     const items = query.data ?? [];
     const find = (key: string) => items.find((item) => item.data.key === key)?.data;
+    const cvUrl = items.find((item) => item.data.key === 'cv')?.media[0]?.previewUrl;
     return {
       query,
       value: (key: string): Localized | undefined => find(key)?.value,
       titles: find('hero_titles')?.values ?? [],
+      /** The CV published from the dashboard, if any (otherwise the built-in CV is used). */
+      cvUrl,
       /** Maintenance mode: only counts once the settings really arrived (a failed load never hides the website). */
       maintenance: {
         on: query.isSuccess && find('maintenance')?.enabled === true,

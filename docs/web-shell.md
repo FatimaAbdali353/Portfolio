@@ -64,7 +64,7 @@ SEO metadata beyond titles and the loading placeholder for direct page loads.
 
 ## About page
 
-- The story (`about_story`, paragraphs split at blank lines), a **Download CV** button (the file is `apps/web/public/Fatima_Hasan_CV.pdf`; **to update the CV, replace that file and keep its name**, then release it. The same file is offered on the Contact page, and `vercel.json` makes browsers check for a newer copy every time, so a replaced CV reaches visitors at once), and up to four info cards (`about_card`: technologies, interests, goals, fun
+- The story (`about_story`, paragraphs split at blank lines), a **Download CV** button (**to change the CV, upload a PDF in the dashboard under Settings > CV and publish it**; no release is needed. Until one is published, the built-in `apps/web/public/Fatima_Hasan_CV.pdf` is offered. The same file is offered on the Contact page. A published CV is served from public storage with the download name `Fatima_Hasan_CV.pdf`), and up to four info cards (`about_card`: technologies, interests, goals, fun
   facts) shown in that fixed order. A card that is not published simply does not appear, and there is no empty area or "Nothing here yet."
   The cards' own text comes from the owner, so there is no built-in wording for them.
 
@@ -88,7 +88,7 @@ SEO metadata beyond titles and the loading placeholder for direct page loads.
   **Logos:** each skill's `icon` name is looked up in `apps/web/src/components/techIcons.ts`; a name it does not know shows a plain code symbol. The same names (`TECH_ICON_KEYS` in `packages/types`) are what the dashboard offers in the logo list, and a test (`apps/web/src/techIcons.test.ts`) fails if a listed name has no picture. **To add a technology:** add its name to `TECH_ICON_KEYS` and a picture to `techIcons.ts` (use a brand logo from `react-icons` when one exists, otherwise a clear symbol from `lucide-react`).
 - **Contact:** one icon card per channel in a fixed order (email, LinkedIn, GitHub, phone). GitHub and LinkedIn open in a new tab with
   `rel="noopener noreferrer"`. The phone number is not in the page until "Show phone number" is used, then it becomes a `tel:` link.
-  Under the channels there is a full-width **Download CV** card (always shown, even when the channels cannot load); it downloads `Fatima_Hasan_CV.pdf` (`apps/web/src/cv.ts`).
+  Under the channels there is a full-width **Download CV** card (always shown, even when the channels cannot load); it downloads `Fatima_Hasan_CV.pdf` (`apps/web/src/cv.ts` picks the published CV, or the built-in one).
 - **Footer:** "(c) year name. All rights reserved." from the `copyright_name` and `copyright_year` settings, with built-in fallbacks.
 
 ## Maintenance page

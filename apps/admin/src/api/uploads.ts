@@ -1,5 +1,5 @@
 import type { UploadKind } from '@portfolio/types';
-import { MAX_IMAGE_BYTES, MAX_PDF_BYTES } from '@portfolio/types';
+import { MAX_CV_BYTES, MAX_IMAGE_BYTES, MAX_PDF_BYTES } from '@portfolio/types';
 import { adminFetch } from './client';
 
 /** An upload as the dashboard sees it (the private storage path is never included). */
@@ -28,6 +28,12 @@ export function validateFile(
   kind: UploadKind,
 ): string | null {
   const isPdf = file.type === 'application/pdf';
+  if (kind === 'cv_file') {
+    if (!isPdf) return 'Your CV must be a PDF file.';
+    if (file.size === 0) return 'The file is empty.';
+    if (file.size > MAX_CV_BYTES) return `The file is larger than ${mb(MAX_CV_BYTES)}.`;
+    return null;
+  }
   if (isPdf && kind !== 'certificate_file')
     return 'PDF files can only be added as the original certificate file.';
   if (!isPdf && !IMAGE_TYPES.includes(file.type)) {

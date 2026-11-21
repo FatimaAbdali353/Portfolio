@@ -106,6 +106,39 @@ describe('validateFile', () => {
   });
 });
 
+describe('the CV file', () => {
+  const pdf = (name = 'My CV.pdf') => new File(['%PDF-1.7'], name, { type: 'application/pdf' });
+
+  it('only takes a PDF of up to 5 MB', () => {
+    expect(validateFile({ type: 'application/pdf', size: 100 }, 'cv_file')).toBeNull();
+    expect(validateFile({ type: 'image/png', size: 100 }, 'cv_file')).toMatch(/must be a PDF/);
+    expect(validateFile({ type: 'application/pdf', size: 0 }, 'cv_file')).toMatch(/empty/);
+    expect(validateFile({ type: 'application/pdf', size: 6 * 1024 * 1024 }, 'cv_file')).toMatch(
+      /5 MB/,
+    );
+  });
+
+  it('asks for the draft to be saved first, then saves the chosen file as the CV', async () => {
+    renderAdmin('/settings/cv');
+    expect(await screen.findByText(/Press “Save draft” first/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await screen.findByText(/Draft saved/);
+    const input = (await screen.findByText('Choose your CV'))
+      .closest('div')
+      ?.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [pdf()] } });
+    expect(await screen.findByText('My CV.pdf')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => {
+      const saved = api.calls
+        .filter((c) => c.method === 'PUT' && c.path.startsWith('/api/drafts/'))
+        .at(-1);
+      const uploadId = (saved?.body as { data: { uploadId: string } }).data.uploadId;
+      expect(api.uploads.get(uploadId)?.kind).toBe('cv_file');
+    });
+  });
+});
+
 describe('project screenshots', () => {
   it('asks for the draft to be saved first when the project is new', async () => {
     renderAdmin('/content/projects/new');

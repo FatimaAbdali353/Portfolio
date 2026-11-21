@@ -8,6 +8,7 @@ import type { AdminEntry } from '../api/client';
 import { useEntries, useMoveToTrash, usePublish, useSaveDraft } from '../api/hooks';
 import { CertificateFiles } from '../components/CertificateFiles';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { CvFile } from '../components/CvFile';
 import { FieldRenderer } from '../components/Fields';
 import { HistoryPanel } from '../components/HistoryPanel';
 import { ScreenshotsField } from '../components/ScreenshotsField';
@@ -63,6 +64,7 @@ function startingData(
   const blank = TYPES[type].blank();
   if (type !== 'site_setting' || !settingKey) return blank;
   const info = SETTING_INFO[settingKey as keyof typeof SETTING_INFO];
+  if (info.kind === 'file') return { key: settingKey };
   if (info.kind === 'maintenance')
     return { key: settingKey, enabled: false, value: { en: '', ar: '' } };
   return info.kind === 'localizedList'
@@ -271,6 +273,16 @@ function EntryForm({
       ) : null}
       {type === 'certificate' ? (
         <CertificateFiles
+          entryId={entryId}
+          uploadId={typeof data['uploadId'] === 'string' ? data['uploadId'] : undefined}
+          setUploadId={(id) => {
+            setData((current) => ({ ...current, uploadId: id }));
+          }}
+        />
+      ) : null}
+
+      {type === 'site_setting' && settingKey === 'cv' ? (
+        <CvFile
           entryId={entryId}
           uploadId={typeof data['uploadId'] === 'string' ? data['uploadId'] : undefined}
           setUploadId={(id) => {

@@ -151,6 +151,70 @@ describe('uploads: certificates and PDFs', () => {
   });
 });
 
+describe('uploads: the CV', () => {
+  const pdf = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n');
+  const newCvSetting = async (h: Harness) =>
+    (await json(await h.call('POST', '/api/drafts', { type: 'site_setting', data: { key: 'cv' } })))
+      .id as string;
+  const cv = { kind: 'cv_file', mimeType: 'application/pdf', filename: 'My CV.pdf' };
+
+  it('gets a public copy and is handed to visitors once the setting is published', async () => {
+    const h = setup();
+    const entryId = await newCvSetting(h);
+    const { done, id } = await upload(h, { ...cv, entryId }, pdf);
+    expect(done.status).toBe(200);
+    const rec = await json(done);
+    expect(rec.previewUrl).toBe(`https://cdn.test/previews/cv/${entryId}/${id}.pdf`);
+    expect(h.files.get(`previews/cv/${entryId}/${id}.pdf`)).toEqual(pdf);
+
+    // Publishing without a CV chosen is refused; with one, visitors see the public address only.
+    expect((await h.call('POST', `/api/publish/${entryId}`)).status).toBe(422);
+    await h.call('PUT', `/api/drafts/${entryId}`, { data: { key: 'cv', uploadId: id } });
+    expect((await h.call('POST', `/api/publish/${entryId}`)).status).toBe(200);
+    const body = await (await h.call('GET', '/api/content/site_setting', undefined, null)).text();
+    const item = JSON.parse(body).items[0];
+    expect(item.media[0].previewUrl).toBe(`https://cdn.test/previews/cv/${entryId}/${id}.pdf`);
+    expect(body).not.toContain('originals');
+  });
+
+  it('replacing the CV removes the old public copy', async () => {
+    const h = setup();
+    const entryId = await newCvSetting(h);
+    const first = await upload(h, { ...cv, entryId }, pdf);
+    const second = await upload(h, { ...cv, entryId, replaceId: first.id }, pdf);
+    expect(second.done.status).toBe(200);
+    expect(h.files.has(`previews/cv/${entryId}/${first.id}.pdf`)).toBe(false);
+    expect(h.files.has(`previews/cv/${entryId}/${second.id}.pdf`)).toBe(true);
+  });
+
+  it('must be a PDF, under 5 MB, and belong to the CV setting', async () => {
+    const h = setup();
+    const entryId = await newCvSetting(h);
+    const asImage = await h.call('POST', '/api/uploads', {
+      kind: 'cv_file',
+      entryId,
+      filename: 'cv.png',
+      mimeType: 'image/png',
+      sizeBytes: 100,
+    });
+    expect(asImage.status).toBe(422);
+    const tooBig = await h.call('POST', '/api/uploads', {
+      ...cv,
+      entryId,
+      sizeBytes: 6 * 1024 * 1024,
+    });
+    expect(tooBig.status).toBe(422);
+    const wrongOwner = await h.call('POST', '/api/uploads', {
+      ...cv,
+      entryId: await newProject(h),
+      sizeBytes: pdf.length,
+    });
+    expect(wrongOwner.status).toBe(422);
+    const notReallyPdf = await upload(h, { ...cv, entryId }, Buffer.from('not a pdf at all'));
+    expect(notReallyPdf.done.status).toBe(422);
+  });
+});
+
 describe('uploads: validation', () => {
   it('rejects a file that is not what it claims to be and cleans it up', async () => {
     const h = setup();

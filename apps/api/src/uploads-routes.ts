@@ -1,5 +1,6 @@
 import type { NotificationKind, UploadKind, UploadMime, UploadRecord } from '@portfolio/types';
 import {
+  MAX_CV_BYTES,
   MAX_IMAGE_BYTES,
   MAX_PDF_BYTES,
   createUploadSchema,
@@ -18,11 +19,13 @@ const FOLDER: Record<UploadKind, string> = {
   project_screenshot: 'project',
   certificate_image: 'certificate',
   certificate_file: 'certificate',
+  cv_file: 'cv',
 };
 const ENTRY_TYPE = {
   project_screenshot: 'project',
   certificate_image: 'certificate',
   certificate_file: 'certificate',
+  cv_file: 'site_setting',
 } as const;
 const EXT: Record<UploadMime, string> = {
   'image/png': 'png',
@@ -34,13 +37,17 @@ const MAX_WIDTH: Record<UploadKind, number> = {
   project_screenshot: 1600,
   certificate_image: 1200,
   certificate_file: 1200,
+  cv_file: 0,
 };
 const idSchema = z.uuid();
 
-const maxBytes = (mime: UploadMime) =>
-  mime === 'application/pdf' ? MAX_PDF_BYTES : MAX_IMAGE_BYTES;
+const maxBytes = (kind: UploadKind, mime: UploadMime) =>
+  kind === 'cv_file' ? MAX_CV_BYTES : mime === 'application/pdf' ? MAX_PDF_BYTES : MAX_IMAGE_BYTES;
+/** PDFs only as a certificate's private file or the CV; the CV must be a PDF. */
 const allowed = (kind: UploadKind, mime: UploadMime) =>
-  mime !== 'application/pdf' || kind === 'certificate_file';
+  kind === 'cv_file'
+    ? mime === 'application/pdf'
+    : mime !== 'application/pdf' || kind === 'certificate_file';
 
 interface Deps {
   uploads: UploadStore;
@@ -90,14 +97,21 @@ export function uploadRoutes({ uploads, storage, store, notify }: Deps) {
       );
     const body = parsed.data;
     if (!allowed(body.kind, body.mimeType)) {
-      return fail(c, 422, 'invalid_file', 'PDFs are only allowed for certificate files');
+      return fail(
+        c,
+        422,
+        'invalid_file',
+        body.kind === 'cv_file'
+          ? 'The CV must be a PDF'
+          : 'PDFs are only allowed for certificate files',
+      );
     }
-    if (body.sizeBytes > maxBytes(body.mimeType)) {
+    if (body.sizeBytes > maxBytes(body.kind, body.mimeType)) {
       return fail(
         c,
         422,
         'file_too_large',
-        `File is larger than ${maxBytes(body.mimeType) / 1024 / 1024} MB`,
+        `File is larger than ${maxBytes(body.kind, body.mimeType) / 1024 / 1024} MB`,
       );
     }
     const entry = await store.get(body.entryId);
@@ -162,13 +176,18 @@ export function uploadRoutes({ uploads, storage, store, notify }: Deps) {
         'The file is not the type it claims to be (PNG, JPEG, WebP or PDF only)',
       );
     }
-    if (bytes.length > maxBytes(real)) return reject('file_too_large', 'File is too large');
+    if (bytes.length > maxBytes(rec.kind, real))
+      return reject('file_too_large', 'File is too large');
 
     let previewPath: string | null = null;
     let thumbPath: string | null = null;
     let width: number | null = null;
     let height: number | null = null;
-    if (real !== 'application/pdf') {
+    if (rec.kind === 'cv_file') {
+      // The CV is meant for visitors: a public copy (its own unique name, so a new CV never shows an old cached one).
+      previewPath = `cv/${rec.entryId ?? 'none'}/${rec.id}.pdf`;
+      await storage.put('previews', previewPath, bytes, 'application/pdf');
+    } else if (real !== 'application/pdf') {
       let made;
       try {
         made = await makePreviews(bytes, MAX_WIDTH[rec.kind]);

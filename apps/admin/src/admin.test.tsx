@@ -354,7 +354,7 @@ describe('settings', () => {
     );
     renderAdmin('/settings');
     expect(await screen.findByRole('link', { name: /Display name/ })).toBeTruthy();
-    expect(screen.getAllByText('Not set').length).toBe(8);
+    expect(screen.getAllByText('Not set').length).toBe(9);
     cleanup();
 
     renderAdmin('/settings/hero_titles');
